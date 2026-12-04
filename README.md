@@ -1,4 +1,5 @@
-# healthbR <img src="man/figures/logo.png" align="right" height="139" alt="" />
+# healthbR
+
 <!-- badges: start -->
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![CRAN status](https://www.r-pkg.org/badges/version/healthbR)](https://CRAN.R-project.org/package=healthbR)
@@ -6,9 +7,14 @@
 [![Codecov test coverage](https://codecov.io/gh/SidneyBissoli/healthbR/graph/badge.svg)](https://app.codecov.io/gh/SidneyBissoli/healthbR)
 <!-- badges: end -->
 
+🇧🇷 [Leia em Português](https://github.com/SidneyBissoli/healthbR/blob/main/README.pt-BR.md)
+
 ## Overview
 
 healthbR provides easy access to Brazilian public health data directly from R: the DATASUS microdata systems (SIM mortality, SINASC live births, SIH hospital admissions, SIA outpatient production, SINAN notifiable diseases, CNES facilities, SI-PNI vaccination), the IBGE and Ministry of Health surveys (VIGITEL, PNS, PNAD Continua, POF, Censo) and the regulatory agencies (ANS, ANVISA). The package downloads, caches, and processes data from official sources, returning clean, analysis-ready tibbles following tidyverse conventions.
+
+> **Independent project.** healthbR is not affiliated with or endorsed by the Ministry of
+> Health, DATASUS, IBGE, ANS or ANVISA. The data belongs to those agencies, as they publish it.
 
 If you already use [microdatasus](https://CRAN.R-project.org/package=microdatasus) or [read.dbc](https://github.com/danicat/read.dbc) (or PySUS in Python) for DATASUS, see [healthbR, microdatasus and read.dbc](https://sidneybissoli.github.io/healthbR/articles/healthbr-vs-microdatasus.html) -- a measured comparison of the three on the same files: what each returns, how fast, the same tasks side by side, and the Parquet mirror read with no package at all.
 
@@ -63,13 +69,13 @@ Same rows and records in all three on every file compared. Each fits a different
 
 ## Installation
 
-From CRAN (0.2.0):
+From CRAN:
 
 ```r
 install.packages("healthbR")
 ```
 
-The development version, with the SIH mirror and the newest year coverage, from GitHub:
+The development version, from GitHub:
 
 ```r
 # install.packages("pak")

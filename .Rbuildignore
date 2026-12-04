@@ -24,3 +24,4 @@
 ^r-journal$
 ^data-raw$
 ^air\.toml$
+^README\.pt-BR\.md$
