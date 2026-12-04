@@ -455,7 +455,7 @@ A few practical notes:
   requests to avoid overwhelming the server. Parallel workers respect
   this delay independently, so 4 workers download roughly 4x faster.
 - **SI-PNI CSV** (2020+) uses an additional concurrent HTTP strategy
-  ([`curl::multi_download()`](https://jeroen.r-universe.dev/curl/reference/multi_download.html))
+  ([`curl::multi_download()`](https://rdrr.io/pkg/curl/man/multi_download.html))
   that works without `furrr`, downloading multiple months simultaneously
   within a single R session.
 - Choose the number of workers based on your connection and the server.

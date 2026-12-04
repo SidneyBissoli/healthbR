@@ -148,7 +148,7 @@ the lazy year below 16.7 s.
 \
 `# read.dbc: you build the FTP path and download`\
 `f`` ``<-`` `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``fileext ``=`` ``".dbc"``)`\
-`curl``::`[`curl_download`](https://jeroen.r-universe.dev/curl/reference/curl_download.html)`(`\
+`curl``::`[`curl_download`](https://rdrr.io/pkg/curl/man/curl_download.html)`(`\
 `  ``"ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRR2301.dbc"``, ``f`\
 `)`\
 `rr_r`` ``<-`` ``read.dbc``::``read.dbc``(``f``, as.is ``=`` ``TRUE``)`\
@@ -192,7 +192,7 @@ and do not change type between years.
 `# read.dbc: twelve downloads, all rows read`\
 `deaths_r`` ``<-`` `[`vapply`](https://rdrr.io/r/base/lapply.html)`(``1``:``12``, ``function``(``m``)`` ``{`\
 `  ``f`` ``<-`` `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``fileext ``=`` ``".dbc"``)`\
-`  ``curl``::`[`curl_download`](https://jeroen.r-universe.dev/curl/reference/curl_download.html)`(`[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(`\
+`  ``curl``::`[`curl_download`](https://rdrr.io/pkg/curl/man/curl_download.html)`(`[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(`\
 `    ``"ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRR23%02d.dbc"``, ``m`\
 `  ``)``, ``f``)`\
 `  `[`sum`](https://rdrr.io/r/base/sum.html)`(``read.dbc``::``read.dbc``(``f``, as.is ``=`` ``TRUE``)``$``MORTE`` ``==`` ``1``)`\

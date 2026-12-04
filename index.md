@@ -1,4 +1,7 @@
-# healthbR ![](reference/figures/logo.png)
+# healthbR
+
+🇧🇷 [Leia em
+Português](https://github.com/SidneyBissoli/healthbR/blob/main/README.pt-BR.md)
 
 ## Overview
 
@@ -10,6 +13,10 @@ Ministry of Health surveys (VIGITEL, PNS, PNAD Continua, POF, Censo) and
 the regulatory agencies (ANS, ANVISA). The package downloads, caches,
 and processes data from official sources, returning clean,
 analysis-ready tibbles following tidyverse conventions.
+
+> **Independent project.** healthbR is not affiliated with or endorsed
+> by the Ministry of Health, DATASUS, IBGE, ANS or ANVISA. The data
+> belongs to those agencies, as they publish it.
 
 If you already use
 [microdatasus](https://CRAN.R-project.org/package=microdatasus) or
@@ -82,13 +89,12 @@ different workflow; the vignette says which.
 
 ## Installation
 
-From CRAN (0.2.0):
+From CRAN:
 
 \
 [`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"healthbR"``)`
 
-The development version, with the SIH mirror and the newest year
-coverage, from GitHub:
+The development version, from GitHub:
 
 \
 `# install.packages("pak")`\

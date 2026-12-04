@@ -78,7 +78,7 @@ Want to contribute code? Great! Here is how:
 `devtools``::`[`check`](https://devtools.r-lib.org/reference/check.html)`(``)`\
 \
 `# check test coverage`\
-`covr``::`[`package_coverage`](http://covr.r-lib.org/reference/package_coverage.md)`(``)`
+`covr``::`[`package_coverage`](https://covr.r-lib.org/reference/package_coverage.html)`(``)`
 
 ## Questions?
 

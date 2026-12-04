@@ -22,7 +22,7 @@ All development uses devtools from an R session:
 `devtools``::`[`test`](https://devtools.r-lib.org/reference/test.html)`(``)``           ``# run all tests`\
 `devtools``::`[`test`](https://devtools.r-lib.org/reference/test.html)`(``filter ``=`` ``"sim"``)``   ``# run one module's tests (tests/testthat/test-sim.R)`\
 `devtools``::`[`check`](https://devtools.r-lib.org/reference/check.html)`(``)``          ``# full R CMD check`\
-`covr``::`[`package_coverage`](http://covr.r-lib.org/reference/package_coverage.md)`(``)``   ``# coverage (target >= 75%)`
+`covr``::`[`package_coverage`](https://covr.r-lib.org/reference/package_coverage.html)`(``)``   ``# coverage (target >= 75%)`
 
 Integration tests (which download real data) are skipped unless
 `HEALTHBR_INTEGRATION=true`:
@@ -74,7 +74,7 @@ modules:
 - **`utils-download.R`** — `.http_download()` (with `ssl_verifypeer`
   param for ANVISA), `.http_download_resumable()` (HTTP Range),
   `.multi_download()` (concurrent via
-  [`curl::multi_download()`](https://jeroen.r-universe.dev/curl/reference/multi_download.html)),
+  [`curl::multi_download()`](https://rdrr.io/pkg/curl/man/multi_download.html)),
   FTP download with exponential-backoff retry (`ftp_use_epsv=FALSE`
   required for DATASUS).
 - **`utils-parallel.R`** — `.map_parallel()`: furrr when a future plan

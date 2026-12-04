@@ -357,7 +357,7 @@ CRAN release: 2026-02-15
   remaining (ETA) during multi-file downloads.
 
 - Concurrent HTTP downloads for SI-PNI multi-month CSV requests via
-  [`curl::multi_download()`](https://jeroen.r-universe.dev/curl/reference/multi_download.html).
+  [`curl::multi_download()`](https://rdrr.io/pkg/curl/man/multi_download.html).
 
 - Resumable HTTP downloads via Range headers for large files.
 
