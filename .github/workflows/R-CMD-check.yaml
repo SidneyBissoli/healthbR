@@ -13,7 +13,8 @@ jobs:
   R-CMD-check:
     runs-on: ${{ matrix.config.os }}
     container: ${{ matrix.config.container }}
-    timeout-minutes: 60
+    # devel: 120 (see setup-r-dependencies below); the others keep 60
+    timeout-minutes: ${{ matrix.config.r == 'devel' && 120 || 60 }}
 
     name: ${{ matrix.config.os }} (${{ matrix.config.r }})
 
@@ -59,9 +60,13 @@ jobs:
       # in the image it only covers a dependency newer than the last build
       # 45 and not 15: on R devel (and on a package whose binary P3M has not
       # built yet) pak compiles from source — duckdb alone took 13 min on
-      # 2026-10-24 — and that is work, not a stall
+      # 2026-10-24 — and that is work, not a stall. On devel, 90: duckdb 2.0.1
+      # has no devel binary anywhere (P3M builds none for devel; r-universe's
+      # is for another distro) and its source build passed 39 min on
+      # 2026-12-05, killing the leg at 45. The library is cached afterwards,
+      # so only the first run after a duckdb release pays this.
       - uses: r-lib/actions/setup-r-dependencies@v2
-        timeout-minutes: 45
+        timeout-minutes: ${{ matrix.config.r == 'devel' && 90 || 45 }}
         with:
           cache: ${{ !matrix.config.container }}
           extra-packages: any::rcmdcheck
