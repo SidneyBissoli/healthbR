@@ -18,7 +18,7 @@ health modules and sampling design information.
 }
 \examples{
 pof_info()
-pof_info("2017-2018")
+pof_info("2024-2025")
 pof_info("2008-2009")
 }
 \seealso{

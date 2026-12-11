@@ -1,5 +1,22 @@
 # healthbR 0.4.0.9000
 
+## POF 2024-2025
+
+* `pof_data()`, `pof_dictionary()`, `pof_variables()`, `pof_registers()` and
+  `pof_info()` accept the 2024-2025 edition, released by IBGE in November 2026.
+  This first release covers expenses, income, and the age and sex of residents.
+  The `domicilio`, `consumo_alimentar` and `inventario` registers are not in it,
+  so EBIA and food consumption remain available up to 2017-2018. The default
+  edition is still 2017-2018.
+* New register `pesos_replicacao` (2024-2025): the 200 bootstrap weights IBGE
+  publishes for variance estimation. `pof_data(as_survey = TRUE)` uses them for
+  this edition and returns a replicate-weights design.
+* The POF dictionary is now read straight from IBGE's ZIP. Accented file names
+  made the extraction fail on Windows, where it depended on a PowerShell
+  fallback that could extract nothing.
+* `refresh = TRUE` in `pof_data()` and `pof_dictionary()` now downloads IBGE's
+  ZIP again. It used to rebuild the tables from the ZIP already in the cache.
+
 ## Faster type parsing, warm cache reads and lazy SIH queries
 
 Found while measuring healthbR against microdatasus and read.dbc for the
