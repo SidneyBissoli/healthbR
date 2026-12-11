@@ -109,7 +109,8 @@
   cache_dir = NULL
 ) {
   cache_dir <- .cnes_cache_dir(cache_dir)
-  dataset_name <- "cnes_data"
+  # one dataset per file type: the types share UF, year and month
+  dataset_name <- stringr::str_c("cnes_", type, "_data")
   target_year <- as.integer(year)
   target_month <- as.integer(month)
   target_uf <- uf
@@ -474,7 +475,7 @@ cnes_data <- function(
     lazy,
     backend,
     cache_dir_resolved,
-    "cnes_data",
+    stringr::str_c("cnes_", type, "_data"),
     lazy_filters,
     lazy_select,
     parse = parse
@@ -556,7 +557,7 @@ cnes_data <- function(
     lazy,
     backend,
     cache_dir_resolved,
-    "cnes_data",
+    stringr::str_c("cnes_", type, "_data"),
     lazy_filters,
     lazy_select,
     failed_labels,

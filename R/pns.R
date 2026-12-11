@@ -1156,7 +1156,14 @@ pns_variables <- function(
 #' @param cache_dir Character. Resolved cache directory.
 #' @return Lazy query object or NULL.
 #' @noRd
-.pns_try_lazy <- function(year, vars, lazy, backend, cache_dir) {
+.pns_try_lazy <- function(
+  year,
+  vars,
+  lazy,
+  backend,
+  cache_dir,
+  complete = FALSE
+) {
   if (!isTRUE(lazy)) {
     return(NULL)
   }
@@ -1168,7 +1175,8 @@ pns_variables <- function(
     "pns_data",
     backend,
     filters = if (!is.null(year_filter)) list(year = year_filter) else list(),
-    select_cols = select_cols
+    select_cols = select_cols,
+    complete = complete
   )
 }
 
@@ -1313,7 +1321,7 @@ pns_data <- function(
   backend <- match.arg(backend)
 
   # lazy evaluation: return from partitioned cache if available
-  ds <- .pns_try_lazy(year, vars, lazy, backend, cache_dir)
+  ds <- .pns_try_lazy(year, vars, lazy, backend, cache_dir, complete = TRUE)
   if (!is.null(ds)) {
     return(ds)
   }

@@ -107,7 +107,8 @@
   cache_dir = NULL
 ) {
   cache_dir <- .sia_cache_dir(cache_dir)
-  dataset_name <- "sia_data"
+  # one dataset per file type: the types share UF, year and month
+  dataset_name <- stringr::str_c("sia_", type, "_data")
   target_year <- as.integer(year)
   target_month <- as.integer(month)
   target_uf <- uf
@@ -592,7 +593,7 @@ sia_data <- function(
     lazy,
     backend,
     cache_dir_resolved,
-    "sia_data",
+    stringr::str_c("sia_", type, "_data"),
     lazy_filters,
     lazy_select,
     parse = parse
@@ -620,7 +621,7 @@ sia_data <- function(
     lazy,
     backend,
     cache_dir_resolved,
-    "sia_data",
+    stringr::str_c("sia_", type, "_data"),
     lazy_filters,
     lazy_select,
     failed_labels,

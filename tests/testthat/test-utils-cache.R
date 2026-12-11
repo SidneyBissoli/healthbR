@@ -916,3 +916,146 @@ test_that("no module opens the whole cache to read one partition", {
   pattern <- "open_dataset(file.path(cache_dir, dataset_name))"
   expect_false(any(grepl(pattern, code, fixed = TRUE)))
 })
+
+test_that("each module returns all columns of a cached partition", {
+  skip_if_not_installed("arrow")
+  cache_dir <- withr::local_tempdir()
+  ns <- asNamespace("healthbR")
+  # dataset, partition columns, and the call that reads 2020 back
+  cases <- list(
+    list(
+      "ans_beneficiaries_data",
+      list(uf_source = "AC", month = 1L),
+      function() ns$.ans_download_beneficiaries(2020, 1, "AC", TRUE, cache_dir)
+    ),
+    list(
+      "ans_complaints_data",
+      list(),
+      function() ns$.ans_download_complaints(2020, TRUE, cache_dir)
+    ),
+    list(
+      "ans_financial_data",
+      list(quarter = 1L),
+      function() ns$.ans_download_financial(2020, 1, TRUE, cache_dir)
+    ),
+    list(
+      "anvisa_sngpc_data",
+      list(month = 1L),
+      function() ns$.anvisa_download_sngpc("sngpc", 2020, 1, TRUE, cache_dir)
+    ),
+    list(
+      "cnes_ST_data",
+      list(uf_source = "AC", month = 1L),
+      function() {
+        ns$.cnes_download_and_read(2020, 1, "AC", "ST", TRUE, cache_dir)
+      }
+    ),
+    list(
+      "sia_PA_data",
+      list(uf_source = "AC", month = 1L),
+      function() ns$.sia_download_and_read(2020, 1, "AC", "PA", TRUE, cache_dir)
+    ),
+    list(
+      "sih_data",
+      list(uf_source = "AC", month = 1L),
+      function() ns$.sih_download_and_read(2020, 1, "AC", TRUE, cache_dir)
+    ),
+    list(
+      "sim_data",
+      list(uf_source = "AC"),
+      function() ns$.sim_download_and_read(2020, "AC", TRUE, cache_dir)
+    ),
+    list(
+      "sinasc_data",
+      list(uf_source = "AC"),
+      function() ns$.sinasc_download_and_read(2020, "AC", TRUE, cache_dir)
+    ),
+    list(
+      "sinan_data",
+      list(disease = "DENG"),
+      function() ns$.sinan_download_and_read(2020, "DENG", TRUE, cache_dir)
+    ),
+    list(
+      "pns_data",
+      list(),
+      function() ns$.pns_download_loop(2020, cache_dir, FALSE, "pns_data")[[1]]
+    ),
+    list(
+      "pnadc_x_data",
+      list(),
+      function() {
+        ns$.pnadc_download_loop("x", 2020, cache_dir, FALSE, "pnadc_x_data")[[
+          1
+        ]]
+      }
+    )
+  )
+  order <- c("disease", "uf_source", "year", "month", "quarter")
+
+  for (case in cases) {
+    keys <- c(case[[2]], list(year = 2020L))
+    keys <- keys[intersect(order, names(keys))]
+    new <- data.frame(keys, a = "y", b = "z")
+    # the older year was cached first and has no column b
+    old <- dplyr::mutate(new[names(new) != "b"], year = 2010L)
+    for (data in list(old, new)) {
+      .cache_append_partitioned(data, cache_dir, case[[1]], names(keys))
+    }
+    cached <- suppressMessages(case[[3]]())
+    expect_setequal(names(cached), names(new))
+    expect_equal(cached$b, "z", info = case[[1]])
+    expect_equal(cached$year, 2020L, info = case[[1]])
+  }
+})
+
+test_that("CNES and SIA cache each file type apart", {
+  skip_if_not_installed("arrow")
+  cache_dir <- withr::local_tempdir()
+  downloaded <- character()
+  local_mocked_bindings(
+    .datasus_download = function(url, destfile, ...) {
+      downloaded <<- c(downloaded, url)
+      writeBin(raw(200), destfile)
+    },
+    .read_dbc = function(...) data.frame(n = length(downloaded))
+  )
+  read <- function(fun, type) {
+    suppressMessages(fun(2020, 1, "AC", type, TRUE, cache_dir))
+  }
+  expect_equal(read(.cnes_download_and_read, "ST")$n, 1)
+  expect_equal(read(.cnes_download_and_read, "LT")$n, 2)
+  expect_equal(read(.sia_download_and_read, "PA")$n, 3)
+  expect_equal(read(.sia_download_and_read, "AQ")$n, 4)
+  # second reads come from the cache of their own type
+  expect_equal(read(.cnes_download_and_read, "ST")$n, 1)
+  expect_equal(read(.sia_download_and_read, "AQ")$n, 4)
+  expect_length(downloaded, 4)
+})
+
+test_that("lazy reads before the download need every partition", {
+  skip_if_not_installed("arrow")
+  cache_dir <- withr::local_tempdir()
+  keys <- c("uf_source", "year")
+  for (uf in c("AC", "RR")) {
+    .cache_append_partitioned(
+      data.frame(uf_source = uf, year = 2020L, n = 1),
+      cache_dir,
+      "d",
+      keys
+    )
+  }
+  has <- function(...) .cache_has_partitions(cache_dir, "d", list(...))
+  expect_true(has(year = 2020, uf_source = c("AC", "RR")))
+  expect_true(has(year = 2020))
+  expect_true(has(year = 2020, month = NULL))
+  expect_true(has())
+  expect_false(has(year = 2020:2021, uf_source = "AC"))
+  expect_false(has(year = 2020, uf_source = c("AC", "SP")))
+  expect_false(.cache_has_partitions(cache_dir, "other", list(year = 2020)))
+
+  lazy <- function(year) {
+    .try_lazy_cache(TRUE, "arrow", cache_dir, "d", list(year = year), NULL)
+  }
+  expect_null(lazy(2021))
+  expect_equal(nrow(dplyr::collect(lazy(2020))), 2)
+})
