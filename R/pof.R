@@ -53,7 +53,13 @@ pof_register_files <- list(
     inventario = "INVENTARIO.txt",
     despesa_coletiva = "DESPESA_COLETIVA.txt",
     aluguel_estimado = "ALUGUEL_ESTIMADO.txt",
-    outros_rendimentos = "OUTROS_RENDIMENTOS.txt"
+    outros_rendimentos = "OUTROS_RENDIMENTOS.txt",
+    morador_qualidade_vida = "MORADOR_QUALI_VIDA.txt",
+    condicoes_vida = "CONDICOES_VIDA.txt",
+    restricao_saude = "RESTRICAO_PRODUTOS_SERVICOS_SAUDE.txt",
+    caracteristicas_dieta = "CARACTERISTICAS_DIETA.txt",
+    servico_nao_monetario_pof2 = "SERVICO_NAO_MONETARIO_POF2.txt",
+    servico_nao_monetario_pof4 = "SERVICO_NAO_MONETARIO_POF4.txt"
   ),
   "2008-2009" = list(
     domicilio = "T_DOMICILIO_S.txt",
@@ -64,7 +70,15 @@ pof_register_files <- list(
     rendimento = "T_RENDIMENTOS_S.txt",
     inventario = "T_INVENTARIO_S.txt",
     despesa_90dias = "T_DESPESA_90DIAS_S.txt",
-    despesa_12meses = "T_DESPESA_12MESES_S.txt"
+    despesa_12meses = "T_DESPESA_12MESES_S.txt",
+    morador_imputado = "T_MORADOR_IMPUT_S.txt",
+    morador_qualidade_vida = "T_MORADOR_QUALI_VIDA_S.txt",
+    condicoes_vida = "T_CONDICOES_DE_VIDA_S.txt",
+    outras_despesas = "T_OUTRAS_DESPESAS_S.txt",
+    servico_domestico = "T_SERVICO_DOMS_S.txt",
+    despesa_veiculo = "T_DESPESA_VEICULO_S.txt",
+    aluguel_estimado = "T_ALUGUEL_ESTIMADO_S.txt",
+    outros_rendimentos = "T_OUTROS_RECI_S.txt"
   ),
   # in the order of IBGE's record types (1 to 14)
   "2002-2003" = list(
@@ -108,7 +122,13 @@ pof_valid_registers <- list(
     "inventario",
     "despesa_coletiva",
     "aluguel_estimado",
-    "outros_rendimentos"
+    "outros_rendimentos",
+    "morador_qualidade_vida",
+    "condicoes_vida",
+    "restricao_saude",
+    "caracteristicas_dieta",
+    "servico_nao_monetario_pof2",
+    "servico_nao_monetario_pof4"
   ),
   "2008-2009" = c(
     "domicilio",
@@ -119,7 +139,15 @@ pof_valid_registers <- list(
     "rendimento",
     "inventario",
     "despesa_90dias",
-    "despesa_12meses"
+    "despesa_12meses",
+    "morador_imputado",
+    "morador_qualidade_vida",
+    "condicoes_vida",
+    "outras_despesas",
+    "servico_domestico",
+    "despesa_veiculo",
+    "aluguel_estimado",
+    "outros_rendimentos"
   ),
   "2002-2003" = c(
     "domicilio",
@@ -488,13 +516,18 @@ pof_cache_dir <- function(cache_dir = NULL) {
 #' @return Matched register name (character) or NULL.
 #' @noRd
 .pof_match_register_name <- function(sheet_ascii) {
-  # "Morador - Qualidade de Vida" and "Morador_Imput" describe files of their
-  # own: their positions do not apply to the morador file
-  if (grepl("qualidade|imput", sheet_ascii, ignore.case = TRUE)) {
-    return(NULL)
-  }
-
   register_map <- list(
+    # files of their own, before the generic "morador" and "despesa"
+    "qualidade" = "morador_qualidade_vida",
+    "imput" = "morador_imputado",
+    "pof 2" = "servico_nao_monetario_pof2",
+    "pof 4" = "servico_nao_monetario_pof4",
+    "restricao" = "restricao_saude",
+    "condicoes de vida" = "condicoes_vida",
+    "dieta" = "caracteristicas_dieta",
+    "outras despesas" = "outras_despesas",
+    "servicos domesticos" = "servico_domestico",
+    "veiculo" = "despesa_veiculo",
     "outros rendimentos" = "outros_rendimentos",
     "rendimento" = "rendimento",
     "consumo alimentar" = "consumo_alimentar",
@@ -529,28 +562,13 @@ pof_cache_dir <- function(cache_dir = NULL) {
   # read all sheets from Excel file
   sheets <- readxl::excel_sheets(dict_path)
 
-  # filter to relevant sheets (register names)
-  register_patterns <- c(
-    "domicilio",
-    "morador",
-    "caderneta",
-    "despesa",
-    "consumo",
-    "rendimento",
-    "inventario",
-    "aluguel",
-    "replicacao"
-  )
-
   all_dicts <- purrr::map(sheets, function(sheet) {
     # strip accents and lowercase for matching
     sheet_ascii <- tolower(.strip_accents(sheet))
-    is_register <- any(purrr::map_lgl(
-      register_patterns,
-      ~ grepl(.x, sheet_ascii)
-    ))
+    matched_register <- .pof_match_register_name(sheet_ascii)
 
-    if (!is_register) {
+    # skip sheets that are not a register (cadastros, notes)
+    if (is.null(matched_register)) {
       return(NULL)
     }
 
@@ -596,14 +614,6 @@ pof_cache_dir <- function(cache_dir = NULL) {
 
         # standardize column names to expected format
         df <- .pof_standardize_dict_columns(df)
-
-        # map sheet name to standard register name
-        matched_register <- .pof_match_register_name(sheet_ascii)
-
-        # skip sheets that don't match any known register
-        if (is.null(matched_register)) {
-          return(NULL)
-        }
 
         df <- df |>
           dplyr::mutate(register = matched_register)
@@ -775,13 +785,12 @@ pof_cache_dir <- function(cache_dir = NULL) {
     cli::cli_abort("Unknown register: {.val {register}}")
   }
 
-  # list files in ZIP to find the correct one
+  # list files in ZIP to find the correct one (whole name: MORADOR.txt is
+  # also the end of other names)
   zip_contents <- utils::unzip(zip_path, list = TRUE)
-  matching_files <- zip_contents$Name[grepl(
-    file_name,
-    zip_contents$Name,
-    ignore.case = TRUE
-  )]
+  matching_files <- zip_contents$Name[
+    toupper(basename(zip_contents$Name)) == toupper(file_name)
+  ]
 
   if (length(matching_files) == 0) {
     cli::cli_abort(c(
@@ -1061,6 +1070,10 @@ pof_cache_dir <- function(cache_dir = NULL) {
       all(c("COD_UF", "NUM_SEQ", "NUM_DV") %in% names(data))
   ) {
     data$COD_UPA <- data$COD_UF * 10000 + data$NUM_SEQ * 10 + data$NUM_DV
+  }
+  # morador_qualidade_vida (2008-2009) follows the 2017-2018 layout: UF
+  if (!vars[["uf"]] %in% names(data) && "UF" %in% names(data)) {
+    vars[["uf"]] <- "UF"
   }
   missing <- setdiff(vars, names(data))
   if (length(missing) > 0) {
@@ -1368,7 +1381,13 @@ pof_registers <- function(year = "2017-2018", health_only = FALSE) {
       "outras_despesas",
       "servico_domestico",
       "despesa_veiculo",
-      "despesa_saude"
+      "despesa_saude",
+      "restricao_saude",
+      "caracteristicas_dieta",
+      "morador_qualidade_vida",
+      "morador_imputado",
+      "servico_nao_monetario_pof2",
+      "servico_nao_monetario_pof4"
     ),
     description = c(
       "Caracter\u00edsticas do domic\u00edlio, saneamento, EBIA (2017-2018)",
@@ -1388,7 +1407,13 @@ pof_registers <- function(year = "2017-2018", health_only = FALSE) {
       "Outras despesas coletivas do domic\u00edlio",
       "Despesas com servi\u00e7os dom\u00e9sticos",
       "Despesas com ve\u00edculos",
-      "Medicamentos e assist\u00eancia \u00e0 sa\u00fade, inclusive aquisi\u00e7\u00f5es n\u00e3o monet\u00e1rias"
+      "Medicamentos e assist\u00eancia \u00e0 sa\u00fade, inclusive aquisi\u00e7\u00f5es n\u00e3o monet\u00e1rias",
+      "Produtos e servi\u00e7os de sa\u00fade que a fam\u00edlia deixou de adquirir e o motivo",
+      "Dietas e restri\u00e7\u00f5es alimentares dos moradores",
+      "Avalia\u00e7\u00e3o da qualidade de vida pelos moradores",
+      "Moradores com rendimentos imputados pelo IBGE",
+      "Servi\u00e7os n\u00e3o monet\u00e1rios declarados na caderneta coletiva (POF 2)",
+      "Servi\u00e7os n\u00e3o monet\u00e1rios declarados nas despesas individuais (POF 4)"
     ),
     health_related = c(
       TRUE,
@@ -1408,7 +1433,13 @@ pof_registers <- function(year = "2017-2018", health_only = FALSE) {
       FALSE,
       FALSE,
       FALSE,
-      TRUE
+      TRUE,
+      TRUE,
+      TRUE,
+      TRUE,
+      FALSE,
+      FALSE,
+      FALSE
     )
   )
 
@@ -1721,6 +1752,12 @@ pof_variables <- function(
 #' - **Health Expenses**: Expenses with medications, health insurance,
 #'   consultations in the despesa_individual register
 #' - **Anthropometry**: Weight, height, BMI in morador register (2008-2009 only)
+#' - **Health care the family went without**, and why: restricao_saude
+#'   register (2017-2018)
+#' - **Diets** and food restrictions: caracteristicas_dieta register
+#'   (2017-2018)
+#' - **Quality of life** as rated by residents, the basis of IBGE's quality of
+#'   life loss index: morador_qualidade_vida register (2008-2009, 2017-2018)
 #'
 #' ## The 2024-2025 edition
 #'

@@ -58,6 +58,19 @@
 * `pof_info("2002-2003")` reports anthropometry as available: the `morador`
   register has measured and imputed weight and height.
 
+## POF: every register IBGE publishes
+
+* `pof_data()` reads 14 more registers. 2017-2018: `condicoes_vida`,
+  `restricao_saude` (health products and services the family went without, and
+  why), `caracteristicas_dieta`, `morador_qualidade_vida`,
+  `servico_nao_monetario_pof2` and `servico_nao_monetario_pof4`. 2008-2009:
+  `condicoes_vida`, `morador_qualidade_vida`, `morador_imputado`,
+  `outras_despesas`, `servico_domestico`, `despesa_veiculo`,
+  `aluguel_estimado` and `outros_rendimentos`. All of them work with
+  `as_survey = TRUE`.
+* A register is now found in IBGE's ZIP by its whole file name, not by part of
+  it.
+
 ## POF 2024-2025
 
 * `pof_data()`, `pof_dictionary()`, `pof_variables()`, `pof_registers()` and

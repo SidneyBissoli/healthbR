@@ -66,6 +66,12 @@ consumo_alimentar register (2008-2009, 2017-2018)
 \item \strong{Health Expenses}: Expenses with medications, health insurance,
 consultations in the despesa_individual register
 \item \strong{Anthropometry}: Weight, height, BMI in morador register (2008-2009 only)
+\item \strong{Health care the family went without}, and why: restricao_saude
+register (2017-2018)
+\item \strong{Diets} and food restrictions: caracteristicas_dieta register
+(2017-2018)
+\item \strong{Quality of life} as rated by residents, the basis of IBGE's quality of
+life loss index: morador_qualidade_vida register (2008-2009, 2017-2018)
 }
 }
 

@@ -215,6 +215,8 @@ consumo |>
 
 The `despesa_individual` register contains individual expenses, including health-related spending such as medications, health insurance, and medical consultations.
 
+In 2017-2018, the `restricao_saude` register records the health products and services the family went without, and why.
+
 ### Download expense data
 
 ```{r}
