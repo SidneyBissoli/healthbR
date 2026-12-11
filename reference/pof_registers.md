@@ -38,26 +38,36 @@ Other pof:
 
 ``` r
 pof_registers()
-#> # A tibble: 10 × 3
-#>    register           description                                 health_related
-#>    <chr>              <chr>                                       <lgl>         
-#>  1 domicilio          Características do domicílio, saneamento, … TRUE          
-#>  2 morador            Dados dos moradores, demografia, pesos amo… TRUE          
-#>  3 caderneta_coletiva Aquisição alimentar domiciliar              TRUE          
-#>  4 despesa_individual Despesas individuais (inclui saúde)         TRUE          
-#>  5 consumo_alimentar  Consumo alimentar pessoal detalhado (subam… TRUE          
-#>  6 rendimento         Rendimentos dos moradores                   FALSE         
-#>  7 inventario         Bens duráveis do domicílio                  FALSE         
-#>  8 despesa_coletiva   Despesas coletivas do domicílio             FALSE         
-#>  9 aluguel_estimado   Aluguel estimado para domicílios próprios   FALSE         
-#> 10 outros_rendimentos Outros rendimentos não monetários           FALSE         
+#> # A tibble: 16 × 3
+#>    register                   description                         health_related
+#>    <chr>                      <chr>                               <lgl>         
+#>  1 domicilio                  Características do domicílio, sane… TRUE          
+#>  2 morador                    Dados dos moradores, demografia, p… TRUE          
+#>  3 caderneta_coletiva         Aquisição alimentar domiciliar      TRUE          
+#>  4 despesa_individual         Despesas individuais (inclui saúde) TRUE          
+#>  5 consumo_alimentar          Consumo alimentar pessoal detalhad… TRUE          
+#>  6 rendimento                 Rendimentos dos moradores           FALSE         
+#>  7 inventario                 Bens duráveis do domicílio          FALSE         
+#>  8 despesa_coletiva           Despesas coletivas do domicílio     FALSE         
+#>  9 aluguel_estimado           Aluguel estimado para domicílios p… FALSE         
+#> 10 outros_rendimentos         Outros rendimentos não monetários   FALSE         
+#> 11 condicoes_vida             Avaliação das condições de vida e … TRUE          
+#> 12 restricao_saude            Produtos e serviços de saúde que a… TRUE          
+#> 13 caracteristicas_dieta      Dietas e restrições alimentares do… TRUE          
+#> 14 morador_qualidade_vida     Avaliação da qualidade de vida pel… TRUE          
+#> 15 servico_nao_monetario_pof2 Serviços não monetários declarados… FALSE         
+#> 16 servico_nao_monetario_pof4 Serviços não monetários declarados… FALSE         
 pof_registers("2017-2018", health_only = TRUE)
-#> # A tibble: 5 × 3
-#>   register           description                                  health_related
-#>   <chr>              <chr>                                        <lgl>         
-#> 1 domicilio          Características do domicílio, saneamento, E… TRUE          
-#> 2 morador            Dados dos moradores, demografia, pesos amos… TRUE          
-#> 3 caderneta_coletiva Aquisição alimentar domiciliar               TRUE          
-#> 4 despesa_individual Despesas individuais (inclui saúde)          TRUE          
-#> 5 consumo_alimentar  Consumo alimentar pessoal detalhado (subamo… TRUE          
+#> # A tibble: 9 × 3
+#>   register               description                              health_related
+#>   <chr>                  <chr>                                    <lgl>         
+#> 1 domicilio              Características do domicílio, saneament… TRUE          
+#> 2 morador                Dados dos moradores, demografia, pesos … TRUE          
+#> 3 caderneta_coletiva     Aquisição alimentar domiciliar           TRUE          
+#> 4 despesa_individual     Despesas individuais (inclui saúde)      TRUE          
+#> 5 consumo_alimentar      Consumo alimentar pessoal detalhado (su… TRUE          
+#> 6 condicoes_vida         Avaliação das condições de vida e da al… TRUE          
+#> 7 restricao_saude        Produtos e serviços de saúde que a famí… TRUE          
+#> 8 caracteristicas_dieta  Dietas e restrições alimentares dos mor… TRUE          
+#> 9 morador_qualidade_vida Avaliação da qualidade de vida pelos mo… TRUE          
 ```

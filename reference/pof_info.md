@@ -43,7 +43,10 @@ pof_info()
 #> 
 #> Registros disponíveis: "domicilio", "morador", "caderneta_coletiva",
 #> "despesa_individual", "consumo_alimentar", "rendimento", "inventario",
-#> "despesa_coletiva", "aluguel_estimado", and "outros_rendimentos"
+#> "despesa_coletiva", "aluguel_estimado", "outros_rendimentos",
+#> "morador_qualidade_vida", "condicoes_vida", "restricao_saude",
+#> "caracteristicas_dieta", "servico_nao_monetario_pof2", and
+#> "servico_nao_monetario_pof4"
 #> 
 #> 
 #> ── Módulos de saúde ──
@@ -97,7 +100,10 @@ pof_info("2008-2009")
 #> 
 #> Registros disponíveis: "domicilio", "morador", "caderneta_coletiva",
 #> "despesa_individual", "consumo_alimentar", "rendimento", "inventario",
-#> "despesa_90dias", and "despesa_12meses"
+#> "despesa_90dias", "despesa_12meses", "morador_imputado",
+#> "morador_qualidade_vida", "condicoes_vida", "outras_despesas",
+#> "servico_domestico", "despesa_veiculo", "aluguel_estimado", and
+#> "outros_rendimentos"
 #> 
 #> 
 #> ── Módulos de saúde ──

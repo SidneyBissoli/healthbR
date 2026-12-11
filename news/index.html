@@ -96,6 +96,12 @@
 <code>pof_info("2002-2003")</code> reports anthropometry as available: the <code>morador</code> register has measured and imputed weight and height.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="pof-every-register-ibge-publishes-0-4-0-9000">POF: every register IBGE publishes<a class="anchor" aria-label="anchor" href="#pof-every-register-ibge-publishes-0-4-0-9000"></a></h3>
+<ul><li>
+<code><a href="../reference/pof_data.html">pof_data()</a></code> reads 14 more registers. 2017-2018: <code>condicoes_vida</code>, <code>restricao_saude</code> (health products and services the family went without, and why), <code>caracteristicas_dieta</code>, <code>morador_qualidade_vida</code>, <code>servico_nao_monetario_pof2</code> and <code>servico_nao_monetario_pof4</code>. 2008-2009: <code>condicoes_vida</code>, <code>morador_qualidade_vida</code>, <code>morador_imputado</code>, <code>outras_despesas</code>, <code>servico_domestico</code>, <code>despesa_veiculo</code>, <code>aluguel_estimado</code> and <code>outros_rendimentos</code>. All of them work with <code>as_survey = TRUE</code>.</li>
+<li>A register is now found in IBGE’s ZIP by its whole file name, not by part of it.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="pof-0-4-0-9000-1">POF 2024-2025<a class="anchor" aria-label="anchor" href="#pof-0-4-0-9000-1"></a></h3>
 <ul><li>
 <code><a href="../reference/pof_data.html">pof_data()</a></code>, <code><a href="../reference/pof_dictionary.html">pof_dictionary()</a></code>, <code><a href="../reference/pof_variables.html">pof_variables()</a></code>, <code><a href="../reference/pof_registers.html">pof_registers()</a></code> and <code><a href="../reference/pof_info.html">pof_info()</a></code> accept the 2024-2025 edition, released by IBGE in November 2026. This first release covers expenses, income, and the age and sex of residents. The <code>domicilio</code>, <code>consumo_alimentar</code> and <code>inventario</code> registers are not in it, so EBIA and food consumption remain available up to 2017-2018. The default edition is still 2017-2018.</li>

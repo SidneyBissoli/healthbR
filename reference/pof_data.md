@@ -91,6 +91,16 @@ The POF contains several health-related modules:
 - **Anthropometry**: Weight, height, BMI in morador register (2008-2009
   only)
 
+- **Health care the family went without**, and why: restricao_saude
+  register (2017-2018)
+
+- **Diets** and food restrictions: caracteristicas_dieta register
+  (2017-2018)
+
+- **Quality of life** as rated by residents, the basis of IBGE's quality
+  of life loss index: morador_qualidade_vida register (2008-2009,
+  2017-2018)
+
 ### The 2024-2025 edition
 
 IBGE's first release (November 2026) covers expenses, income, and the
