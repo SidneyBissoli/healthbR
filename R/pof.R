@@ -66,14 +66,22 @@ pof_register_files <- list(
     despesa_90dias = "T_DESPESA_90DIAS_S.txt",
     despesa_12meses = "T_DESPESA_12MESES_S.txt"
   ),
+  # in the order of IBGE's record types (1 to 14)
   "2002-2003" = list(
-    domicilio = "T_DOMICILIO.txt",
-    morador = "T_MORADOR.txt",
-    caderneta_coletiva = "T_CADERNETA_DESPESA.txt",
-    despesa_individual = "T_DESPESA_INDIVIDUAL.txt",
-    rendimento = "T_RENDIMENTO.txt",
-    inventario = "T_INVENTARIO.txt",
-    despesa_coletiva = "T_DESPESA_COLETIVA.txt"
+    domicilio = "T_DOMICILIO.TXT",
+    morador = "T_MORADOR.TXT",
+    condicoes_vida = "T_CONDICOES_DE_VIDA.TXT",
+    inventario = "T_INVENTARIO.TXT",
+    despesa_90dias = "T_DESPESA_90DIAS.TXT",
+    despesa_12meses = "T_DESPESA_12MESES.TXT",
+    outras_despesas = "T_OUTRAS_DESPESAS.TXT",
+    servico_domestico = "T_SERVICO_DOMS.TXT",
+    caderneta_coletiva = "T_CADERNETA_DESPESA.TXT",
+    despesa_individual = "T_DESPESA.TXT",
+    despesa_veiculo = "T_DESPESA_VEICULO.TXT",
+    rendimento = "T_RENDIMENTOS1.txt",
+    outros_rendimentos = "T_OUTROS_RECI.TXT",
+    despesa_saude = "T_DESPESA_ESP.TXT"
   )
 )
 
@@ -116,11 +124,18 @@ pof_valid_registers <- list(
   "2002-2003" = c(
     "domicilio",
     "morador",
+    "condicoes_vida",
+    "inventario",
+    "despesa_90dias",
+    "despesa_12meses",
+    "outras_despesas",
+    "servico_domestico",
     "caderneta_coletiva",
     "despesa_individual",
+    "despesa_veiculo",
     "rendimento",
-    "inventario",
-    "despesa_coletiva"
+    "outros_rendimentos",
+    "despesa_saude"
   )
 )
 
@@ -138,6 +153,40 @@ pof_health_registers <- c(
 pof_unreleased_registers <- list(
   "2024-2025" = c("domicilio", "consumo_alimentar", "inventario")
 )
+
+#' Survey design variables per edition
+#' @noRd
+pof_design_vars <- list(
+  "2024-2025" = c(
+    weight = "PESO_FINAL",
+    strata = "ESTRATO_POF",
+    psu = "COD_UPA",
+    uf = "UF",
+    household = "NUM_DOM"
+  ),
+  "2017-2018" = c(
+    weight = "PESO_FINAL",
+    strata = "ESTRATO_POF",
+    psu = "COD_UPA",
+    uf = "UF"
+  ),
+  "2008-2009" = c(
+    weight = "PESO_FINAL",
+    strata = "ESTRATO_POF",
+    psu = "COD_UPA",
+    uf = "COD_UF"
+  ),
+  "2002-2003" = c(
+    weight = "fator",
+    strata = "estrato",
+    psu = "controle",
+    uf = "uf"
+  )
+)
+
+#' Editions whose stratum codes restart in every state
+#' @noRd
+pof_strata_within_uf <- c("2002-2003", "2008-2009")
 
 #' Editions whose variance IBGE computes with bootstrap replicate weights
 #' @noRd
@@ -607,6 +656,51 @@ pof_cache_dir <- function(cache_dir = NULL) {
   result
 }
 
+#' Parse POF dictionary from IBGE's SAS reading program
+#'
+#' Each data step tests the record type ("if reg=2 then do;") and lists its
+#' variables as "@3 uf 2. /*CODIGO DA UF*/" (position, name, informat,
+#' description).
+#' @param dict_path Path to the program, encoded in latin1.
+#' @param year POF edition.
+#' @return Tibble with the same columns as `.pof_parse_dictionary()`.
+#' @noRd
+.pof_parse_sas_dictionary <- function(dict_path, year) {
+  con <- file(dict_path, encoding = "latin1")
+  on.exit(close(con))
+  lines <- enc2utf8(readLines(con, warn = FALSE))
+
+  # record type in force at each line
+  type <- stringr::str_match(lines, "^\\s*if\\s+reg\\s*=\\s*(\\d+)")[, 2]
+  step <- cumsum(stringr::str_detect(lines, "^\\s*data\\s"))
+  type <- as.integer(type[!is.na(type)])[match(
+    step,
+    unique(step[!is.na(type)])
+  )]
+
+  fields <- stringr::str_match(
+    lines,
+    "@(\\d+)\\s+(\\w+)\\s+(?:\\$char)?(\\d+)\\.(\\d*)[^/]*(?:/\\*(.*?)\\*/)?"
+  )
+  registers <- names(pof_register_files[[year]])
+  keep <- !is.na(fields[, 1]) & !is.na(type)
+
+  dict <- tibble::tibble(
+    year = year,
+    position = as.integer(fields[keep, 2]),
+    length = as.integer(fields[keep, 4]),
+    decimals = dplyr::na_if(fields[keep, 5], ""),
+    variable = fields[keep, 3],
+    description = stringr::str_squish(fields[keep, 6]),
+    register = registers[type[keep]]
+  )
+
+  if (!all(registers %in% dict$register)) {
+    cli::cli_abort("Could not parse the SAS program of POF {year}.")
+  }
+  dict
+}
+
 #' Download and parse POF dictionary
 #' @noRd
 .pof_download_and_parse_dictionary <- function(year, cache_dir) {
@@ -623,7 +717,13 @@ pof_cache_dir <- function(cache_dir = NULL) {
     }
   )
   file_names <- iconv(contents$Name, "CP850", "ASCII", sub = "?")
-  index <- match(.pof_find_dictionary_file(file_names, year), file_names)
+  index <- if (year == "2002-2003") {
+    # the spreadsheet of this edition has no variable names; IBGE's SAS
+    # program has them, with the same positions
+    grep("^LEITURA.*\\.txt$", file_names)[1]
+  } else {
+    match(.pof_find_dictionary_file(file_names, year), file_names)
+  }
 
   if (length(index) == 0 || is.na(index)) {
     cli::cli_abort(c(
@@ -648,7 +748,11 @@ pof_cache_dir <- function(cache_dir = NULL) {
   cli::cli_inform("Parsing dictionary from {.file {basename(dict_file)}}...")
 
   # parse dictionary
-  dict <- .pof_parse_dictionary(dict_file, year)
+  dict <- if (year == "2002-2003") {
+    .pof_parse_sas_dictionary(dict_file, year)
+  } else {
+    .pof_parse_dictionary(dict_file, year)
+  }
 
   # cleanup
   unlink(dict_file)
@@ -944,6 +1048,47 @@ pof_cache_dir <- function(cache_dir = NULL) {
   srvyr::as_survey_rep(design)
 }
 
+#' Create survey design for editions with state-specific stratum codes
+#'
+#' Stratum 1 of one state and stratum 1 of another are different strata, so
+#' the design crosses the stratum with the state.
+#' @noRd
+.pof_create_uf_strata_design <- function(data, year) {
+  vars <- pof_design_vars[[year]]
+  # consumo_alimentar (2008-2009) has only the parts of the PSU code
+  if (
+    !"COD_UPA" %in% names(data) &&
+      all(c("COD_UF", "NUM_SEQ", "NUM_DV") %in% names(data))
+  ) {
+    data$COD_UPA <- data$COD_UF * 10000 + data$NUM_SEQ * 10 + data$NUM_DV
+  }
+  missing <- setdiff(vars, names(data))
+  if (length(missing) > 0) {
+    cli::cli_abort(c(
+      "Missing required variables for survey design.",
+      "x" = "Could not identify: {.val {missing}}"
+    ))
+  }
+
+  cli::cli_inform(
+    "Creating survey design with: weight={.val {vars[['weight']]}}, strata={.val {vars[['uf']]}} x {.val {vars[['strata']]}}, psu={.val {vars[['psu']]}}"
+  )
+  design <- survey::svydesign(
+    id = stats::reformulate(vars[["psu"]]),
+    strata = stats::reformulate(stringr::str_c(
+      "interaction(",
+      vars[["uf"]],
+      ", ",
+      vars[["strata"]],
+      ", drop = TRUE)"
+    )),
+    weights = stats::reformulate(vars[["weight"]]),
+    data = data
+  )
+
+  srvyr::as_survey_design(design)
+}
+
 #' Create survey design object with post-stratification
 #' @noRd
 .pof_create_survey_design <- function(data, year, cache_dir) {
@@ -961,6 +1106,9 @@ pof_cache_dir <- function(cache_dir = NULL) {
 
   if (year %in% pof_replicate_years) {
     return(.pof_create_replicate_design(data, year, cache_dir))
+  }
+  if (year %in% pof_strata_within_uf) {
+    return(.pof_create_uf_strata_design(data, year))
   }
 
   # identify design variables in data
@@ -1081,7 +1229,7 @@ pof_info <- function(year = "2017-2018") {
         description = "Escala Brasileira de Inseguran\u00e7a Alimentar"
       ),
       antropometria = list(
-        available = year == "2008-2009",
+        available = year %in% c("2002-2003", "2008-2009"),
         register = "morador",
         description = "Peso, altura e estado nutricional"
       ),
@@ -1098,9 +1246,9 @@ pof_info <- function(year = "2017-2018") {
     ),
     sample_design = list(
       type = "Amostragem conglomerada em dois est\u00e1gios com estratifica\u00e7\u00e3o",
-      weight_var = "PESO_FINAL",
-      strata_var = "ESTRATO_POF",
-      psu_var = "COD_UPA",
+      weight_var = pof_design_vars[[year]][["weight"]],
+      strata_var = pof_design_vars[[year]][["strata"]],
+      psu_var = pof_design_vars[[year]][["psu"]],
       post_stratification = TRUE,
       replicate_weights = if (year %in% pof_replicate_years) {
         "pesos_replicacao"
@@ -1130,9 +1278,13 @@ pof_info <- function(year = "2017-2018") {
       notes = "Includes anthropometry module"
     ),
     "2002-2003" = list(
-      sample_size = "approximately 48,000 households",
+      sample_size = "48,470 households",
       reference_period = "July 2002 - June 2003",
-      notes = "First edition with microdata in current format"
+      notes = stringr::str_c(
+        "Includes weight and height. Register despesa_saude has every ",
+        "acquisition of medicines and health care, paid or not, and those ",
+        "missed for lack of money"
+      )
     )
   )
 
@@ -1211,7 +1363,12 @@ pof_registers <- function(year = "2017-2018", health_only = FALSE) {
       "outros_rendimentos",
       "despesa_90dias",
       "despesa_12meses",
-      "pesos_replicacao"
+      "pesos_replicacao",
+      "condicoes_vida",
+      "outras_despesas",
+      "servico_domestico",
+      "despesa_veiculo",
+      "despesa_saude"
     ),
     description = c(
       "Caracter\u00edsticas do domic\u00edlio, saneamento, EBIA (2017-2018)",
@@ -1226,7 +1383,12 @@ pof_registers <- function(year = "2017-2018", health_only = FALSE) {
       "Outros rendimentos n\u00e3o monet\u00e1rios",
       "Despesas com per\u00edodo de refer\u00eancia de 90 dias",
       "Despesas com per\u00edodo de refer\u00eancia de 12 meses",
-      "Pesos de replica\u00e7\u00e3o bootstrap para c\u00e1lculo da vari\u00e2ncia"
+      "Pesos de replica\u00e7\u00e3o bootstrap para c\u00e1lculo da vari\u00e2ncia",
+      "Avalia\u00e7\u00e3o das condi\u00e7\u00f5es de vida e da alimenta\u00e7\u00e3o da fam\u00edlia",
+      "Outras despesas coletivas do domic\u00edlio",
+      "Despesas com servi\u00e7os dom\u00e9sticos",
+      "Despesas com ve\u00edculos",
+      "Medicamentos e assist\u00eancia \u00e0 sa\u00fade, inclusive aquisi\u00e7\u00f5es n\u00e3o monet\u00e1rias"
     ),
     health_related = c(
       TRUE,
@@ -1241,7 +1403,12 @@ pof_registers <- function(year = "2017-2018", health_only = FALSE) {
       FALSE,
       FALSE,
       FALSE,
-      FALSE
+      FALSE,
+      TRUE,
+      FALSE,
+      FALSE,
+      FALSE,
+      TRUE
     )
   )
 
@@ -1450,11 +1617,8 @@ pof_variables <- function(
   ) {
     return(NULL)
   }
-  ds <- arrow::open_dataset(file.path(cache_dir, dataset_name))
-  cached <- ds |>
-    dplyr::filter(.data$year == !!year) |>
-    dplyr::collect()
-  if (nrow(cached) == 0) {
+  cached <- .cache_read_partition(cache_dir, dataset_name, list(year = year))
+  if (is.null(cached)) {
     return(NULL)
   }
   cli::cli_inform("Loading {register} data from cache...")
@@ -1496,7 +1660,7 @@ pof_variables <- function(
   if (is.null(vars)) {
     return(df)
   }
-  all_vars <- unique(c(design_vars, toupper(vars)))
+  all_vars <- unique(toupper(c(design_vars, vars)))
   year_col <- if ("year" %in% names(df)) "year" else NULL
 
   col_names_upper <- toupper(names(df))
@@ -1564,16 +1728,30 @@ pof_variables <- function(
 #' this edition yet. Variable codes changed: age, for example, is `V010303`
 #' (`V0403` in 2017-2018).
 #'
+#' ## The 2002-2003 edition
+#'
+#' Variable names are lower case and come from IBGE's SAS program. Register
+#' `despesa_saude` holds every acquisition of medicines (`quadro` 29) and health
+#' care (`quadro` 42), paid or not, and those the family missed for lack of
+#' money (`obtencao` 0). The paid ones are also in `despesa_individual`: do not
+#' add the two.
+#'
 #' ## Survey design
 #'
 #' For 2024-2025, `as_survey = TRUE` returns a replicate-weights design with
 #' the 200 bootstrap weights that IBGE publishes for variance estimation
 #' (register `pesos_replicacao`).
 #'
-#' For the previous editions, it creates a survey design object with:
+#' For the previous editions, it creates a survey design object (in 2002-2003
+#' and 2008-2009 the stratum codes restart in every state, so the strata are
+#' crossed with the state). In 2017-2018 the variables are:
 #' - Weight variable: PESO_FINAL
 #' - Stratum variable: ESTRATO_POF
 #' - PSU variable: COD_UPA
+#'
+#' In 2002-2003 they are `fator`, `estrato` and `controle`. The coefficients of
+#' variation IBGE printed for that edition can be larger than the ones this
+#' design gives (2.3% against 1.7% for mean family income).
 #'
 #' @section Data source:
 #' Data is downloaded from the IBGE FTP server:
@@ -1661,15 +1839,8 @@ pof_data <- function(
   # 8. select variables
   df <- if (register == "pesos_replicacao") {
     .pof_select_vars(df, vars, c("COD_UPA", "NUM_DOM"))
-  } else if (year %in% pof_replicate_years) {
-    # NUM_DOM links each record to its replicate weights
-    .pof_select_vars(
-      df,
-      vars,
-      c("COD_UPA", "NUM_DOM", "ESTRATO_POF", "PESO_FINAL", "UF")
-    )
   } else {
-    .pof_select_vars(df, vars)
+    .pof_select_vars(df, vars, unname(pof_design_vars[[year]]))
   }
 
   # 9. report

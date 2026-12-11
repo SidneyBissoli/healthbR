@@ -114,7 +114,8 @@ test_that("pof_registers filters by year correctly", {
   registers_2017 <- pof_registers("2017-2018")
   registers_2002 <- pof_registers("2002-2003")
 
-  expect_true(nrow(registers_2017) >= nrow(registers_2002))
+  expect_true("despesa_saude" %in% registers_2002$register)
+  expect_false("despesa_saude" %in% registers_2017$register)
   expect_true("consumo_alimentar" %in% registers_2017$register)
 })
 
@@ -524,11 +525,13 @@ test_that("pof_info errors on invalid year", {
   expect_error(pof_info("2000"), "not available")
 })
 
-test_that("pof_info 2002-2003 has no consumo_alimentar and no ebia and no antropometria", {
+test_that("pof_info 2002-2003 has antropometria but no consumo_alimentar and no ebia", {
   info <- pof_info("2002-2003")
   expect_false(info$health_modules$consumo_alimentar$available)
   expect_false(info$health_modules$ebia$available)
-  expect_false(info$health_modules$antropometria$available)
+  expect_true(info$health_modules$antropometria$available)
+  expect_equal(info$sample_design$weight_var, "fator")
+  expect_equal(info$sample_design$psu_var, "controle")
 })
 
 # --- pof_years() extended tests ---
@@ -591,7 +594,9 @@ test_that("pof_registers health_only returns only health-related", {
       "morador",
       "consumo_alimentar",
       "despesa_individual",
-      "caderneta_coletiva"
+      "caderneta_coletiva",
+      "condicoes_vida",
+      "despesa_saude"
     )
     expect_true(all(health$register %in% known_health))
   }
@@ -1331,7 +1336,7 @@ test_that("pof_register_files all map to .txt files", {
   for (yr in pof_years()) {
     for (reg in names(healthbR:::pof_register_files[[yr]])) {
       fname <- healthbR:::pof_register_files[[yr]][[reg]]
-      expect_match(fname, "\\.txt$", info = paste(yr, reg))
+      expect_match(fname, "\\.(txt|TXT)$", info = paste(yr, reg))
     }
   }
 })
@@ -2921,7 +2926,7 @@ test_that("register files have the names IBGE uses in the ZIP", {
 test_that("dictionary positions fill each data file exactly (integration)", {
   skip_if_no_integration()
   cache_dir <- withr::local_tempdir()
-  for (year in c("2008-2009", "2017-2018", "2024-2025")) {
+  for (year in pof_years()) {
     zip_file <- healthbR:::.pof_download_data(year, cache_dir)
     dict <- pof_dictionary(year, cache_dir = cache_dir)
     for (reg in healthbR:::pof_valid_registers[[year]]) {
@@ -2930,6 +2935,8 @@ test_that("dictionary positions fill each data file exactly (integration)", {
       close(con)
       vars <- dict[dict$register == reg & !is.na(dict$position), ]
       vars <- vars[!is.na(vars$length) & !duplicated(vars$variable), ]
+      # in 2002-2003 "controle" repeats the bytes of uf, seq and dv
+      vars <- vars[!(year == "2002-2003" & vars$variable == "controle"), ]
       expect_equal(
         sum(vars$length),
         nchar(line, "bytes"),
@@ -2937,4 +2944,154 @@ test_that("dictionary positions fill each data file exactly (integration)", {
       )
     }
   }
+})
+
+# --- 2002-2003 edition ---
+
+test_that(".pof_parse_sas_dictionary reads IBGE's SAS program", {
+  # one data step per record type, with the quirks of the original file
+  types <- seq_along(healthbR:::pof_register_files[["2002-2003"]])
+  program <- unlist(lapply(types, function(type) {
+    c(
+      stringr::str_c("*MICRODADOS TIPO DE REGISTRO ", type, " - X;"),
+      stringr::str_c("data x", type, ";"),
+      "infile 'C:\\T_X.txt' lrecl=98;",
+      "input @1 reg 2. @;      /* TIPO DE REGISTRO*/",
+      stringr::str_c("if reg=", type, " then do;"),
+      "input",
+      "@3 uf 2.\t/*C\u00d3DIGO DA UF*/",
+      "@25 fator 11.5  /*FATOR DE EXPANS\u00c3O2(DOMIC\u00cdLIO)*/",
+      "@93 deflator 5.2 /*DEFLATOR FATOR*/;",
+      "@98 restr_alt $char3.; /*RESTRI\u00c7\u00c3O*/",
+      "run;"
+    )
+  }))
+  path <- withr::local_tempfile(fileext = ".txt")
+  con <- file(path, "wb")
+  writeBin(
+    charToRaw(iconv(
+      stringr::str_c(program, collapse = "\r\n"),
+      "UTF-8",
+      "latin1"
+    )),
+    con
+  )
+  close(con)
+
+  dict <- healthbR:::.pof_parse_sas_dictionary(path, "2002-2003")
+
+  expect_setequal(dict$register, healthbR:::pof_valid_registers[["2002-2003"]])
+  morador <- dict[dict$register == "morador", ]
+  expect_equal(
+    morador$variable,
+    c("reg", "uf", "fator", "deflator", "restr_alt")
+  )
+  expect_equal(morador$position, c(1L, 3L, 25L, 93L, 98L))
+  expect_equal(morador$length, c(2L, 2L, 11L, 5L, 3L))
+  expect_equal(morador$decimals, c(NA, NA, "5", "2", NA))
+  expect_equal(morador$description[2], "C\u00d3DIGO DA UF")
+})
+
+test_that(".pof_parse_sas_dictionary errors on an incomplete program", {
+  path <- withr::local_tempfile(fileext = ".txt")
+  writeLines(c("data x;", "if reg=1 then do;", "@3 uf 2. /*UF*/"), path)
+  expect_error(
+    healthbR:::.pof_parse_sas_dictionary(path, "2002-2003"),
+    "Could not parse"
+  )
+})
+
+test_that("2002-2003 and 2008-2009 designs cross stratum with state", {
+  skip_if_not_installed("survey")
+  skip_if_not_installed("srvyr")
+  # stratum 1 exists in both states, with two PSUs in each
+  data <- data.frame(
+    uf = rep(c(11, 12), each = 4),
+    estrato = 1,
+    controle = rep(1:4, each = 2),
+    fator = 10,
+    x = c(1, 2, 3, 4, 11, 12, 13, 14)
+  )
+  design <- suppressMessages(
+    healthbR:::.pof_create_survey_design(data, "2002-2003", tempdir())
+  )
+  expect_s3_class(design, "tbl_svy")
+  expect_equal(nrow(unique(design$strata)), 2)
+  expect_equal(survey::degf(design), 2)
+
+  names(data) <- c("COD_UF", "ESTRATO_POF", "COD_UPA", "PESO_FINAL", "x")
+  design <- suppressMessages(
+    healthbR:::.pof_create_survey_design(data, "2008-2009", tempdir())
+  )
+  expect_equal(survey::degf(design), 2)
+
+  # consumo_alimentar has no COD_UPA, only its parts
+  names(data)[3] <- "NUM_SEQ"
+  data$NUM_DV <- 9
+  design <- suppressMessages(
+    healthbR:::.pof_create_survey_design(data, "2008-2009", tempdir())
+  )
+  expect_equal(design$variables$COD_UPA[1], 110019)
+
+  expect_error(
+    healthbR:::.pof_create_survey_design(data["x"], "2008-2009", tempdir()),
+    "Missing required variables"
+  )
+})
+
+test_that("cached editions keep their own columns", {
+  skip_if_not_installed("arrow")
+  cache_dir <- withr::local_tempdir()
+  for (data in list(
+    data.frame(year = "2002-2003", uf = 11, fator = 1.5),
+    data.frame(year = "2017-2018", UF = 12, PESO_FINAL = 2.5)
+  )) {
+    healthbR:::.cache_append_partitioned(
+      data,
+      cache_dir,
+      "pof_morador_data",
+      "year"
+    )
+  }
+  read <- function(year) {
+    suppressMessages(healthbR:::.pof_check_cache(
+      cache_dir,
+      "pof_morador_data",
+      year,
+      "morador",
+      FALSE
+    ))
+  }
+  expect_equal(names(read("2002-2003")), c("uf", "fator", "year"))
+  expect_equal(names(read("2017-2018")), c("UF", "PESO_FINAL", "year"))
+  expect_null(read("2008-2009"))
+})
+
+test_that("POF 2002-2003 reproduces IBGE's published figures (integration)", {
+  skip_if_no_integration()
+  cache_dir <- withr::local_tempdir()
+  read <- function(register) {
+    suppressMessages(pof_data("2002-2003", register, cache_dir = cache_dir))
+  }
+  key <- c("controle", "domcl", "uc")
+  family <- dplyr::distinct(
+    read("morador"),
+    dplyr::across(dplyr::all_of(key)),
+    .keep_all = TRUE
+  )
+  families <- sum(family$fator)
+  expect_equal(round(families), 48534638)
+
+  # families that used health care, paid or not (IBGE, table 5.1)
+  care <- dplyr::filter(read("despesa_saude"), quadro == 42, obtencao != 0)
+  care <- dplyr::semi_join(family, care, by = key)
+  expect_equal(round(sum(care$fator)), 31387732)
+
+  # monthly monetary expense with health per family (IBGE, table 4.9)
+  paid <- dplyr::filter(read("despesa_individual"), quadro %in% c(29, 42))
+  expect_equal(
+    sum(paid$val_def_anual * paid$fator) / 12 / families,
+    95.1436,
+    tolerance = 1e-5
+  )
 })

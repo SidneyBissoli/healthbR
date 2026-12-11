@@ -11,8 +11,30 @@
 * These registers could not be read and now can: `rendimento` (2008-2009 and
   2017-2018), `caderneta_coletiva`, `despesa_90dias` and `despesa_12meses`
   (2008-2009).
-* `despesa_coletiva` is no longer listed for 2008-2009: IBGE has no such file in
-  that edition.
+* `despesa_coletiva` is no longer listed for 2002-2003 and 2008-2009: IBGE has
+  no such file in those editions.
+* `pof_data("2008-2009", as_survey = TRUE)` merged strata of different states,
+  because stratum codes restart in every state. Strata are now crossed with the
+  state, as in IBGE's own table of strata. Estimates do not change; standard
+  errors do (for mean family income over residents, from 54.0 to 42.6).
+* After two editions of the same register were cached, the second one came back
+  from the cache with the columns of the first. Each edition now keeps its own
+  columns. The cached files were right and need no refresh.
+* `pof_data("2008-2009", "consumo_alimentar", as_survey = TRUE)` failed because
+  that file has no `COD_UPA`. The code is now built from its parts.
+
+## POF 2002-2003
+
+* The 2002-2003 edition was listed but could not be read: its dictionary has
+  another format. `pof_data()`, `pof_dictionary()` and `pof_variables()` now read
+  its 14 registers, using the SAS program IBGE distributes with the data.
+* New registers, only in this edition: `condicoes_vida`, `outras_despesas`,
+  `servico_domestico`, `despesa_veiculo` and `despesa_saude` (medicines and
+  health care, including what was obtained without payment and what was missed
+  for lack of money). `despesa_90dias`, `despesa_12meses` and
+  `outros_rendimentos` are also available.
+* `pof_info("2002-2003")` reports anthropometry as available: the `morador`
+  register has measured and imputed weight and height.
 
 ## POF 2024-2025
 

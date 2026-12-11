@@ -25,7 +25,7 @@ The `healthbR` package provides access to POF microdata with a focus on **health
 |--------|-------------|-------------------|
 | **Food Security (EBIA)** | Brazilian Food Insecurity Scale | 2017-2018 |
 | **Food Consumption** | Detailed personal food intake | 2008-2009, 2017-2018 |
-| **Anthropometry** | Weight, height, BMI | 2008-2009 |
+| **Anthropometry** | Weight, height, BMI | 2002-2003, 2008-2009 |
 | **Health Expenses** | Medications, insurance, consultations | All editions |
 
 ## Getting started
@@ -349,8 +349,21 @@ The POF has been conducted in different years, and data structure may vary. Use 
 pof_info("2024-2025")  # expenses and income (first release)
 pof_info("2017-2018")  # EBIA + food consumption
 pof_info("2008-2009")  # anthropometry + food consumption
-pof_info("2002-2003")  # expenses only
+pof_info("2002-2003")  # anthropometry + expenses
 ```
+
+Variable names also change. In 2002-2003 they are lower case, and the weight, stratum and sampling unit are `fator`, `estrato` and `controle`. That edition has a register of its own for health, `despesa_saude`, with every acquisition of medicines (`quadro` 29) and health care (`quadro` 42):
+
+```{r}
+saude <- pof_data("2002-2003", "despesa_saude")
+
+# obtencao 0: the family needed it and could not afford it
+saude |>
+  filter(obtencao == 0) |>
+  count(quadro, wt = fator)
+```
+
+Do not add `despesa_saude` to `despesa_individual`: the paid items are in both.
 
 ## Cache management
 
