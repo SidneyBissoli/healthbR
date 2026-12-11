@@ -14,7 +14,8 @@ sinasc_data(
   cache = TRUE,
   cache_dir = NULL,
   lazy = FALSE,
-  backend = c("arrow", "duckdb")
+  backend = c("arrow", "duckdb"),
+  preliminary = FALSE
 )
 }
 \arguments{
@@ -59,6 +60,11 @@ to the query engine before collecting into memory. Call
 \item{backend}{Character. Backend for lazy evaluation: \code{"arrow"}
 (default) or \code{"duckdb"}. Only used when \code{lazy = TRUE}.
 DuckDB backend requires the \pkg{duckdb} package.}
+
+\item{preliminary}{Logical. If FALSE (default), only final years are
+accepted and asking for a preliminary year is an error. Set to TRUE to
+read preliminary years too (see \code{\link[=sinasc_years]{sinasc_years()}} with
+\code{status = "preliminary"}).}
 }
 \value{
 A tibble with live birth microdata. Includes columns \code{year}
@@ -78,6 +84,16 @@ blast library. No external dependencies are required.
 
 When \code{uf} is specified, only the requested state(s) are downloaded,
 making the operation much faster than downloading the entire country.
+\subsection{Preliminary years}{
+
+DATASUS closes year N around December of N+1. Until then, N and N+1 are
+published as preliminary data, which the Ministry of Health rewrites
+without notice. Preliminary years are read only with
+\code{preliminary = TRUE}; they are always downloaded again (the cache never
+serves them), and a partition cached while a year was preliminary is
+downloaded again once the year turns final.
+}
+
 \subsection{Parallel downloads}{
 
 When downloading multiple files (e.g., several years or states), install
@@ -98,6 +114,10 @@ anomalies_sp <- sinasc_data(year = 2020:2022, uf = "SP", anomaly = "Q")
 sinasc_data(year = 2022, uf = "RJ",
             vars = c("DTNASC", "SEXO", "PESO",
                      "IDADEMAE", "PARTO", "CONSULTAS"))
+
+# preliminary data (may still be rewritten by the Ministry of Health)
+sinasc_data(year = max(sinasc_years("preliminary")), uf = "AC",
+            preliminary = TRUE)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

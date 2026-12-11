@@ -22,7 +22,7 @@ The **SINASC (Sistema de Informacoes sobre Nascidos Vivos)** is Brazil's nationa
 | Feature | Details |
 |---------|---------|
 | Coverage | Per state (UF), all 27 states |
-| Years | 1996--2024 |
+| Years | 1996--2024 final, 2025--2026 preliminary |
 | Unit | One row per live birth certificate |
 | Format | .dbc files from DATASUS FTP |
 
@@ -40,6 +40,16 @@ sinasc_years()
 
 # include preliminary data
 sinasc_years(status = "all")
+```
+
+DATASUS closes year N around December of N+1; until then N and N+1 are
+preliminary and may be rewritten by the Ministry of Health. Reading them takes
+`preliminary = TRUE`, and they are always downloaded again instead of read from
+the cache:
+
+```{r, eval = FALSE}
+sinasc_data(year = max(sinasc_years("preliminary")), uf = "AC",
+            preliminary = TRUE)
 ```
 
 ### Module information
