@@ -9,7 +9,7 @@ test_that("pof_years returns expected years", {
   years <- pof_years()
 
   expect_type(years, "character")
-  expect_equal(length(years), 3L)
+  expect_equal(length(years), 4L)
   expect_true("2002-2003" %in% years)
   expect_true("2008-2009" %in% years)
   expect_true("2017-2018" %in% years)
@@ -536,7 +536,10 @@ test_that("pof_info 2002-2003 has no consumo_alimentar and no ebia and no antrop
 test_that("pof_years returns sorted character vector", {
   years <- pof_years()
   expect_type(years, "character")
-  expect_equal(years, c("2002-2003", "2008-2009", "2017-2018"))
+  expect_equal(
+    years,
+    c("2002-2003", "2008-2009", "2017-2018", "2024-2025")
+  )
 })
 
 # --- pof_registers() extended tests ---
@@ -1880,12 +1883,11 @@ test_that(".pof_download_and_parse_dictionary aborts on extraction failure", {
     .package = "healthbR"
   )
 
-  # on Windows it may try PowerShell fallback (generating a warning) but still fail
-  suppressWarnings(
-    expect_error(
-      healthbR:::.pof_download_and_parse_dictionary("2017-2018", temp_cache),
-      "Could not extract|Could not find"
-    )
+  expect_error(
+    suppressWarnings(
+      healthbR:::.pof_download_and_parse_dictionary("2017-2018", temp_cache)
+    ),
+    "Could not extract"
   )
 })
 
@@ -2692,4 +2694,247 @@ test_that(".pof_parse_dictionary uses fallback when no Posi header found", {
   expect_s3_class(result, "tbl_df")
   expect_true(nrow(result) >= 2)
   expect_equal(result$register[1], "morador")
+})
+
+# ============================================================================
+# 2024-2025 edition
+# ============================================================================
+
+# register and weights of two households in each of two PSUs
+pof_2024_mock <- function() {
+  data <- tibble::tibble(
+    year = "2024-2025",
+    UF = 11,
+    ESTRATO_POF = 1101,
+    COD_UPA = c(1, 1, 1, 2, 2),
+    NUM_DOM = c(1, 1, 2, 1, 2),
+    PESO_FINAL = c(10, 10, 20, 30, 40),
+    V010303 = c(30, 5, 41, 52, 63)
+  )
+  # shuffled on purpose: weights must be matched by household, not by position
+  replicates <- tibble::tibble(
+    year = "2024-2025",
+    COD_UPA = c(2, 1, 2, 1),
+    NUM_DOM = c(2, 2, 1, 1),
+    REP_POF_1 = c(42, 22, 32, 12),
+    REP_POF_2 = c(38, 18, 28, 8),
+    REP_POF_3 = c(41, 19, 33, 9)
+  )
+  list(data = data, replicates = replicates)
+}
+
+test_that("registers missing from the first 2024-2025 release say so", {
+  for (reg in c("domicilio", "consumo_alimentar", "inventario")) {
+    expect_error(
+      healthbR:::.pof_validate_register(reg, "2024-2025"),
+      "first release"
+    )
+  }
+  # an unknown register does not get that hint
+  err <- tryCatch(
+    healthbR:::.pof_validate_register("xyz", "2024-2025"),
+    error = conditionMessage
+  )
+  expect_no_match(err, "first release")
+})
+
+test_that("pof_info reports what the 2024-2025 release has", {
+  info <- pof_info("2024-2025")
+  expect_false(info$health_modules$ebia$available)
+  expect_false(info$health_modules$consumo_alimentar$available)
+  expect_true(info$health_modules$despesas_saude$available)
+  expect_equal(info$sample_design$replicate_weights, "pesos_replicacao")
+  expect_null(pof_info("2017-2018")$sample_design$replicate_weights)
+})
+
+test_that("pof_registers describes the replicate weights register", {
+  reg <- pof_registers("2024-2025")
+  expect_true("pesos_replicacao" %in% reg$register)
+  expect_false(anyNA(reg$description))
+  expect_false("pesos_replicacao" %in% pof_registers("2017-2018")$register)
+})
+
+test_that("2024-2025 design uses the bootstrap weights, matched by household", {
+  skip_if_not_installed("survey")
+  skip_if_not_installed("srvyr")
+  mock <- pof_2024_mock()
+  local_mocked_bindings(pof_data = function(...) mock$replicates)
+
+  design <- healthbR:::.pof_create_survey_design(
+    mock$data,
+    "2024-2025",
+    withr::local_tempdir()
+  )
+
+  expect_s3_class(design, "svyrep.design")
+  expect_equal(design$type, "bootstrap")
+  expect_true(design$mse)
+  weights <- unname(as.matrix(design$repweights))
+  expect_equal(weights[, 1], c(12, 12, 22, 32, 42))
+
+  # variance computed by hand from the replicate estimates
+  estimate <- function(w) sum(w * mock$data$V010303) / sum(w)
+  point <- estimate(mock$data$PESO_FINAL)
+  by_replicate <- apply(weights, 2, estimate)
+  result <- survey::svymean(~V010303, design)
+  expect_equal(unname(coef(result)), point)
+  expect_equal(
+    as.numeric(survey::SE(result)),
+    sqrt(sum((by_replicate - point)^2) / 2)
+  )
+})
+
+test_that("2024-2025 design aborts on households without replicate weights", {
+  skip_if_not_installed("survey")
+  skip_if_not_installed("srvyr")
+  mock <- pof_2024_mock()
+  local_mocked_bindings(pof_data = function(...) mock$replicates[-1, ])
+  expect_error(
+    healthbR:::.pof_create_survey_design(mock$data, "2024-2025", tempdir()),
+    "without replicate weights"
+  )
+  expect_error(
+    healthbR:::.pof_create_survey_design(
+      mock$data[setdiff(names(mock$data), "NUM_DOM")],
+      "2024-2025",
+      tempdir()
+    ),
+    "Missing required variables"
+  )
+})
+
+test_that(".pof_read_fwf reads a lone dot as missing", {
+  dir <- withr::local_tempdir()
+  writeLines(c("11  5.50", "12     ."), file.path(dir, "MORADOR.txt"))
+  zip_file <- file.path(dir, "dados.zip")
+  withr::with_dir(dir, utils::zip(zip_file, "MORADOR.txt", flags = "-q"))
+  dict <- tibble::tibble(
+    variable = c("UF", "VALOR"),
+    position = c(1L, 3L),
+    length = c(2L, 6L),
+    register = "morador"
+  )
+  result <- healthbR:::.pof_read_fwf(zip_file, "morador", dict, "2024-2025")
+  expect_equal(result$VALOR, c(5.5, NA))
+})
+
+test_that("dictionary is read from a ZIP with CP850 file names", {
+  skip_if_not_installed("readxl")
+  skip_if_not_installed("writexl")
+  dir <- withr::local_tempdir()
+  sheet <- data.frame(
+    a = c("PESOS", NA, "Posicao Inicial", "1", "10"),
+    b = c(NA, NA, "Tamanho", "9", "15"),
+    c = c(NA, NA, "Codigo da variavel", "COD_UPA", "REP_POF_1"),
+    d = c(NA, NA, "Descricao", "UPA", "Peso 1")
+  )
+  writexl::write_xlsx(
+    stats::setNames(list(sheet), "Pesos de Replica\u00e7\u00e3o"),
+    file.path(dir, "DicionXrios.xlsx")
+  )
+  zip_file <- file.path(dir, "doc.zip")
+  withr::with_dir(dir, utils::zip(zip_file, "DicionXrios.xlsx", flags = "-q"))
+
+  # put the CP850 byte of "\u00e1" in the name, as in IBGE's ZIP
+  bytes <- readBin(zip_file, "raw", file.size(zip_file))
+  name <- charToRaw("DicionXrios")
+  starts <- which(bytes == name[1])
+  starts <- starts[vapply(
+    starts,
+    \(i) identical(bytes[i + seq_along(name) - 1], name),
+    logical(1)
+  )]
+  expect_length(starts, 2)
+  bytes[starts + 6] <- as.raw(0xa0)
+  writeBin(bytes, zip_file)
+
+  local_mocked_bindings(.pof_download_documentation = function(...) zip_file)
+  dict <- healthbR:::.pof_download_and_parse_dictionary("2024-2025", dir)
+  expect_equal(dict$variable, c("COD_UPA", "REP_POF_1"))
+  expect_equal(unique(dict$register), "pesos_replicacao")
+})
+
+test_that(".pof_with_fresh_zip replaces the cached ZIP, or keeps it on failure", {
+  zip_file <- withr::local_tempfile(fileext = ".zip")
+  writeLines("old", zip_file)
+
+  expect_error(
+    healthbR:::.pof_with_fresh_zip(zip_file, stop("offline")),
+    "offline"
+  )
+  expect_equal(readLines(zip_file), "old")
+
+  healthbR:::.pof_with_fresh_zip(zip_file, {
+    expect_false(file.exists(zip_file))
+    writeLines("new", zip_file)
+  })
+  expect_equal(readLines(zip_file), "new")
+  expect_false(file.exists(paste0(zip_file, ".bak")))
+})
+
+test_that("vars keeps the household key in 2024-2025", {
+  mock <- pof_2024_mock()
+  local_mocked_bindings(
+    .pof_download_register = function(...) mock$data,
+    .has_arrow = function() FALSE
+  )
+  result <- pof_data(
+    "2024-2025",
+    "morador",
+    vars = "V010303",
+    cache_dir = withr::local_tempdir()
+  )
+  expect_true(all(c("COD_UPA", "NUM_DOM", "PESO_FINAL") %in% names(result)))
+})
+
+# ============================================================================
+# dictionary sheets and file names of the older editions
+# ============================================================================
+
+test_that("sheets of other resident files are not merged into morador", {
+  match_name <- healthbR:::.pof_match_register_name
+  expect_equal(match_name("Morador"), "morador")
+  expect_null(match_name("Morador - Qualidade de Vida"))
+  expect_null(match_name("Morador_Imput"))
+})
+
+test_that("2008-2009 sheets named by recall period have a register", {
+  match_name <- healthbR:::.pof_match_register_name
+  expect_equal(match_name("Despesas de 90 dias"), "despesa_90dias")
+  expect_equal(match_name("Despesas de 12 meses"), "despesa_12meses")
+})
+
+test_that("register files have the names IBGE uses in the ZIP", {
+  files <- healthbR:::pof_register_files
+  expect_equal(files[["2017-2018"]]$rendimento, "RENDIMENTO_TRABALHO.txt")
+  expect_equal(files[["2008-2009"]]$rendimento, "T_RENDIMENTOS_S.txt")
+  expect_equal(
+    files[["2008-2009"]]$caderneta_coletiva,
+    "T_CADERNETA_DESPESA_S.txt"
+  )
+  expect_error(
+    healthbR:::.pof_validate_register("despesa_coletiva", "2008-2009"),
+    "not available"
+  )
+})
+
+test_that("dictionary positions fill each data file exactly (integration)", {
+  skip_if_no_integration()
+  cache_dir <- withr::local_tempdir()
+  for (year in c("2008-2009", "2017-2018", "2024-2025")) {
+    zip_file <- healthbR:::.pof_download_data(year, cache_dir)
+    dict <- pof_dictionary(year, cache_dir = cache_dir)
+    for (reg in healthbR:::pof_valid_registers[[year]]) {
+      con <- unz(zip_file, healthbR:::pof_register_files[[year]][[reg]])
+      line <- readLines(con, 1, encoding = "latin1")
+      close(con)
+      vars <- dict[dict$register == reg & !is.na(dict$position), ]
+      vars <- vars[!is.na(vars$length) & !duplicated(vars$variable), ]
+      expect_equal(
+        sum(vars$length),
+        nchar(line, "bytes"),
+        info = paste(year, reg)
+      )
+    }
+  }
 })

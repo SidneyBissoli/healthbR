@@ -10,6 +10,12 @@
 #' @noRd
 pof_url_patterns <- list(
   base_url = "https://ftp.ibge.gov.br/Orcamentos_Familiares/",
+  # undated names: IBGE overwrites them on every reissue and renames the
+  # superseded version with its date (Dados_20261127.zip)
+  "2024-2025" = list(
+    data = "https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2024_2025/Microdados/Dados.zip",
+    doc = "https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2024_2025/Microdados/Documentacao.zip"
+  ),
   "2017-2018" = list(
     data = "https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2017_2018/Microdados/Dados_20230713.zip",
     doc = "https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2017_2018/Microdados/Documentacao_20230713.zip"
@@ -27,13 +33,23 @@ pof_url_patterns <- list(
 #' POF register file mapping
 #' @noRd
 pof_register_files <- list(
+  "2024-2025" = list(
+    morador = "MORADOR.txt",
+    caderneta_coletiva = "CADERNETA_COLETIVA.txt",
+    despesa_individual = "DESPESA_INDIVIDUAL.txt",
+    rendimento = "RENDIMENTO_TRABALHO.txt",
+    despesa_coletiva = "DESPESA_COLETIVA.txt",
+    aluguel_estimado = "ALUGUEL_ESTIMADO.txt",
+    outros_rendimentos = "OUTROS_RENDIMENTOS.txt",
+    pesos_replicacao = "PESOS_REPLICACAO.txt"
+  ),
   "2017-2018" = list(
     domicilio = "DOMICILIO.txt",
     morador = "MORADOR.txt",
     caderneta_coletiva = "CADERNETA_COLETIVA.txt",
     despesa_individual = "DESPESA_INDIVIDUAL.txt",
     consumo_alimentar = "CONSUMO_ALIMENTAR.txt",
-    rendimento = "RENDIMENTO.txt",
+    rendimento = "RENDIMENTO_TRABALHO.txt",
     inventario = "INVENTARIO.txt",
     despesa_coletiva = "DESPESA_COLETIVA.txt",
     aluguel_estimado = "ALUGUEL_ESTIMADO.txt",
@@ -42,12 +58,11 @@ pof_register_files <- list(
   "2008-2009" = list(
     domicilio = "T_DOMICILIO_S.txt",
     morador = "T_MORADOR_S.txt",
-    caderneta_coletiva = "T_CADERNETA_COLETIVA_S.txt",
+    caderneta_coletiva = "T_CADERNETA_DESPESA_S.txt",
     despesa_individual = "T_DESPESA_INDIVIDUAL_S.txt",
     consumo_alimentar = "T_CONSUMO_S.txt",
-    rendimento = "T_RENDIMENTO_S.txt",
+    rendimento = "T_RENDIMENTOS_S.txt",
     inventario = "T_INVENTARIO_S.txt",
-    despesa_coletiva = "T_DESPESA_COLETIVA_S.txt",
     despesa_90dias = "T_DESPESA_90DIAS_S.txt",
     despesa_12meses = "T_DESPESA_12MESES_S.txt"
   ),
@@ -65,6 +80,16 @@ pof_register_files <- list(
 #' POF valid registers per year
 #' @noRd
 pof_valid_registers <- list(
+  "2024-2025" = c(
+    "morador",
+    "caderneta_coletiva",
+    "despesa_individual",
+    "rendimento",
+    "despesa_coletiva",
+    "aluguel_estimado",
+    "outros_rendimentos",
+    "pesos_replicacao"
+  ),
   "2017-2018" = c(
     "domicilio",
     "morador",
@@ -85,7 +110,6 @@ pof_valid_registers <- list(
     "consumo_alimentar",
     "rendimento",
     "inventario",
-    "despesa_coletiva",
     "despesa_90dias",
     "despesa_12meses"
   ),
@@ -108,6 +132,16 @@ pof_health_registers <- c(
   "consumo_alimentar",
   "despesa_individual"
 )
+
+#' Registers of other editions absent from IBGE's first 2024-2025 release
+#' @noRd
+pof_unreleased_registers <- list(
+  "2024-2025" = c("domicilio", "consumo_alimentar", "inventario")
+)
+
+#' Editions whose variance IBGE computes with bootstrap replicate weights
+#' @noRd
+pof_replicate_years <- "2024-2025"
 
 # ============================================================================
 # internal helper functions
@@ -152,8 +186,12 @@ pof_cache_dir <- function(cache_dir = NULL) {
   }
 
   if (!tolower(register) %in% valid_registers) {
+    unreleased <- tolower(register) %in% pof_unreleased_registers[[year]]
     cli::cli_abort(c(
       "Register {.val {register}} is not available for year {.val {year}}.",
+      "i" = if (unreleased) {
+        "IBGE's first release of this edition (November 2026) does not include it."
+      },
       "i" = "Available registers: {.val {valid_registers}}"
     ))
   }
@@ -175,6 +213,28 @@ pof_cache_dir <- function(cache_dir = NULL) {
   } else {
     url_info$doc
   }
+}
+
+#' Run code that downloads a ZIP, ignoring the cached copy
+#'
+#' The cached copy is set aside and comes back if the download fails.
+#' @param zip_file Path of the cached ZIP.
+#' @param code Code that downloads `zip_file` when it does not exist.
+#' @return The value of `code`.
+#' @noRd
+.pof_with_fresh_zip <- function(zip_file, code) {
+  backup <- stringr::str_c(zip_file, ".bak")
+  if (file.exists(zip_file)) {
+    file.rename(zip_file, backup)
+    on.exit(
+      if (file.exists(zip_file)) {
+        unlink(backup)
+      } else {
+        file.rename(backup, zip_file)
+      }
+    )
+  }
+  force(code)
 }
 
 #' Download POF data ZIP file
@@ -379,16 +439,25 @@ pof_cache_dir <- function(cache_dir = NULL) {
 #' @return Matched register name (character) or NULL.
 #' @noRd
 .pof_match_register_name <- function(sheet_ascii) {
+  # "Morador - Qualidade de Vida" and "Morador_Imput" describe files of their
+  # own: their positions do not apply to the morador file
+  if (grepl("qualidade|imput", sheet_ascii, ignore.case = TRUE)) {
+    return(NULL)
+  }
+
   register_map <- list(
     "outros rendimentos" = "outros_rendimentos",
     "rendimento" = "rendimento",
     "consumo alimentar" = "consumo_alimentar",
     "consumo" = "consumo_alimentar",
     "despesa individual" = "despesa_individual",
+    "despesas de 90 dias" = "despesa_90dias",
+    "despesas de 12 meses" = "despesa_12meses",
     "despesa coletiva" = "despesa_coletiva",
     "aluguel estimado" = "aluguel_estimado",
     "caderneta" = "caderneta_coletiva",
     "inventario" = "inventario",
+    "replicacao" = "pesos_replicacao",
     "domicilio" = "domicilio",
     "morador" = "morador"
   )
@@ -420,7 +489,8 @@ pof_cache_dir <- function(cache_dir = NULL) {
     "consumo",
     "rendimento",
     "inventario",
-    "aluguel"
+    "aluguel",
+    "replicacao"
   )
 
   all_dicts <- purrr::map(sheets, function(sheet) {
@@ -543,67 +613,37 @@ pof_cache_dir <- function(cache_dir = NULL) {
   # download documentation ZIP
   doc_zip <- .pof_download_documentation(year, cache_dir)
 
-  # create temp dir for extraction
-  temp_dir <- file.path(tempdir(), stringr::str_c("pof_dict_", year))
-  if (dir.exists(temp_dir)) {
-    unlink(temp_dir, recursive = TRUE)
-  }
-  dir.create(temp_dir)
-
-  # extract all files - more reliable than trying to extract specific files
-  # when there are encoding issues with Portuguese characters in filenames
-  cli::cli_inform("Extracting documentation files...")
-
-  extraction_success <- tryCatch(
-    {
-      utils::unzip(doc_zip, exdir = temp_dir)
-      TRUE
-    },
+  # IBGE's ZIPs carry accented file names in CP850, which utils::unzip() cannot
+  # write to disk in a UTF-8 session: match on an ASCII rendering of the names
+  # and read the dictionary straight from the archive
+  contents <- tryCatch(
+    utils::unzip(doc_zip, list = TRUE),
     error = function(e) {
-      # if standard unzip fails, try PowerShell on Windows
-      if (.Platform$OS.type == "windows") {
-        cli::cli_warn("Standard extraction failed, trying PowerShell...")
-        ps_cmd <- sprintf(
-          "powershell -Command \"Expand-Archive -Path '%s' -DestinationPath '%s' -Force\"",
-          normalizePath(doc_zip, winslash = "/"),
-          normalizePath(temp_dir, winslash = "/", mustWork = FALSE)
-        )
-        result <- system(ps_cmd, ignore.stdout = TRUE, ignore.stderr = TRUE)
-        return(result == 0)
-      }
-      FALSE
+      cli::cli_abort("Could not extract documentation ZIP file.", parent = e)
     }
   )
+  file_names <- iconv(contents$Name, "CP850", "ASCII", sub = "?")
+  index <- match(.pof_find_dictionary_file(file_names, year), file_names)
 
-  if (!extraction_success) {
-    unlink(temp_dir, recursive = TRUE)
-    cli::cli_abort("Could not extract documentation ZIP file.")
-  }
-
-  # list extracted files
-  extracted_files <- list.files(temp_dir, recursive = TRUE, full.names = TRUE)
-
-  # find dictionary file
-  dict_file <- .pof_find_dictionary_file(extracted_files, year)
-
-  if (is.null(dict_file)) {
-    # cleanup
-    unlink(temp_dir, recursive = TRUE)
+  if (length(index) == 0 || is.na(index)) {
     cli::cli_abort(c(
-      "Could not find dictionary file after extraction.",
-      "i" = "Files found: {.val {basename(extracted_files)}}"
+      "Could not find dictionary file in the documentation ZIP.",
+      "i" = "Files found: {.val {file_names}}"
     ))
   }
 
-  # rename to ASCII-safe name to avoid invalid UTF-8 issues downstream
-  # (cli, readxl, etc. can choke on Latin-1 encoded filenames from unzip on Linux)
-  safe_name <- file.path(
-    dirname(dict_file),
-    paste0("dictionary_", year, ".", tools::file_ext(dict_file))
+  dict_file <- file.path(
+    tempdir(),
+    stringr::str_c(
+      "dictionary_",
+      year,
+      ".",
+      tools::file_ext(file_names[index])
+    )
   )
-  if (file.rename(dict_file, safe_name)) {
-    dict_file <- safe_name
-  }
+  con <- unz(doc_zip, contents$Name[index], open = "rb")
+  writeBin(readBin(con, "raw", n = contents$Length[index]), dict_file)
+  close(con)
 
   cli::cli_inform("Parsing dictionary from {.file {basename(dict_file)}}...")
 
@@ -611,7 +651,7 @@ pof_cache_dir <- function(cache_dir = NULL) {
   dict <- .pof_parse_dictionary(dict_file, year)
 
   # cleanup
-  unlink(temp_dir, recursive = TRUE)
+  unlink(dict_file)
 
   dict
 }
@@ -700,6 +740,8 @@ pof_cache_dir <- function(cache_dir = NULL) {
     txt_path,
     col_positions = col_positions,
     col_types = readr::cols(.default = readr::col_character()),
+    # 2024-2025 marks missing values with a lone "." (SAS convention)
+    na = c("", "NA", "."),
     progress = TRUE,
     locale = readr::locale(encoding = "latin1")
   )
@@ -762,7 +804,8 @@ pof_cache_dir <- function(cache_dir = NULL) {
     matches <- zip_contents$Name[grepl(
       pattern,
       zip_contents$Name,
-      ignore.case = TRUE
+      ignore.case = TRUE,
+      useBytes = TRUE
     )]
     if (length(matches) > 0) {
       pos_strat_in_zip <- matches[1]
@@ -848,6 +891,59 @@ pof_cache_dir <- function(cache_dir = NULL) {
   NULL
 }
 
+#' Create survey design from the bootstrap replicate weights
+#'
+#' Same recipe IBGE uses in its PNADcIBGE package: type "bootstrap",
+#' mse = TRUE. Replicate weights are per household (COD_UPA + NUM_DOM).
+#' @noRd
+.pof_create_replicate_design <- function(data, year, cache_dir) {
+  keys <- c("COD_UPA", "NUM_DOM")
+  missing <- setdiff(c("PESO_FINAL", keys), names(data))
+  if (length(missing) > 0) {
+    cli::cli_abort(c(
+      "Missing required variables for survey design.",
+      "x" = "Could not identify: {.val {missing}}"
+    ))
+  }
+
+  cli::cli_inform("Loading bootstrap replicate weights...")
+  replicates <- pof_data(year, "pesos_replicacao", cache_dir = cache_dir)
+  rep_cols <- grep("^REP_POF_[0-9]+$", names(replicates), value = TRUE)
+
+  household <- function(df) {
+    stringr::str_c(df[["COD_UPA"]], df[["NUM_DOM"]], sep = "-")
+  }
+  row <- match(household(data), household(replicates))
+  if (anyNA(row)) {
+    cli::cli_abort(
+      "{sum(is.na(row))} record{?s} without replicate weights in POF {year}."
+    )
+  }
+
+  size_gb <- length(row) * length(rep_cols) * 8 / 1024^3
+  if (size_gb > 1) {
+    cli::cli_warn(c(
+      "The survey design of this register needs about {round(size_gb, 1)} GB of memory.",
+      "i" = "Sum the expenses by consumption unit first; see {.code vignette(\"pof-health-data\")}."
+    ))
+  }
+
+  cli::cli_inform(
+    "Creating survey design with: weight={.val PESO_FINAL}, {length(rep_cols)} bootstrap replicate weights"
+  )
+  design <- survey::svrepdesign(
+    data = data,
+    weights = ~PESO_FINAL,
+    repweights = as.matrix(replicates[rep_cols])[row, , drop = FALSE],
+    type = "bootstrap",
+    combined.weights = TRUE,
+    degf = length(rep_cols) - 1,
+    mse = TRUE
+  )
+
+  srvyr::as_survey_rep(design)
+}
+
 #' Create survey design object with post-stratification
 #' @noRd
 .pof_create_survey_design <- function(data, year, cache_dir) {
@@ -861,6 +957,10 @@ pof_cache_dir <- function(cache_dir = NULL) {
     cli::cli_abort(
       "Package {.pkg srvyr} is required. Install with: {.code install.packages('srvyr')}"
     )
+  }
+
+  if (year %in% pof_replicate_years) {
+    return(.pof_create_replicate_design(data, year, cache_dir))
   }
 
   # identify design variables in data
@@ -937,7 +1037,7 @@ pof_cache_dir <- function(cache_dir = NULL) {
 #' @examples
 #' pof_years()
 pof_years <- function() {
-  c("2002-2003", "2008-2009", "2017-2018")
+  c("2002-2003", "2008-2009", "2017-2018", "2024-2025")
 }
 
 #' Get POF survey information
@@ -957,7 +1057,7 @@ pof_years <- function() {
 #'
 #' @examples
 #' pof_info()
-#' pof_info("2017-2018")
+#' pof_info("2024-2025")
 #' pof_info("2008-2009")
 pof_info <- function(year = "2017-2018") {
   # validate year
@@ -1001,16 +1101,28 @@ pof_info <- function(year = "2017-2018") {
       weight_var = "PESO_FINAL",
       strata_var = "ESTRATO_POF",
       psu_var = "COD_UPA",
-      post_stratification = TRUE
+      post_stratification = TRUE,
+      replicate_weights = if (year %in% pof_replicate_years) {
+        "pesos_replicacao"
+      }
     )
   )
 
   # year-specific information
   year_details <- list(
+    "2024-2025" = list(
+      sample_size = "77,231 households",
+      reference_period = "2024-2025 (weights adjusted to the May 2025 population)",
+      notes = stringr::str_c(
+        "First release (November 2026): expenses, income, and age and sex of ",
+        "residents. EBIA and personal food consumption were surveyed but are ",
+        "not in it"
+      )
+    ),
     "2017-2018" = list(
       sample_size = "approximately 58,000 households",
       reference_period = "July 2017 - July 2018",
-      notes = "Latest edition with EBIA and detailed food consumption"
+      notes = "Latest released edition with EBIA and detailed food consumption"
     ),
     "2008-2009" = list(
       sample_size = "approximately 56,000 households",
@@ -1098,7 +1210,8 @@ pof_registers <- function(year = "2017-2018", health_only = FALSE) {
       "aluguel_estimado",
       "outros_rendimentos",
       "despesa_90dias",
-      "despesa_12meses"
+      "despesa_12meses",
+      "pesos_replicacao"
     ),
     description = c(
       "Caracter\u00edsticas do domic\u00edlio, saneamento, EBIA (2017-2018)",
@@ -1112,7 +1225,8 @@ pof_registers <- function(year = "2017-2018", health_only = FALSE) {
       "Aluguel estimado para domic\u00edlios pr\u00f3prios",
       "Outros rendimentos n\u00e3o monet\u00e1rios",
       "Despesas com per\u00edodo de refer\u00eancia de 90 dias",
-      "Despesas com per\u00edodo de refer\u00eancia de 12 meses"
+      "Despesas com per\u00edodo de refer\u00eancia de 12 meses",
+      "Pesos de replica\u00e7\u00e3o bootstrap para c\u00e1lculo da vari\u00e2ncia"
     ),
     health_related = c(
       TRUE,
@@ -1120,6 +1234,7 @@ pof_registers <- function(year = "2017-2018", health_only = FALSE) {
       TRUE,
       TRUE,
       TRUE,
+      FALSE,
       FALSE,
       FALSE,
       FALSE,
@@ -1201,7 +1316,14 @@ pof_dictionary <- function(
   } else {
     # download and parse dictionary
     cli::cli_inform("Downloading POF dictionary...")
-    dict <- .pof_download_and_parse_dictionary(year, cache_dir)
+    dict <- if (refresh) {
+      .pof_with_fresh_zip(
+        file.path(cache_dir, stringr::str_c("pof_", year, "_doc.zip")),
+        .pof_download_and_parse_dictionary(year, cache_dir)
+      )
+    } else {
+      .pof_download_and_parse_dictionary(year, cache_dir)
+    }
 
     # save to cache
     saveRDS(dict, cache_file)
@@ -1341,10 +1463,23 @@ pof_variables <- function(
 
 #' Download, read, and cache a POF register
 #' @noRd
-.pof_download_register <- function(year, register, cache_dir, dataset_name) {
+.pof_download_register <- function(
+  year,
+  register,
+  cache_dir,
+  dataset_name,
+  refresh = FALSE
+) {
   cli::cli_inform("Downloading POF {year} {register} data...")
-  zip_path <- .pof_download_data(year, cache_dir)
-  dict <- pof_dictionary(year, register, cache_dir)
+  zip_path <- if (refresh) {
+    .pof_with_fresh_zip(
+      file.path(cache_dir, stringr::str_c("pof_", year, "_dados.zip")),
+      .pof_download_data(year, cache_dir)
+    )
+  } else {
+    .pof_download_data(year, cache_dir)
+  }
+  dict <- pof_dictionary(year, register, cache_dir, refresh = refresh)
   df <- .pof_read_fwf(zip_path, register, dict, year)
   df <- df |> dplyr::mutate(year = year, .before = 1)
   .cache_append_partitioned(df, cache_dir, dataset_name, c("year"))
@@ -1353,11 +1488,14 @@ pof_variables <- function(
 
 #' Select variables from POF data (case-insensitive, always keeps design vars)
 #' @noRd
-.pof_select_vars <- function(df, vars) {
+.pof_select_vars <- function(
+  df,
+  vars,
+  design_vars = c("COD_UPA", "ESTRATO_POF", "PESO_FINAL", "UF")
+) {
   if (is.null(vars)) {
     return(df)
   }
-  design_vars <- c("COD_UPA", "ESTRATO_POF", "PESO_FINAL", "UF")
   all_vars <- unique(c(design_vars, toupper(vars)))
   year_col <- if ("year" %in% names(df)) "year" else NULL
 
@@ -1418,10 +1556,21 @@ pof_variables <- function(
 #'   consultations in the despesa_individual register
 #' - **Anthropometry**: Weight, height, BMI in morador register (2008-2009 only)
 #'
+#' ## The 2024-2025 edition
+#'
+#' IBGE's first release (November 2026) covers expenses, income, and the age
+#' and sex of residents. It has no `domicilio`, `consumo_alimentar` or
+#' `inventario` register, so EBIA and food consumption are not available for
+#' this edition yet. Variable codes changed: age, for example, is `V010303`
+#' (`V0403` in 2017-2018).
+#'
 #' ## Survey design
 #'
-#' For proper statistical analysis with complex survey design, use
-#' `as_survey = TRUE` which creates a survey design object with:
+#' For 2024-2025, `as_survey = TRUE` returns a replicate-weights design with
+#' the 200 bootstrap weights that IBGE publishes for variance estimation
+#' (register `pesos_replicacao`).
+#'
+#' For the previous editions, it creates a survey design object with:
 #' - Weight variable: PESO_FINAL
 #' - Stratum variable: ESTRATO_POF
 #' - PSU variable: COD_UPA
@@ -1450,6 +1599,9 @@ pof_variables <- function(
 #'   vars = c("COD_UPA", "ESTRATO_POF", "PESO_FINAL", "V0403"),
 #'   cache_dir = tempdir()
 #' )
+#'
+#' # 2024-2025 edition: income of consumption units
+#' morador_2024 <- pof_data("2024-2025", "morador", cache_dir = tempdir())
 #'
 #' # with survey design (requires srvyr package)
 #' morador_svy <- pof_data("2017-2018", "morador", as_survey = TRUE,
@@ -1491,7 +1643,13 @@ pof_data <- function(
 
   # 6. download if not cached
   if (is.null(df)) {
-    df <- .pof_download_register(year, register, cache_dir, dataset_name)
+    df <- .pof_download_register(
+      year,
+      register,
+      cache_dir,
+      dataset_name,
+      refresh = refresh
+    )
   }
 
   # 7. post-download lazy return
@@ -1501,7 +1659,18 @@ pof_data <- function(
   }
 
   # 8. select variables
-  df <- .pof_select_vars(df, vars)
+  df <- if (register == "pesos_replicacao") {
+    .pof_select_vars(df, vars, c("COD_UPA", "NUM_DOM"))
+  } else if (year %in% pof_replicate_years) {
+    # NUM_DOM links each record to its replicate weights
+    .pof_select_vars(
+      df,
+      vars,
+      c("COD_UPA", "NUM_DOM", "ESTRATO_POF", "PESO_FINAL", "UF")
+    )
+  } else {
+    .pof_select_vars(df, vars)
+  }
 
   # 9. report
   cli::cli_alert_success(

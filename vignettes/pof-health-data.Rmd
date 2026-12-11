@@ -39,7 +39,7 @@ library(dplyr)
 
 ```{r}
 pof_years()
-#> [1] "2002-2003" "2008-2009" "2017-2018"
+#> [1] "2002-2003" "2008-2009" "2017-2018" "2024-2025"
 ```
 
 ### Survey information
@@ -232,6 +232,78 @@ despesas |>
   arrange(desc(n))
 ```
 
+### Health spending in 2024-2025
+
+The first release of the 2024-2025 edition (November 2026) covers expenses and income. EBIA and personal food consumption are not in it yet.
+
+IBGE estimates the variance of this edition with 200 bootstrap replicate weights. With `as_survey = TRUE`, `pof_data()` builds that design:
+
+```{r}
+morador_svy <- pof_data("2024-2025", "morador", as_survey = TRUE)
+
+# one record per consumption unit: V010106 == 1 is the reference person
+morador_svy |>
+  filter(V010106 == 1) |>
+  summarize(income = survey_mean(RENDA_TOTAL))
+#> # A tibble: 1 x 2
+#>   income income_se
+#>    <dbl>     <dbl>
+#> 1  9240.      137.
+```
+
+Expense registers have one record per purchase. To estimate the mean spending per family, sum the expenses by consumption unit and keep the units without any expense, which count as zero. IBGE publishes the product codes of each expense group in `Tradutor_Despesa_Geral.xls`:
+
+```{r}
+zip_file <- tempfile(fileext = ".zip")
+download.file(
+  "https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2024_2025/Microdados/Tradutores_das_Tabelas.zip",
+  zip_file,
+  mode = "wb"
+)
+health_codes <- unzip(zip_file, "Tradutor_Despesa_Geral.xls", exdir = tempdir()) |>
+  readxl::read_excel() |>
+  filter(DESCRICAO_3 == "Assistencia a saude") |>
+  pull(CODIGO)
+
+# monthly values, as in IBGE's own calculation: these sections record a
+# monthly amount and the number of months it was paid (V9011)
+monthly_sections <- c(23, 25, 28, 29, 30, 31, 33)
+
+health_spending <- pof_data("2024-2025", "despesa_individual") |>
+  mutate(
+    code = V9001 %/% 100,
+    months = if_else(QUADRO %in% monthly_sections, V9011, 1),
+    monthly = V8000_DEFLA * months * FATOR_ANUALIZACAO / 12
+  ) |>
+  filter(code %in% health_codes) |>
+  summarize(
+    health = sum(monthly, na.rm = TRUE),
+    .by = c(COD_UPA, NUM_DOM, NUM_UC)
+  )
+
+pof_data("2024-2025", "morador") |>
+  filter(V010106 == 1) |>
+  left_join(health_spending, by = c("COD_UPA", "NUM_DOM", "NUM_UC")) |>
+  mutate(health = coalesce(health, 0)) |>
+  left_join(
+    pof_data("2024-2025", "pesos_replicacao"),
+    by = c("year", "COD_UPA", "NUM_DOM")
+  ) |>
+  as_survey_rep(
+    weights = PESO_FINAL,
+    repweights = starts_with("REP_POF_"),
+    type = "bootstrap",
+    mse = TRUE
+  ) |>
+  summarize(health = survey_mean(health))
+#> # A tibble: 1 x 2
+#>   health health_se
+#>    <dbl>     <dbl>
+#> 1   766.      15.8
+```
+
+Both means match the ones IBGE published (R$ 9,240.04 and R$ 765.71 per family per month).
+
 ## Combining registers
 
 For many analyses you need to combine data from multiple registers. Use the household identifier variables (`COD_UPA`, `NUM_DOM`, `NUM_UC`) to merge:
@@ -274,6 +346,7 @@ The POF has been conducted in different years, and data structure may vary. Use 
 
 ```{r}
 # check health modules by edition
+pof_info("2024-2025")  # expenses and income (first release)
 pof_info("2017-2018")  # EBIA + food consumption
 pof_info("2008-2009")  # anthropometry + food consumption
 pof_info("2002-2003")  # expenses only

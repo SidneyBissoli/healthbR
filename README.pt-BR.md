@@ -25,7 +25,7 @@ Se você já usa o [microdatasus](https://CRAN.R-project.org/package=microdatasu
 | **VIGITEL** | Vigilância de Fatores de Risco e Proteção para Doenças Crônicas por Inquérito Telefônico | 2006--2024 |
 | **PNS** | Pesquisa Nacional de Saúde (microdados + API do SIDRA) | 2013, 2019 |
 | **PNAD Contínua** | Pesquisa Nacional por Amostra de Domicílios Contínua | 2012--2024 |
-| **POF** | Pesquisa de Orçamentos Familiares (segurança alimentar, consumo, antropometria) | 2002--2018 |
+| **POF** | Pesquisa de Orçamentos Familiares (segurança alimentar, consumo, antropometria) | 2002--2025 |
 | **Censo** | Denominadores populacionais pela API do SIDRA | 1970--2022 |
 
 ### DATASUS (FTP do Ministério da Saúde)
@@ -145,7 +145,7 @@ pns <- pns_data(year = 2019)
 pnadc <- pnadc_data(year = 2023, quarter = 1)
 
 # Pesquisa de Orçamentos Familiares
-pof <- pof_data(year = 2018, register = "morador")
+pof <- pof_data(year = "2017-2018", register = "morador")
 
 # população do Censo
 pop <- censo_populacao(year = 2022, territorial_level = "state")

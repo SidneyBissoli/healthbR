@@ -69,10 +69,22 @@ consultations in the despesa_individual register
 }
 }
 
+\subsection{The 2024-2025 edition}{
+
+IBGE's first release (November 2026) covers expenses, income, and the age
+and sex of residents. It has no \code{domicilio}, \code{consumo_alimentar} or
+\code{inventario} register, so EBIA and food consumption are not available for
+this edition yet. Variable codes changed: age, for example, is \code{V010303}
+(\code{V0403} in 2017-2018).
+}
+
 \subsection{Survey design}{
 
-For proper statistical analysis with complex survey design, use
-\code{as_survey = TRUE} which creates a survey design object with:
+For 2024-2025, \code{as_survey = TRUE} returns a replicate-weights design with
+the 200 bootstrap weights that IBGE publishes for variance estimation
+(register \code{pesos_replicacao}).
+
+For the previous editions, it creates a survey design object with:
 \itemize{
 \item Weight variable: PESO_FINAL
 \item Stratum variable: ESTRATO_POF
@@ -100,6 +112,9 @@ df <- pof_data(
   vars = c("COD_UPA", "ESTRATO_POF", "PESO_FINAL", "V0403"),
   cache_dir = tempdir()
 )
+
+# 2024-2025 edition: income of consumption units
+morador_2024 <- pof_data("2024-2025", "morador", cache_dir = tempdir())
 
 # with survey design (requires srvyr package)
 morador_svy <- pof_data("2017-2018", "morador", as_survey = TRUE,
