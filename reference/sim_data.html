@@ -86,7 +86,8 @@ internally, and returned as a tibble.</p>
 <span>  cache <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  cache_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  lazy <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"arrow"</span>, <span class="st">"duckdb"</span><span class="op">)</span></span>
+<span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"arrow"</span>, <span class="st">"duckdb"</span><span class="op">)</span>,</span>
+<span>  preliminary <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -160,6 +161,13 @@ to the query engine before collecting into memory. Call
 (default) or <code>"duckdb"</code>. Only used when <code>lazy = TRUE</code>.
 DuckDB backend requires the <span class="pkg">duckdb</span> package.</p></dd>
 
+
+<dt id="arg-preliminary">preliminary<a class="anchor" aria-label="anchor" href="#arg-preliminary"></a></dt>
+<dd><p>Logical. If FALSE (default), only final years are
+accepted and asking for a preliminary year is an error. Set to TRUE to
+read preliminary years too (see <code><a href="sim_years.html">sim_years()</a></code> with
+<code>status = "preliminary"</code>).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -174,6 +182,18 @@ The .dbc format is decompressed internally using vendored C code from the
 blast library. No external dependencies are required.</p>
 <p>When <code>uf</code> is specified, only the requested state(s) are downloaded,
 making the operation much faster than downloading the entire country.</p><div class="section">
+<h3 id="preliminary-years">Preliminary years<a class="anchor" aria-label="anchor" href="#preliminary-years"></a></h3>
+
+
+<p>DATASUS closes year N around December of N+1. Until then, N and N+1 are
+published as preliminary data, which the Ministry of Health rewrites
+without notice. Preliminary years are read only with
+<code>preliminary = TRUE</code>; they are always downloaded again (the cache never
+serves them), and a partition cached while a year was preliminary is
+downloaded again once the year turns final.</p>
+</div>
+
+<div class="section">
 <h3 id="parallel-downloads">Parallel downloads<a class="anchor" aria-label="anchor" href="#parallel-downloads"></a></h3>
 
 
@@ -210,6 +230,10 @@ mortality rates.</p>
 <span class="r-in"><span><span class="fu">sim_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"RJ"</span>,</span></span>
 <span class="r-in"><span>         vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DTOBITO"</span>, <span class="st">"SEXO"</span>, <span class="st">"IDADE"</span>,</span></span>
 <span class="r-in"><span>                  <span class="st">"RACACOR"</span>, <span class="st">"CODMUNRES"</span>, <span class="st">"CAUSABAS"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># preliminary data (may still be rewritten by the Ministry of Health)</span></span></span>
+<span class="r-in"><span><span class="fu">sim_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="sim_years.html">sim_years</a></span><span class="op">(</span><span class="st">"preliminary"</span><span class="op">)</span><span class="op">)</span>, uf <span class="op">=</span> <span class="st">"AC"</span>,</span></span>
+<span class="r-in"><span>         preliminary <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>

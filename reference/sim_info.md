@@ -37,8 +37,8 @@ sim_info()
 #> ── Dados disponíveis ──
 #> 
 #> • `sim_data()`: Microdados de mortalidade
-#>   Anos definitivos: 1996–2022
-#>   Anos preliminares: 2023–2024
+#>   Anos definitivos: 1996–2024
+#>   Anos preliminares: 2025–2026
 #> • `sim_variables()`: Lista de variáveis disponíveis
 #> • `sim_dictionary()`: Dicionário completo com categorias
 #> 

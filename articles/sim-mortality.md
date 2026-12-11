@@ -7,12 +7,12 @@ national mortality information system, managed by the Ministry of Health
 through DATASUS. It records individual death certificates (*Declaracao
 de Obito*) with cause of death coded by ICD-10.
 
-| Feature  | Details                       |
-|----------|-------------------------------|
-| Coverage | Per state (UF), all 27 states |
-| Years    | 1996–2024 (CID-10 era)        |
-| Unit     | One row per death certificate |
-| Format   | .dbc files from DATASUS FTP   |
+| Feature  | Details                                             |
+|----------|-----------------------------------------------------|
+| Coverage | Per state (UF), all 27 states                       |
+| Years    | 1996–2024 final, 2025–2026 preliminary (CID-10 era) |
+| Unit     | One row per death certificate                       |
+| Format   | .dbc files from DATASUS FTP                         |
 
 ## Getting started
 
@@ -27,6 +27,14 @@ de Obito*) with cause of death coded by ICD-10.
 \
 `# include preliminary data`\
 [`sim_years`](https://sidneybissoli.github.io/healthbR/reference/sim_years.md)`(``status ``=`` ``"all"``)`
+
+DATASUS closes year N around December of N+1; until then N and N+1 are
+preliminary and may be rewritten by the Ministry of Health. Reading them
+takes `preliminary = TRUE`, and they are always downloaded again instead
+of read from the cache:
+
+\
+[`sim_data`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md)`(``year ``=`` ``2025``, uf ``=`` ``"AC"``, preliminary ``=`` ``TRUE``)`
 
 ### Module information
 

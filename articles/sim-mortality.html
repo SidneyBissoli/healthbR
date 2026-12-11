@@ -107,7 +107,7 @@ ICD-10.</p>
 </tr>
 <tr class="even">
 <td>Years</td>
-<td>1996–2024 (CID-10 era)</td>
+<td>1996–2024 final, 2025–2026 preliminary (CID-10 era)</td>
 </tr>
 <tr class="odd">
 <td>Unit</td>
@@ -134,11 +134,17 @@ ICD-10.</p>
 <span></span>
 <span><span class="co"># include preliminary data</span></span>
 <span><span class="fu"><a href="../reference/sim_years.html">sim_years</a></span><span class="op">(</span>status <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></code></pre></div>
+<p>DATASUS closes year N around December of N+1; until then N and N+1
+are preliminary and may be rewritten by the Ministry of Health. Reading
+them takes <code>preliminary = TRUE</code>, and they are always
+downloaded again instead of read from the cache:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sim_data.html">sim_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2025</span>, uf <span class="op">=</span> <span class="st">"AC"</span>, preliminary <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="module-information">Module information<a class="anchor" aria-label="anchor" href="#module-information"></a>
 </h3>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sim_info.html">sim_info</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
@@ -148,19 +154,19 @@ ICD-10.</p>
 <div class="section level3">
 <h3 id="basic-download-one-state-one-year">Basic download (one state, one year)<a class="anchor" aria-label="anchor" href="#basic-download-one-state-one-year"></a>
 </h3>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">deaths_ac</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_data.html">sim_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"AC"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="multiple-states-and-years">Multiple states and years<a class="anchor" aria-label="anchor" href="#multiple-states-and-years"></a>
 </h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">deaths_se</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_data.html">sim_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2022</span>, uf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SP"</span>, <span class="st">"RJ"</span>, <span class="st">"MG"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="all-states-default">All states (default)<a class="anchor" aria-label="anchor" href="#all-states-default"></a>
 </h3>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># downloads all 27 states -- may take several minutes</span></span>
 <span><span class="va">deaths_all</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_data.html">sim_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -168,7 +174,7 @@ ICD-10.</p>
 <h3 id="filter-by-cause-of-death">Filter by cause of death<a class="anchor" aria-label="anchor" href="#filter-by-cause-of-death"></a>
 </h3>
 <p>Use CID-10 code prefixes to filter by cause:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Acute myocardial infarction (I21)</span></span>
 <span><span class="va">mi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_data.html">sim_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, cause <span class="op">=</span> <span class="st">"I21"</span><span class="op">)</span></span>
 <span></span>
@@ -181,7 +187,7 @@ ICD-10.</p>
 <div class="section level3">
 <h3 id="select-variables">Select variables<a class="anchor" aria-label="anchor" href="#select-variables"></a>
 </h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">deaths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_data.html">sim_data</a></span><span class="op">(</span></span>
 <span>  year <span class="op">=</span> <span class="fl">2022</span>,</span>
 <span>  uf <span class="op">=</span> <span class="st">"SP"</span>,</span>
@@ -242,7 +248,7 @@ value:</p>
 </table>
 <p>By default, <code>decode_age = TRUE</code> adds an
 <code>age_years</code> column:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">deaths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_data.html">sim_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"AC"</span><span class="op">)</span></span>
 <span><span class="va">deaths</span><span class="op">$</span><span class="va">age_years</span>  <span class="co"># numeric age in years</span></span>
 <span></span>
@@ -303,7 +309,7 @@ value:</p>
 <div class="section level3">
 <h3 id="data-dictionary">Data dictionary<a class="anchor" aria-label="anchor" href="#data-dictionary"></a>
 </h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sim_dictionary.html">sim_dictionary</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sim_dictionary.html">sim_dictionary</a></span><span class="op">(</span><span class="st">"SEXO"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sim_dictionary.html">sim_dictionary</a></span><span class="op">(</span><span class="st">"RACACOR"</span><span class="op">)</span></span></code></pre></div>
@@ -311,7 +317,7 @@ value:</p>
 <div class="section level3">
 <h3 id="explore-variables">Explore variables<a class="anchor" aria-label="anchor" href="#explore-variables"></a>
 </h3>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sim_variables.html">sim_variables</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sim_variables.html">sim_variables</a></span><span class="op">(</span>search <span class="op">=</span> <span class="st">"causa"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -319,7 +325,7 @@ value:</p>
 <div class="section level2">
 <h2 id="example-mortality-by-cause-chapter">Example: Mortality by cause chapter<a class="anchor" aria-label="anchor" href="#example-mortality-by-cause-chapter"></a>
 </h2>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">deaths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_data.html">sim_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">deaths</span> <span class="op">|&gt;</span></span>
@@ -330,7 +336,7 @@ value:</p>
 <h2 id="example-age-specific-mortality-rate">Example: Age-specific mortality rate<a class="anchor" aria-label="anchor" href="#example-age-specific-mortality-rate"></a>
 </h2>
 <p>Combine SIM data with Census population denominators:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># deaths by age group</span></span>
 <span><span class="va">deaths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_data.html">sim_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">age_years</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -348,7 +354,7 @@ value:</p>
 <div class="section level2">
 <h2 id="smart-type-parsing">Smart type parsing<a class="anchor" aria-label="anchor" href="#smart-type-parsing"></a>
 </h2>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># parsed types (default)</span></span>
 <span><span class="va">deaths</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_data.html">sim_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"AC"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">deaths</span><span class="op">$</span><span class="va">DTOBITO</span><span class="op">)</span>  <span class="co"># Date</span></span>
@@ -359,7 +365,7 @@ value:</p>
 <div class="section level2">
 <h2 id="cache-and-lazy-evaluation">Cache and lazy evaluation<a class="anchor" aria-label="anchor" href="#cache-and-lazy-evaluation"></a>
 </h2>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sim_cache_status.html">sim_cache_status</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sim_clear_cache.html">sim_clear_cache</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>

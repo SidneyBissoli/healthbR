@@ -62,6 +62,13 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0.9000" id="healthbr-0409000">healthbR 0.4.0.9000<a class="anchor" aria-label="anchor" href="#healthbr-0409000"></a></h2>
 <div class="section level3">
+<h3 id="sim-and-are-final-and-preliminary-important-0-4-0-9000">SIM: 2023 and 2024 are final; 2025 and 2026 preliminary (important)<a class="anchor" aria-label="anchor" href="#sim-and-are-final-and-preliminary-important-0-4-0-9000"></a></h3>
+<ul><li>
+<code><a href="../reference/sim_data.html">sim_data()</a></code> now reads the preliminary years DATASUS publishes in <code>PRELIM/DORES</code> (2025 and 2026), with the new argument <code>preliminary = TRUE</code>. Without it, asking for a preliminary year is an error; with it, a message says the Ministry of Health may rewrite the data.</li>
+<li>2023 and 2024 moved to the final years (<code><a href="../reference/sim_years.html">sim_years()</a></code>), as on the FTP.</li>
+<li>Preliminary years are never served from the cache, and a state and year cached while preliminary is downloaded again once the year turns final. Death counts by state of residence match TabNet for 2000, 2012, 2022, 2024 and 2025 (Acre and Sergipe), and so do the age groups of 2022.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="cnes-and-sia-returned-another-file-type-from-the-cache-important-0-4-0-9000">CNES and SIA returned another file type from the cache (important)<a class="anchor" aria-label="anchor" href="#cnes-and-sia-returned-another-file-type-from-the-cache-important-0-4-0-9000"></a></h3>
 <ul><li>
 <code><a href="../reference/cnes_data.html">cnes_data()</a></code> and <code><a href="../reference/sia_data.html">sia_data()</a></code> did not record the file type in the cache. After <code>type = "ST"</code> was cached, the same state and month with <code>type = "LT"</code> returned the ST data. Each type now has its own cache. Files cached before this version are ignored and downloaded again; <code><a href="../reference/cnes_clear_cache.html">cnes_clear_cache()</a></code> and <code><a href="../reference/sia_clear_cache.html">sia_clear_cache()</a></code> remove them.</li>
