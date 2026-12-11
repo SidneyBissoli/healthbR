@@ -12,6 +12,8 @@ jobs:
   check-endpoints:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+
       - name: Probe all endpoints
         run: |
           FAIL=0
@@ -109,7 +111,17 @@ jobs:
           # IBGE
           probe_head "PNS"   "https://ftp.ibge.gov.br/PNS/2019/Microdados/Dados/PNS_2019_20220525.zip"
           probe_head "PNADC" "https://ftp.ibge.gov.br/Trabalho_e_Rendimento/Pesquisa_Nacional_por_Amostra_de_Domicilios_continua/Trimestral/Microdados/"
-          probe_head "POF"   "https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2017_2018/Microdados/Dados_20230713.zip"
+          # every POF edition, data and dictionary: IBGE renames these files when
+          # it reissues them. Read from pof_url_patterns, so nothing to sync
+          pof_urls=$(grep -oE 'https://ftp\.ibge\.gov\.br/Orcamentos_Familiares/[^"]+/Microdados/[^"]+\.zip' R/pof.R | sort -u)
+          if [ -z "$pof_urls" ]; then
+            echo "::error::no POF URL found in R/pof.R"
+            exit 1
+          fi
+          for url in $pof_urls; do
+            edition=$(echo "$url" | grep -oE '[0-9]{4}_[0-9]{4}' | head -1)
+            probe_head "POF $edition $(basename "$url")" "$url"
+          done
 
           # SIDRA API (tiny census request)
           probe_get "SIDRA" "https://apisidra.ibge.gov.br/values/t/9514/n1/all/v/allxp/p/last%201/c2/6794/f/n"
