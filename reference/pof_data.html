@@ -162,16 +162,32 @@ this edition yet. Variable codes changed: age, for example, is <code>V010303</co
 </div>
 
 <div class="section">
+<h3 id="the-edition-1">The 2002-2003 edition<a class="anchor" aria-label="anchor" href="#the-edition-1"></a></h3>
+
+
+<p>Variable names are lower case and come from IBGE's SAS program. Register
+<code>despesa_saude</code> holds every acquisition of medicines (<code>quadro</code> 29) and health
+care (<code>quadro</code> 42), paid or not, and those the family missed for lack of
+money (<code>obtencao</code> 0). The paid ones are also in <code>despesa_individual</code>: do not
+add the two.</p>
+</div>
+
+<div class="section">
 <h3 id="survey-design">Survey design<a class="anchor" aria-label="anchor" href="#survey-design"></a></h3>
 
 
 <p>For 2024-2025, <code>as_survey = TRUE</code> returns a replicate-weights design with
 the 200 bootstrap weights that IBGE publishes for variance estimation
 (register <code>pesos_replicacao</code>).</p>
-<p>For the previous editions, it creates a survey design object with:</p><ul><li><p>Weight variable: PESO_FINAL</p></li>
+<p>For the previous editions, it creates a survey design object (in 2002-2003
+and 2008-2009 the stratum codes restart in every state, so the strata are
+crossed with the state). In 2017-2018 the variables are:</p><ul><li><p>Weight variable: PESO_FINAL</p></li>
 <li><p>Stratum variable: ESTRATO_POF</p></li>
 <li><p>PSU variable: COD_UPA</p></li>
-</ul></div>
+</ul><p>In 2002-2003 they are <code>fator</code>, <code>estrato</code> and <code>controle</code>. The coefficients of
+variation IBGE printed for that edition can be larger than the ones this
+design gives (2.3% against 1.7% for mean family income).</p>
+</div>
 
     </div>
     <div class="section level2">

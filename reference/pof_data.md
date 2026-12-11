@@ -99,19 +99,34 @@ age and sex of residents. It has no `domicilio`, `consumo_alimentar` or
 for this edition yet. Variable codes changed: age, for example, is
 `V010303` (`V0403` in 2017-2018).
 
+### The 2002-2003 edition
+
+Variable names are lower case and come from IBGE's SAS program. Register
+`despesa_saude` holds every acquisition of medicines (`quadro` 29) and
+health care (`quadro` 42), paid or not, and those the family missed for
+lack of money (`obtencao` 0). The paid ones are also in
+`despesa_individual`: do not add the two.
+
 ### Survey design
 
 For 2024-2025, `as_survey = TRUE` returns a replicate-weights design
 with the 200 bootstrap weights that IBGE publishes for variance
 estimation (register `pesos_replicacao`).
 
-For the previous editions, it creates a survey design object with:
+For the previous editions, it creates a survey design object (in
+2002-2003 and 2008-2009 the stratum codes restart in every state, so the
+strata are crossed with the state). In 2017-2018 the variables are:
 
 - Weight variable: PESO_FINAL
 
 - Stratum variable: ESTRATO_POF
 
 - PSU variable: COD_UPA
+
+In 2002-2003 they are `fator`, `estrato` and `controle`. The
+coefficients of variation IBGE printed for that edition can be larger
+than the ones this design gives (2.3% against 1.7% for mean family
+income).
 
 ## Data source
 

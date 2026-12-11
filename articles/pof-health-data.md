@@ -14,7 +14,7 @@ The `healthbR` package provides access to POF microdata with a focus on
 |----|----|----|
 | **Food Security (EBIA)** | Brazilian Food Insecurity Scale | 2017-2018 |
 | **Food Consumption** | Detailed personal food intake | 2008-2009, 2017-2018 |
-| **Anthropometry** | Weight, height, BMI | 2008-2009 |
+| **Anthropometry** | Weight, height, BMI | 2002-2003, 2008-2009 |
 | **Health Expenses** | Medications, insurance, consultations | All editions |
 
 ## Getting started
@@ -346,7 +346,24 @@ to check what is available in each edition:
 [`pof_info`](https://sidneybissoli.github.io/healthbR/reference/pof_info.md)`(``"2024-2025"``)``  ``# expenses and income (first release)`\
 [`pof_info`](https://sidneybissoli.github.io/healthbR/reference/pof_info.md)`(``"2017-2018"``)``  ``# EBIA + food consumption`\
 [`pof_info`](https://sidneybissoli.github.io/healthbR/reference/pof_info.md)`(``"2008-2009"``)``  ``# anthropometry + food consumption`\
-[`pof_info`](https://sidneybissoli.github.io/healthbR/reference/pof_info.md)`(``"2002-2003"``)``  ``# expenses only`
+[`pof_info`](https://sidneybissoli.github.io/healthbR/reference/pof_info.md)`(``"2002-2003"``)``  ``# anthropometry + expenses`
+
+Variable names also change. In 2002-2003 they are lower case, and the
+weight, stratum and sampling unit are `fator`, `estrato` and `controle`.
+That edition has a register of its own for health, `despesa_saude`, with
+every acquisition of medicines (`quadro` 29) and health care (`quadro`
+42):
+
+\
+`saude`` ``<-`` `[`pof_data`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)`(``"2002-2003"``, ``"despesa_saude"``)`\
+\
+`# obtencao 0: the family needed it and could not afford it`\
+`saude`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``obtencao`` ``==`` ``0``)`` ``|>`\
+`  `[`count`](https://dplyr.tidyverse.org/reference/count.html)`(``quadro``, wt ``=`` ``fator``)`
+
+Do not add `despesa_saude` to `despesa_individual`: the paid items are
+in both.
 
 ## Cache management
 

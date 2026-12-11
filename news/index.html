@@ -67,10 +67,22 @@
 <code>pof_data("2017-2018", "morador")</code> and <code>pof_data("2008-2009", "morador")</code> returned extra columns with wrong values. The dictionary sheets of two other files (quality of life and imputation) were applied to the residents file. Variables of the residents file itself were read correctly. The extra columns are gone: 62 in 2017-2018 and 79 in 2008-2009. Data already in your cache keeps them until you call <code>pof_data(..., refresh = TRUE)</code> or <code><a href="../reference/pof_clear_cache.html">pof_clear_cache()</a></code>.</li>
 <li>These registers could not be read and now can: <code>rendimento</code> (2008-2009 and 2017-2018), <code>caderneta_coletiva</code>, <code>despesa_90dias</code> and <code>despesa_12meses</code> (2008-2009).</li>
 <li>
-<code>despesa_coletiva</code> is no longer listed for 2008-2009: IBGE has no such file in that edition.</li>
+<code>despesa_coletiva</code> is no longer listed for 2002-2003 and 2008-2009: IBGE has no such file in those editions.</li>
+<li>
+<code>pof_data("2008-2009", as_survey = TRUE)</code> merged strata of different states, because stratum codes restart in every state. Strata are now crossed with the state, as in IBGE’s own table of strata. Estimates do not change; standard errors do (for mean family income over residents, from 54.0 to 42.6).</li>
+<li>After two editions of the same register were cached, the second one came back from the cache with the columns of the first. Each edition now keeps its own columns. The cached files were right and need no refresh.</li>
+<li>
+<code>pof_data("2008-2009", "consumo_alimentar", as_survey = TRUE)</code> failed because that file has no <code>COD_UPA</code>. The code is now built from its parts.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="pof-0-4-0-9000">POF 2024-2025<a class="anchor" aria-label="anchor" href="#pof-0-4-0-9000"></a></h3>
+<h3 id="pof-0-4-0-9000">POF 2002-2003<a class="anchor" aria-label="anchor" href="#pof-0-4-0-9000"></a></h3>
+<ul><li>The 2002-2003 edition was listed but could not be read: its dictionary has another format. <code><a href="../reference/pof_data.html">pof_data()</a></code>, <code><a href="../reference/pof_dictionary.html">pof_dictionary()</a></code> and <code><a href="../reference/pof_variables.html">pof_variables()</a></code> now read its 14 registers, using the SAS program IBGE distributes with the data.</li>
+<li>New registers, only in this edition: <code>condicoes_vida</code>, <code>outras_despesas</code>, <code>servico_domestico</code>, <code>despesa_veiculo</code> and <code>despesa_saude</code> (medicines and health care, including what was obtained without payment and what was missed for lack of money). <code>despesa_90dias</code>, <code>despesa_12meses</code> and <code>outros_rendimentos</code> are also available.</li>
+<li>
+<code>pof_info("2002-2003")</code> reports anthropometry as available: the <code>morador</code> register has measured and imputed weight and height.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="pof-0-4-0-9000-1">POF 2024-2025<a class="anchor" aria-label="anchor" href="#pof-0-4-0-9000-1"></a></h3>
 <ul><li>
 <code><a href="../reference/pof_data.html">pof_data()</a></code>, <code><a href="../reference/pof_dictionary.html">pof_dictionary()</a></code>, <code><a href="../reference/pof_variables.html">pof_variables()</a></code>, <code><a href="../reference/pof_registers.html">pof_registers()</a></code> and <code><a href="../reference/pof_info.html">pof_info()</a></code> accept the 2024-2025 edition, released by IBGE in November 2026. This first release covers expenses, income, and the age and sex of residents. The <code>domicilio</code>, <code>consumo_alimentar</code> and <code>inventario</code> registers are not in it, so EBIA and food consumption remain available up to 2017-2018. The default edition is still 2017-2018.</li>
 <li>New register <code>pesos_replicacao</code> (2024-2025): the 200 bootstrap weights IBGE publishes for variance estimation. <code>pof_data(as_survey = TRUE)</code> uses them for this edition and returns a replicate-weights design.</li>
