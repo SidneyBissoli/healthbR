@@ -1,5 +1,17 @@
 # healthbR 0.4.0.9000
 
+## SIM: 2023 and 2024 are final; 2025 and 2026 preliminary (important)
+
+* `sim_data()` now reads the preliminary years DATASUS publishes in
+  `PRELIM/DORES` (2025 and 2026), with the new argument
+  `preliminary = TRUE`. Without it, asking for a preliminary year is an
+  error; with it, a message says the Ministry of Health may rewrite the data.
+* 2023 and 2024 moved to the final years (`sim_years()`), as on the FTP.
+* Preliminary years are never served from the cache, and a state and year
+  cached while preliminary is downloaded again once the year turns final.
+  Death counts by state of residence match TabNet for 2000, 2012, 2022, 2024
+  and 2025 (Acre and Sergipe), and so do the age groups of 2022.
+
 ## CNES and SIA returned another file type from the cache (important)
 
 * `cnes_data()` and `sia_data()` did not record the file type in the cache.

@@ -475,6 +475,14 @@
     pattern = "\\.parquet$",
     recursive = TRUE
   )
+  # partitions marked as preliminary never count as cached
+  markers <- list.files(
+    file.path(cache_dir, dataset_name),
+    pattern = "^\\.preliminary$",
+    recursive = TRUE,
+    all.files = TRUE
+  )
+  files <- files[!dirname(files) %in% dirname(markers)]
   filters <- purrr::compact(filters)
   if (length(files) == 0 || length(filters) == 0) {
     return(length(files) > 0)
@@ -576,6 +584,47 @@
       invisible(NULL)
     }
   )
+}
+
+#' Mark or unmark a cached partition as preliminary
+#'
+#' Preliminary source files are rewritten without notice until the year
+#' closes, so a cached copy goes stale. The marker is an empty
+#' `.preliminary` file inside the partition directory (arrow skips files
+#' starting with "."). A marked partition is never served from cache: not
+#' while the year is preliminary, nor after it turns final.
+#'
+#' @param cache_dir Character. Module cache directory.
+#' @param dataset_name Character. Name of the dataset subdirectory.
+#' @param keys Named list with one value per partition column, in the order
+#'   used to write the cache.
+#' @param preliminary Logical. TRUE writes the marker, FALSE removes it.
+#' @return Invisible NULL.
+#' @noRd
+.cache_mark_preliminary <- function(
+  cache_dir,
+  dataset_name,
+  keys,
+  preliminary
+) {
+  partition <- stringr::str_c(names(keys), "=", unlist(keys), collapse = "/")
+  path <- file.path(cache_dir, dataset_name, partition)
+  marker <- file.path(path, ".preliminary")
+  if (isTRUE(preliminary) && dir.exists(path)) {
+    file.create(marker)
+  } else if (!isTRUE(preliminary) && file.exists(marker)) {
+    file.remove(marker)
+  }
+  invisible(NULL)
+}
+
+#' Is a cached partition marked as preliminary?
+#' @inheritParams .cache_mark_preliminary
+#' @return Logical.
+#' @noRd
+.cache_is_preliminary <- function(cache_dir, dataset_name, keys) {
+  partition <- stringr::str_c(names(keys), "=", unlist(keys), collapse = "/")
+  file.exists(file.path(cache_dir, dataset_name, partition, ".preliminary"))
 }
 
 
