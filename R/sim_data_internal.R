@@ -6,10 +6,14 @@
 # ============================================================================
 
 #' SIM available years by status
+#'
+#' Final years live in `CID10/DORES/` on the DATASUS FTP, preliminary ones in
+#' `PRELIM/DORES/` (rewritten without notice until the year closes, around
+#' December of the following year). The monitor probes both folders.
 #' @noRd
 sim_available_years <- list(
-  final = 1996L:2022L,
-  preliminary = 2023L:2024L
+  final = 1996L:2024L,
+  preliminary = 2025L:2026L
 )
 
 # ============================================================================

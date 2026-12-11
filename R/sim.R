@@ -63,20 +63,32 @@
 #' Build FTP URL for SIM .dbc file
 #' @noRd
 .sim_build_ftp_url <- function(year, uf) {
-  if (year >= 1996) {
-    # CID-10: DO{UF}{YYYY}.dbc
-    stringr::str_c(
-      "ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DORES/",
-      "DO",
-      uf,
-      year,
-      ".dbc"
-    )
+  # DO{UF}{YYYY}.dbc; final years in CID10/DORES, preliminary in PRELIM/DORES
+  folder <- if (year %in% sim_available_years$final) {
+    "CID10/DORES/"
+  } else if (year %in% sim_available_years$preliminary) {
+    "PRELIM/DORES/"
   } else {
-    cli::cli_abort(
-      "Year {.val {year}} is not supported. SIM CID-10 data starts in 1996."
-    )
+    cli::cli_abort(c(
+      "Year {.val {year}} is not available in SIM.",
+      "i" = "Use {.code sim_years(status = 'all')} to see available years."
+    ))
   }
+  stringr::str_c(
+    "ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/",
+    folder,
+    "DO",
+    uf,
+    year,
+    ".dbc"
+  )
+}
+
+
+#' Is a SIM year preliminary?
+#' @noRd
+.sim_is_preliminary <- function(year) {
+  as.integer(year) %in% sim_available_years$preliminary
 }
 
 
@@ -131,18 +143,18 @@
   dataset_name <- "sim_data"
   target_year <- as.integer(year)
   target_uf <- uf
+  keys <- list(uf_source = target_uf, year = target_year)
+  preliminary <- .sim_is_preliminary(target_year)
 
-  # 1. check partitioned cache first (preferred path)
+  # 1. check partitioned cache first (preferred path); a partition written
+  # while the year was preliminary is stale, so it is downloaded again
   if (
     isTRUE(cache) &&
       .has_arrow() &&
-      .has_partitioned_cache(cache_dir, dataset_name)
+      .has_partitioned_cache(cache_dir, dataset_name) &&
+      !.cache_is_preliminary(cache_dir, dataset_name, keys)
   ) {
-    cached <- .cache_read_partition(
-      cache_dir,
-      dataset_name,
-      list(uf_source = target_uf, year = target_year)
-    )
+    cached <- .cache_read_partition(cache_dir, dataset_name, keys)
     if (!is.null(cached)) return(cached)
   }
 
@@ -181,6 +193,7 @@
       dataset_name,
       c("uf_source", "year")
     )
+    .cache_mark_preliminary(cache_dir, dataset_name, keys, preliminary)
   }
 
   data
@@ -489,6 +502,10 @@ sim_dictionary <- function(variable = NULL) {
 #' @param backend Character. Backend for lazy evaluation: \code{"arrow"}
 #'   (default) or \code{"duckdb"}. Only used when \code{lazy = TRUE}.
 #'   DuckDB backend requires the \pkg{duckdb} package.
+#' @param preliminary Logical. If FALSE (default), only final years are
+#'   accepted and asking for a preliminary year is an error. Set to TRUE to
+#'   read preliminary years too (see [sim_years()] with
+#'   `status = "preliminary"`).
 #'
 #' @return A tibble with mortality microdata. Includes columns `year`
 #'   and `uf_source` to identify the source when multiple years/states
@@ -501,6 +518,14 @@ sim_dictionary <- function(variable = NULL) {
 #'
 #' When `uf` is specified, only the requested state(s) are downloaded,
 #' making the operation much faster than downloading the entire country.
+#'
+#' ## Preliminary years
+#' DATASUS closes year N around December of N+1. Until then, N and N+1 are
+#' published as preliminary data, which the Ministry of Health rewrites
+#' without notice. Preliminary years are read only with
+#' `preliminary = TRUE`; they are always downloaded again (the cache never
+#' serves them), and a partition cached while a year was preliminary is
+#' downloaded again once the year turns final.
 #'
 #' ## Parallel downloads
 #' When downloading multiple files (e.g., several years or states), install
@@ -525,6 +550,10 @@ sim_dictionary <- function(variable = NULL) {
 #' sim_data(year = 2022, uf = "RJ",
 #'          vars = c("DTOBITO", "SEXO", "IDADE",
 #'                   "RACACOR", "CODMUNRES", "CAUSABAS"))
+#'
+#' # preliminary data (may still be rewritten by the Ministry of Health)
+#' sim_data(year = max(sim_years("preliminary")), uf = "AC",
+#'          preliminary = TRUE)
 sim_data <- function(
   year,
   vars = NULL,
@@ -536,10 +565,29 @@ sim_data <- function(
   cache = TRUE,
   cache_dir = NULL,
   lazy = FALSE,
-  backend = c("arrow", "duckdb")
+  backend = c("arrow", "duckdb"),
+  preliminary = FALSE
 ) {
   # validate inputs
   year <- .sim_validate_year(year)
+  prelim_years <- year[.sim_is_preliminary(year)]
+  if (length(prelim_years) > 0) {
+    # plural forms built here: a numeric {.val} would reset cli's quantity
+    plural <- length(prelim_years) > 1
+    noun <- if (plural) "Years" else "Year"
+    verb <- if (plural) "are" else "is"
+    pronoun <- if (plural) "them" else "it"
+    if (!isTRUE(preliminary)) {
+      cli::cli_abort(c(
+        "{noun} {.val {prelim_years}} {verb} preliminary in SIM.",
+        "i" = "Use {.code preliminary = TRUE} to read preliminary data."
+      ))
+    }
+    cli::cli_inform(c(
+      "!" = "{noun} {.val {prelim_years}} {verb} preliminary: the Ministry \\
+             of Health may rewrite {pronoun} without notice."
+    ))
+  }
   if (!is.null(uf)) {
     uf <- .sim_validate_uf(uf)
   }

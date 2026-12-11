@@ -153,7 +153,91 @@ test_that(".sim_build_ftp_url constructs correct CID-10 URLs", {
 })
 
 test_that(".sim_build_ftp_url errors on pre-1996 years", {
-  expect_error(.sim_build_ftp_url(1995, "SP"), "not supported")
+  expect_error(.sim_build_ftp_url(1995, "SP"), "not available")
+})
+
+test_that(".sim_build_ftp_url reads preliminary years from PRELIM/DORES", {
+  prelim <- sim_years("preliminary")[1]
+  url <- .sim_build_ftp_url(prelim, "AC")
+  expect_match(url, stringr::str_c("/SIM/PRELIM/DORES/DOAC", prelim, "\\.dbc$"))
+
+  final <- max(sim_years("final"))
+  expect_match(.sim_build_ftp_url(final, "AC"), "/SIM/CID10/DORES/")
+})
+
+test_that("sim_data refuses preliminary years unless asked", {
+  prelim <- sim_years("preliminary")[1]
+  expect_error(
+    sim_data(year = prelim, uf = "AC", cache = FALSE),
+    "preliminary = TRUE"
+  )
+})
+
+test_that("preliminary SIM partitions are never served from cache", {
+  cache_dir <- withr::local_tempdir()
+  prelim <- sim_years("preliminary")[1]
+  final <- max(sim_years("final"))
+  downloads <- 0L
+  local_mocked_bindings(
+    .datasus_download = function(url, destfile, ...) {
+      downloads <<- downloads + 1L
+      writeBin(as.raw(rep(1L, 200)), destfile)
+    },
+    .read_dbc = function(path, ...) data.frame(CAUSABAS = "I219")
+  )
+  skip_if_not(.has_arrow())
+
+  # preliminary year: downloaded on every call, partition marked
+  .sim_download_and_read(prelim, "AC", cache = TRUE, cache_dir = cache_dir)
+  .sim_download_and_read(prelim, "AC", cache = TRUE, cache_dir = cache_dir)
+  expect_equal(downloads, 2L)
+  keys <- list(uf_source = "AC", year = prelim)
+  expect_true(.cache_is_preliminary(
+    .sim_cache_dir(cache_dir),
+    "sim_data",
+    keys
+  ))
+  expect_false(.cache_has_partitions(
+    .sim_cache_dir(cache_dir),
+    "sim_data",
+    list(year = prelim, uf_source = "AC")
+  ))
+
+  # final year: cached after the first download
+  .sim_download_and_read(final, "AC", cache = TRUE, cache_dir = cache_dir)
+  .sim_download_and_read(final, "AC", cache = TRUE, cache_dir = cache_dir)
+  expect_equal(downloads, 3L)
+})
+
+test_that("a partition cached as preliminary is refreshed once final", {
+  cache_dir <- .sim_cache_dir(withr::local_tempdir())
+  skip_if_not(.has_arrow())
+  final <- max(sim_years("final"))
+  keys <- list(uf_source = "AC", year = final)
+  .cache_append_partitioned(
+    data.frame(uf_source = "AC", year = final, CAUSABAS = "OLD"),
+    cache_dir,
+    "sim_data",
+    c("uf_source", "year")
+  )
+  .cache_mark_preliminary(cache_dir, "sim_data", keys, TRUE)
+
+  local_mocked_bindings(
+    .datasus_download = function(url, destfile, ...) {
+      writeBin(as.raw(rep(1L, 200)), destfile)
+    },
+    .read_dbc = function(path, ...) data.frame(CAUSABAS = "NEW")
+  )
+  out <- .sim_download_and_read(
+    final,
+    "AC",
+    cache = TRUE,
+    cache_dir = cache_dir
+  )
+  expect_equal(out$CAUSABAS, "NEW")
+  expect_false(.cache_is_preliminary(cache_dir, "sim_data", keys))
+  again <- .cache_read_partition(cache_dir, "sim_data", keys)
+  expect_equal(again$CAUSABAS, "NEW")
 })
 
 # ============================================================================

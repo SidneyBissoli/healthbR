@@ -22,7 +22,7 @@ The **SIM (Sistema de Informacoes sobre Mortalidade)** is Brazil's national mort
 | Feature | Details |
 |---------|---------|
 | Coverage | Per state (UF), all 27 states |
-| Years | 1996--2024 (CID-10 era) |
+| Years | 1996--2024 final, 2025--2026 preliminary (CID-10 era) |
 | Unit | One row per death certificate |
 | Format | .dbc files from DATASUS FTP |
 
@@ -40,6 +40,15 @@ sim_years()
 
 # include preliminary data
 sim_years(status = "all")
+```
+
+DATASUS closes year N around December of N+1; until then N and N+1 are
+preliminary and may be rewritten by the Ministry of Health. Reading them takes
+`preliminary = TRUE`, and they are always downloaded again instead of read from
+the cache:
+
+```{r, eval = FALSE}
+sim_data(year = 2025, uf = "AC", preliminary = TRUE)
 ```
 
 ### Module information
