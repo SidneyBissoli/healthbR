@@ -1365,7 +1365,8 @@ sipni_dictionary <- function(
     ftp_ds_name,
     backend,
     filters = list(year = ftp_years, uf_source = target_ufs),
-    select_cols = NULL
+    select_cols = NULL,
+    complete = TRUE
   )
 }
 
@@ -1393,7 +1394,8 @@ sipni_dictionary <- function(
     "sipni_csv_data",
     backend,
     filters = csv_filters,
-    select_cols = NULL
+    select_cols = NULL,
+    complete = TRUE
   )
 }
 

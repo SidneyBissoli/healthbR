@@ -1591,7 +1591,8 @@ pof_variables <- function(
   register,
   vars,
   year,
-  cache_dir
+  cache_dir,
+  complete = FALSE
 ) {
   if (!isTRUE(lazy)) {
     return(NULL)
@@ -1605,7 +1606,8 @@ pof_variables <- function(
     ds_name,
     backend,
     filters = list(year = year),
-    select_cols = select_cols
+    select_cols = select_cols,
+    complete = complete
   )
 }
 
@@ -1811,7 +1813,15 @@ pof_data <- function(
   dataset_name <- stringr::str_c("pof_", register, "_data")
 
   # 4. pre-download lazy return (if cache already exists)
-  ds <- .pof_try_lazy_return(lazy, backend, register, vars, year, cache_dir)
+  ds <- .pof_try_lazy_return(
+    lazy,
+    backend,
+    register,
+    vars,
+    year,
+    cache_dir,
+    complete = TRUE
+  )
   if (!is.null(ds)) {
     return(ds)
   }

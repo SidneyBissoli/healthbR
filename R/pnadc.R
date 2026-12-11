@@ -738,7 +738,15 @@ pnadc_variables <- function(
 
 #' Try lazy return from partitioned cache
 #' @noRd
-.pnadc_try_lazy <- function(module, year, vars, lazy, backend, cache_dir) {
+.pnadc_try_lazy <- function(
+  module,
+  year,
+  vars,
+  lazy,
+  backend,
+  cache_dir,
+  complete = FALSE
+) {
   if (!isTRUE(lazy)) {
     return(NULL)
   }
@@ -755,7 +763,8 @@ pnadc_variables <- function(
     ds_name,
     backend,
     filters = if (!is.null(year_filter)) list(year = year_filter) else list(),
-    select_cols = select_cols
+    select_cols = select_cols,
+    complete = complete
   )
 }
 
@@ -777,11 +786,12 @@ pnadc_variables <- function(
         .has_arrow() &&
         .has_partitioned_cache(cache_dir, dataset_name)
     ) {
-      ds <- arrow::open_dataset(file.path(cache_dir, dataset_name))
-      cached <- ds |>
-        dplyr::filter(.data$year == target_year) |>
-        dplyr::collect()
-      if (nrow(cached) > 0) {
+      cached <- .cache_read_partition(
+        cache_dir,
+        dataset_name,
+        list(year = target_year)
+      )
+      if (!is.null(cached)) {
         cli::cli_inform("Loading PNADC {module} {y} from cache...")
         return(cached)
       }
@@ -955,7 +965,15 @@ pnadc_data <- function(
   backend <- match.arg(backend)
 
   # try lazy return from existing cache
-  ds <- .pnadc_try_lazy(module, year, vars, lazy, backend, cache_dir)
+  ds <- .pnadc_try_lazy(
+    module,
+    year,
+    vars,
+    lazy,
+    backend,
+    cache_dir,
+    complete = TRUE
+  )
   if (!is.null(ds)) {
     return(ds)
   }

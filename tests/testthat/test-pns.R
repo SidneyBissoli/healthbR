@@ -1438,7 +1438,7 @@ test_that("pns_data returns lazy query when .pns_try_lazy succeeds", {
   fake_lazy <- structure(list(message = "lazy"), class = "fake_lazy_query")
 
   local_mocked_bindings(
-    .pns_try_lazy = function(year, vars, lazy, backend, cache_dir) {
+    .pns_try_lazy = function(year, vars, lazy, ...) {
       if (isTRUE(lazy)) fake_lazy else NULL
     }
   )

@@ -1,5 +1,27 @@
 # healthbR 0.4.0.9000
 
+## CNES and SIA returned another file type from the cache (important)
+
+* `cnes_data()` and `sia_data()` did not record the file type in the cache.
+  After `type = "ST"` was cached, the same state and month with `type = "LT"`
+  returned the ST data. Each type now has its own cache. Files cached before
+  this version are ignored and downloaded again; `cnes_clear_cache()` and
+  `sia_clear_cache()` remove them.
+
+## `lazy = TRUE` returned nothing for data not yet cached
+
+* With any other year, state or month of the module in the cache, `lazy = TRUE`
+  returned a query with no rows (or only the cached part) and no warning,
+  instead of downloading what was missing. It now downloads it.
+
+## Cached data lost columns (important)
+
+* With data of several years in the cache, reading one of them back dropped the
+  columns that the first cached file did not have, with no warning. The first
+  call, which downloads, was right. Fixed for PNS, PNAD Continua, SIM, SINASC,
+  SINAN, SIH, SIA, CNES, ANS and ANVISA. The cached files were right and need no
+  refresh.
+
 ## POF corrections (important)
 
 * `pof_data("2017-2018", "morador")` and `pof_data("2008-2009", "morador")`

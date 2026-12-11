@@ -138,11 +138,12 @@
       .has_arrow() &&
       .has_partitioned_cache(cache_dir, dataset_name)
   ) {
-    ds <- arrow::open_dataset(file.path(cache_dir, dataset_name))
-    cached <- ds |>
-      dplyr::filter(.data$uf_source == target_uf, .data$year == target_year) |>
-      dplyr::collect()
-    if (nrow(cached) > 0) return(cached)
+    cached <- .cache_read_partition(
+      cache_dir,
+      dataset_name,
+      list(uf_source = target_uf, year = target_year)
+    )
+    if (!is.null(cached)) return(cached)
   }
 
   # 2. download from FTP

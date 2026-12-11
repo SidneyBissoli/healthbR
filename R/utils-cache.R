@@ -203,6 +203,10 @@
 #'   is a vector to filter on (using `%in%`).
 #' @param select_cols Character vector or NULL. Columns to select (pushed down).
 #'
+#' @param complete Logical. If TRUE, returns NULL unless every requested
+#'   partition is cached. Used before downloading: a partial cache would give a
+#'   query with missing rows and no warning.
+#'
 #' @return A lazy query object (Arrow Dataset or DuckDB tbl), or NULL
 #'   if no partitioned cache exists.
 #'
@@ -212,8 +216,12 @@
   dataset_name,
   backend,
   filters = list(),
-  select_cols = NULL
+  select_cols = NULL,
+  complete = FALSE
 ) {
+  if (complete && !.cache_has_partitions(cache_dir, dataset_name, filters)) {
+    return(NULL)
+  }
   ds <- .cache_open_lazy(
     cache_dir,
     dataset_name,
@@ -285,7 +293,8 @@
     dataset_name,
     backend,
     filters = filters,
-    select_cols = select_cols
+    select_cols = select_cols,
+    complete = TRUE
   )
 }
 
@@ -451,6 +460,38 @@
   NULL
 }
 
+
+#' Check that every requested partition is cached
+#'
+#' @param cache_dir Character. Module cache directory.
+#' @param dataset_name Character. Name of the dataset subdirectory.
+#' @param filters Named list of requested values per partition column. Every
+#'   combination must exist. NULL entries are ignored.
+#' @return Logical.
+#' @noRd
+.cache_has_partitions <- function(cache_dir, dataset_name, filters) {
+  files <- list.files(
+    file.path(cache_dir, dataset_name),
+    pattern = "\\.parquet$",
+    recursive = TRUE
+  )
+  filters <- purrr::compact(filters)
+  if (length(files) == 0 || length(filters) == 0) {
+    return(length(files) > 0)
+  }
+
+  # cached and requested combinations as "year=2020/uf_source=AC"
+  cached <- purrr::map_chr(
+    strsplit(unique(dirname(files)), "/", fixed = TRUE),
+    function(parts) {
+      keys <- sub("=.*", "", parts)
+      stringr::str_c(parts[match(names(filters), keys)], collapse = "/")
+    }
+  )
+  wanted <- purrr::imap(filters, \(x, key) stringr::str_c(key, "=", x))
+  wanted <- do.call(stringr::str_c, c(expand.grid(wanted), sep = "/"))
+  all(wanted %in% cached)
+}
 
 #' Read one partition of a partitioned cache
 #'

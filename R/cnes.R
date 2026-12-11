@@ -109,7 +109,8 @@
   cache_dir = NULL
 ) {
   cache_dir <- .cnes_cache_dir(cache_dir)
-  dataset_name <- "cnes_data"
+  # one dataset per file type: the types share UF, year and month
+  dataset_name <- stringr::str_c("cnes_", type, "_data")
   target_year <- as.integer(year)
   target_month <- as.integer(month)
   target_uf <- uf
@@ -120,15 +121,12 @@
       .has_arrow() &&
       .has_partitioned_cache(cache_dir, dataset_name)
   ) {
-    ds <- arrow::open_dataset(file.path(cache_dir, dataset_name))
-    cached <- ds |>
-      dplyr::filter(
-        .data$uf_source == target_uf,
-        .data$year == target_year,
-        .data$month == target_month
-      ) |>
-      dplyr::collect()
-    if (nrow(cached) > 0) return(cached)
+    cached <- .cache_read_partition(
+      cache_dir,
+      dataset_name,
+      list(uf_source = target_uf, year = target_year, month = target_month)
+    )
+    if (!is.null(cached)) return(cached)
   }
 
   # 2. download from FTP
@@ -477,7 +475,7 @@ cnes_data <- function(
     lazy,
     backend,
     cache_dir_resolved,
-    "cnes_data",
+    stringr::str_c("cnes_", type, "_data"),
     lazy_filters,
     lazy_select,
     parse = parse
@@ -559,7 +557,7 @@ cnes_data <- function(
     lazy,
     backend,
     cache_dir_resolved,
-    "cnes_data",
+    stringr::str_c("cnes_", type, "_data"),
     lazy_filters,
     lazy_select,
     failed_labels,
