@@ -91,10 +91,21 @@ The POF contains several health-related modules:
 - **Anthropometry**: Weight, height, BMI in morador register (2008-2009
   only)
 
+### The 2024-2025 edition
+
+IBGE's first release (November 2026) covers expenses, income, and the
+age and sex of residents. It has no `domicilio`, `consumo_alimentar` or
+`inventario` register, so EBIA and food consumption are not available
+for this edition yet. Variable codes changed: age, for example, is
+`V010303` (`V0403` in 2017-2018).
+
 ### Survey design
 
-For proper statistical analysis with complex survey design, use
-`as_survey = TRUE` which creates a survey design object with:
+For 2024-2025, `as_survey = TRUE` returns a replicate-weights design
+with the 200 bootstrap weights that IBGE publishes for variance
+estimation (register `pesos_replicacao`).
+
+For the previous editions, it creates a survey design object with:
 
 - Weight variable: PESO_FINAL
 
@@ -139,6 +150,9 @@ df <- pof_data(
   vars = c("COD_UPA", "ESTRATO_POF", "PESO_FINAL", "V0403"),
   cache_dir = tempdir()
 )
+
+# 2024-2025 edition: income of consumption units
+morador_2024 <- pof_data("2024-2025", "morador", cache_dir = tempdir())
 
 # with survey design (requires srvyr package)
 morador_svy <- pof_data("2017-2018", "morador", as_survey = TRUE,

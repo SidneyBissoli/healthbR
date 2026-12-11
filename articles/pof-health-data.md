@@ -27,7 +27,7 @@ The `healthbR` package provides access to POF microdata with a focus on
 
 \
 [`pof_years`](https://sidneybissoli.github.io/healthbR/reference/pof_years.md)`(``)`\
-`#> [1] "2002-2003" "2008-2009" "2017-2018"`
+`#> [1] "2002-2003" "2008-2009" "2017-2018" "2024-2025"`
 
 ### Survey information
 
@@ -218,6 +218,85 @@ Health-related expenses can be identified by product group codes:
 `  `[`count`](https://dplyr.tidyverse.org/reference/count.html)`(``QUADRO``)`` ``|>`\
 `  `[`arrange`](https://dplyr.tidyverse.org/reference/arrange.html)`(`[`desc`](https://dplyr.tidyverse.org/reference/desc.html)`(``n``)``)`
 
+### Health spending in 2024-2025
+
+The first release of the 2024-2025 edition (November 2026) covers
+expenses and income. EBIA and personal food consumption are not in it
+yet.
+
+IBGE estimates the variance of this edition with 200 bootstrap replicate
+weights. With `as_survey = TRUE`,
+[`pof_data()`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)
+builds that design:
+
+\
+`morador_svy`` ``<-`` `[`pof_data`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)`(``"2024-2025"``, ``"morador"``, as_survey ``=`` ``TRUE``)`\
+\
+`# one record per consumption unit: V010106 == 1 is the reference person`\
+`morador_svy`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``V010106`` ``==`` ``1``)`` ``|>`\
+`  `[`summarize`](https://dplyr.tidyverse.org/reference/summarise.html)`(``income ``=`` `[`survey_mean`](http://gdfe.co/srvyr/reference/survey_mean.md)`(``RENDA_TOTAL``)``)`\
+`#> # A tibble: 1 x 2`\
+`#>   income income_se`\
+`#>    <dbl>     <dbl>`\
+`#> 1  9240.      137.`
+
+Expense registers have one record per purchase. To estimate the mean
+spending per family, sum the expenses by consumption unit and keep the
+units without any expense, which count as zero. IBGE publishes the
+product codes of each expense group in `Tradutor_Despesa_Geral.xls`:
+
+\
+`zip_file`` ``<-`` `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``fileext ``=`` ``".zip"``)`\
+[`download.file`](https://rdrr.io/r/utils/download.file.html)`(`\
+`  ``"https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2024_2025/Microdados/Tradutores_das_Tabelas.zip"``,`\
+`  ``zip_file``,`\
+`  mode ``=`` ``"wb"`\
+`)`\
+`health_codes`` ``<-`` `[`unzip`](https://rdrr.io/r/utils/unzip.html)`(``zip_file``, ``"Tradutor_Despesa_Geral.xls"``, exdir ``=`` `[`tempdir`](https://rdrr.io/r/base/tempfile.html)`(``)``)`` ``|>`\
+`  ``readxl``::`[`read_excel`](https://readxl.tidyverse.org/reference/read_excel.html)`(``)`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``DESCRICAO_3`` ``==`` ``"Assistencia a saude"``)`` ``|>`\
+`  `[`pull`](https://dplyr.tidyverse.org/reference/pull.html)`(``CODIGO``)`\
+\
+`# monthly values, as in IBGE's own calculation: these sections record a`\
+`# monthly amount and the number of months it was paid (V9011)`\
+`monthly_sections`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``23``, ``25``, ``28``, ``29``, ``30``, ``31``, ``33``)`\
+\
+`health_spending`` ``<-`` `[`pof_data`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)`(``"2024-2025"``, ``"despesa_individual"``)`` ``|>`\
+`  `[`mutate`](https://dplyr.tidyverse.org/reference/mutate.html)`(`\
+`    code ``=`` ``V9001`` `[`%/%`](https://rdrr.io/r/base/Arithmetic.html)` ``100``,`\
+`    months ``=`` `[`if_else`](https://dplyr.tidyverse.org/reference/if_else.html)`(``QUADRO`` `[`%in%`](https://rdrr.io/r/base/match.html)` ``monthly_sections``, ``V9011``, ``1``)``,`\
+`    monthly ``=`` ``V8000_DEFLA`` ``*`` ``months`` ``*`` ``FATOR_ANUALIZACAO`` ``/`` ``12`\
+`  ``)`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``code`` `[`%in%`](https://rdrr.io/r/base/match.html)` ``health_codes``)`` ``|>`\
+`  `[`summarize`](https://dplyr.tidyverse.org/reference/summarise.html)`(`\
+`    health ``=`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``monthly``, na.rm ``=`` ``TRUE``)``,`\
+`    .by ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``COD_UPA``, ``NUM_DOM``, ``NUM_UC``)`\
+`  ``)`\
+\
+[`pof_data`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)`(``"2024-2025"``, ``"morador"``)`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``V010106`` ``==`` ``1``)`` ``|>`\
+`  `[`left_join`](https://dplyr.tidyverse.org/reference/mutate-joins.html)`(``health_spending``, by ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"COD_UPA"``, ``"NUM_DOM"``, ``"NUM_UC"``)``)`` ``|>`\
+`  `[`mutate`](https://dplyr.tidyverse.org/reference/mutate.html)`(``health ``=`` `[`coalesce`](https://dplyr.tidyverse.org/reference/coalesce.html)`(``health``, ``0``)``)`` ``|>`\
+`  `[`left_join`](https://dplyr.tidyverse.org/reference/mutate-joins.html)`(`\
+`    `[`pof_data`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)`(``"2024-2025"``, ``"pesos_replicacao"``)``,`\
+`    by ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"year"``, ``"COD_UPA"``, ``"NUM_DOM"``)`\
+`  ``)`` ``|>`\
+`  `[`as_survey_rep`](http://gdfe.co/srvyr/reference/as_survey_rep.md)`(`\
+`    weights ``=`` ``PESO_FINAL``,`\
+`    repweights ``=`` `[`starts_with`](https://tidyselect.r-lib.org/reference/starts_with.html)`(``"REP_POF_"``)``,`\
+`    type ``=`` ``"bootstrap"``,`\
+`    mse ``=`` ``TRUE`\
+`  ``)`` ``|>`\
+`  `[`summarize`](https://dplyr.tidyverse.org/reference/summarise.html)`(``health ``=`` `[`survey_mean`](http://gdfe.co/srvyr/reference/survey_mean.md)`(``health``)``)`\
+`#> # A tibble: 1 x 2`\
+`#>   health health_se`\
+`#>    <dbl>     <dbl>`\
+`#> 1   766.      15.8`
+
+Both means match the ones IBGE published (R\$ 9,240.04 and R\$ 765.71
+per family per month).
+
 ## Combining registers
 
 For many analyses you need to combine data from multiple registers. Use
@@ -264,6 +343,7 @@ to check what is available in each edition:
 
 \
 `# check health modules by edition`\
+[`pof_info`](https://sidneybissoli.github.io/healthbR/reference/pof_info.md)`(``"2024-2025"``)``  ``# expenses and income (first release)`\
 [`pof_info`](https://sidneybissoli.github.io/healthbR/reference/pof_info.md)`(``"2017-2018"``)``  ``# EBIA + food consumption`\
 [`pof_info`](https://sidneybissoli.github.io/healthbR/reference/pof_info.md)`(``"2008-2009"``)``  ``# anthropometry + food consumption`\
 [`pof_info`](https://sidneybissoli.github.io/healthbR/reference/pof_info.md)`(``"2002-2003"``)``  ``# expenses only`

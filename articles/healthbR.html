@@ -127,7 +127,7 @@ organized in three groups:</p>
 <tr class="even">
 <td>POF</td>
 <td>Household budget survey (food security, nutrition)</td>
-<td>2002–2018</td>
+<td>2002–2025</td>
 </tr>
 <tr class="odd">
 <td>Censo</td>
@@ -335,16 +335,16 @@ characteristics.</p>
 expenses.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># list available registers</span></span>
-<span><span class="fu"><a href="../reference/pof_registers.html">pof_registers</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2018</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/pof_registers.html">pof_registers</a></span><span class="op">(</span>year <span class="op">=</span> <span class="st">"2017-2018"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># food consumption microdata</span></span>
-<span><span class="va">consumo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pof_data.html">pof_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2018</span>, register <span class="op">=</span> <span class="st">"consumo_alimentar"</span><span class="op">)</span></span>
+<span><span class="va">consumo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pof_data.html">pof_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="st">"2017-2018"</span>, register <span class="op">=</span> <span class="st">"consumo_alimentar"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># food insecurity scale (EBIA)</span></span>
-<span><span class="va">morador</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pof_data.html">pof_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2018</span>, register <span class="op">=</span> <span class="st">"morador"</span><span class="op">)</span></span>
+<span><span class="va">morador</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pof_data.html">pof_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="st">"2017-2018"</span>, register <span class="op">=</span> <span class="st">"morador"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># variable dictionary for a specific register</span></span>
-<span><span class="fu"><a href="../reference/pof_dictionary.html">pof_dictionary</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2018</span>, register <span class="op">=</span> <span class="st">"morador"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/pof_dictionary.html">pof_dictionary</a></span><span class="op">(</span>year <span class="op">=</span> <span class="st">"2017-2018"</span>, register <span class="op">=</span> <span class="st">"morador"</span><span class="op">)</span></span></code></pre></div>
 <p>See <code><a href="../articles/pof-health-data.html">vignette("pof-health-data")</a></code> for a detailed
 walkthrough.</p>
 </div>

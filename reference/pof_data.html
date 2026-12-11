@@ -151,11 +151,24 @@ consultations in the despesa_individual register</p></li>
 </ul></div>
 
 <div class="section">
+<h3 id="the-edition">The 2024-2025 edition<a class="anchor" aria-label="anchor" href="#the-edition"></a></h3>
+
+
+<p>IBGE's first release (November 2026) covers expenses, income, and the age
+and sex of residents. It has no <code>domicilio</code>, <code>consumo_alimentar</code> or
+<code>inventario</code> register, so EBIA and food consumption are not available for
+this edition yet. Variable codes changed: age, for example, is <code>V010303</code>
+(<code>V0403</code> in 2017-2018).</p>
+</div>
+
+<div class="section">
 <h3 id="survey-design">Survey design<a class="anchor" aria-label="anchor" href="#survey-design"></a></h3>
 
 
-<p>For proper statistical analysis with complex survey design, use
-<code>as_survey = TRUE</code> which creates a survey design object with:</p><ul><li><p>Weight variable: PESO_FINAL</p></li>
+<p>For 2024-2025, <code>as_survey = TRUE</code> returns a replicate-weights design with
+the 200 bootstrap weights that IBGE publishes for variance estimation
+(register <code>pesos_replicacao</code>).</p>
+<p>For the previous editions, it creates a survey design object with:</p><ul><li><p>Weight variable: PESO_FINAL</p></li>
 <li><p>Stratum variable: ESTRATO_POF</p></li>
 <li><p>PSU variable: COD_UPA</p></li>
 </ul></div>
@@ -197,6 +210,9 @@ consultations in the despesa_individual register</p></li>
 <span class="r-in"><span>  vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"COD_UPA"</span>, <span class="st">"ESTRATO_POF"</span>, <span class="st">"PESO_FINAL"</span>, <span class="st">"V0403"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># 2024-2025 edition: income of consumption units</span></span></span>
+<span class="r-in"><span><span class="va">morador_2024</span> <span class="op">&lt;-</span> <span class="fu">pof_data</span><span class="op">(</span><span class="st">"2024-2025"</span>, <span class="st">"morador"</span>, cache_dir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># with survey design (requires srvyr package)</span></span></span>
 <span class="r-in"><span><span class="va">morador_svy</span> <span class="op">&lt;-</span> <span class="fu">pof_data</span><span class="op">(</span><span class="st">"2017-2018"</span>, <span class="st">"morador"</span>, as_survey <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>

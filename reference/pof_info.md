@@ -58,34 +58,34 @@ pof_info()
 #> 
 #> ℹ Sample size: approximately 58,000 households
 #> ℹ Reference period: July 2017 - July 2018
-#> ℹ Notes: Latest edition with EBIA and detailed food consumption
+#> ℹ Notes: Latest released edition with EBIA and detailed food consumption
 #> 
 #> URL:
 #> <https://www.ibge.gov.br/estatisticas/sociais/saude/24786-pesquisa-de-orcamentos-familiares-2.html>
 #> FTP: <https://ftp.ibge.gov.br/Orcamentos_Familiares/>
-pof_info("2017-2018")
+pof_info("2024-2025")
 #> 
-#> ── POF 2017-2018 ───────────────────────────────────────────────────────────────
+#> ── POF 2024-2025 ───────────────────────────────────────────────────────────────
 #> Pesquisa sobre orçamentos domésticos, condições de vida e perfil nutricional
 #> 
-#> Registros disponíveis: "domicilio", "morador", "caderneta_coletiva",
-#> "despesa_individual", "consumo_alimentar", "rendimento", "inventario",
-#> "despesa_coletiva", "aluguel_estimado", and "outros_rendimentos"
+#> Registros disponíveis: "morador", "caderneta_coletiva", "despesa_individual",
+#> "rendimento", "despesa_coletiva", "aluguel_estimado", "outros_rendimentos", and
+#> "pesos_replicacao"
 #> 
 #> 
 #> ── Módulos de saúde ──
 #> 
-#> ✓ ebia: Escala Brasileira de Insegurança Alimentar
+#> ✗ ebia: Escala Brasileira de Insegurança Alimentar
 #> ✗ antropometria: Peso, altura e estado nutricional
-#> ✓ consumo_alimentar: Consumo alimentar pessoal detalhado (subamostra)
+#> ✗ consumo_alimentar: Consumo alimentar pessoal detalhado (subamostra)
 #> ✓ despesas_saude: Gastos com medicamentos, planos de saúde, consultas
 #> 
 #> 
 #> ── Detalhes da edição ──
 #> 
-#> ℹ Sample size: approximately 58,000 households
-#> ℹ Reference period: July 2017 - July 2018
-#> ℹ Notes: Latest edition with EBIA and detailed food consumption
+#> ℹ Sample size: 77,231 households
+#> ℹ Reference period: 2024-2025 (weights adjusted to the May 2025 population)
+#> ℹ Notes: First release (November 2026): expenses, income, and age and sex of residents. EBIA and personal food consumption were surveyed but are not in it
 #> 
 #> URL:
 #> <https://www.ibge.gov.br/estatisticas/sociais/saude/24786-pesquisa-de-orcamentos-familiares-2.html>
@@ -97,7 +97,7 @@ pof_info("2008-2009")
 #> 
 #> Registros disponíveis: "domicilio", "morador", "caderneta_coletiva",
 #> "despesa_individual", "consumo_alimentar", "rendimento", "inventario",
-#> "despesa_coletiva", "despesa_90dias", and "despesa_12meses"
+#> "despesa_90dias", and "despesa_12meses"
 #> 
 #> 
 #> ── Módulos de saúde ──

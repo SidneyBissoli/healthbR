@@ -34,7 +34,7 @@ read with no package at all.
 | **VIGITEL** | Surveillance of Risk Factors for Chronic Diseases by Telephone Survey | 2006–2024 |
 | **PNS** | National Health Survey (microdata + SIDRA API) | 2013, 2019 |
 | **PNAD Continua** | Continuous National Household Sample Survey | 2012–2024 |
-| **POF** | Household Budget Survey (food security, consumption, anthropometry) | 2002–2018 |
+| **POF** | Household Budget Survey (food security, consumption, anthropometry) | 2002–2025 |
 | **Censo** | Population denominators via SIDRA API | 1970–2022 |
 
 ### DATASUS (Ministry of Health FTP)
@@ -162,7 +162,7 @@ All DATASUS modules follow a consistent API: `*_years()`, `*_info()`,
 `pnadc`` ``<-`` `[`pnadc_data`](https://sidneybissoli.github.io/healthbR/reference/pnadc_data.md)`(``year ``=`` ``2023``, quarter ``=`` ``1``)`\
 \
 `# POF household budget survey`\
-`pof`` ``<-`` `[`pof_data`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)`(``year ``=`` ``2018``, register ``=`` ``"morador"``)`\
+`pof`` ``<-`` `[`pof_data`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)`(``year ``=`` ``"2017-2018"``, register ``=`` ``"morador"``)`\
 \
 `# Census population`\
 `pop`` ``<-`` `[`censo_populacao`](https://sidneybissoli.github.io/healthbR/reference/censo_populacao.md)`(``year ``=`` ``2022``, territorial_level ``=`` ``"state"``)`

@@ -43,7 +43,7 @@ e o espelho Parquet lido sem pacote nenhum.
 | **VIGITEL** | Vigilância de Fatores de Risco e Proteção para Doenças Crônicas por Inquérito Telefônico | 2006–2024 |
 | **PNS** | Pesquisa Nacional de Saúde (microdados + API do SIDRA) | 2013, 2019 |
 | **PNAD Contínua** | Pesquisa Nacional por Amostra de Domicílios Contínua | 2012–2024 |
-| **POF** | Pesquisa de Orçamentos Familiares (segurança alimentar, consumo, antropometria) | 2002–2018 |
+| **POF** | Pesquisa de Orçamentos Familiares (segurança alimentar, consumo, antropometria) | 2002–2025 |
 | **Censo** | Denominadores populacionais pela API do SIDRA | 1970–2022 |
 
 ### DATASUS (FTP do Ministério da Saúde)
@@ -173,7 +173,7 @@ Todos os módulos do DATASUS seguem a mesma API: `*_years()`, `*_info()`,
 `pnadc`` ``<-`` `[`pnadc_data`](https://sidneybissoli.github.io/healthbR/reference/pnadc_data.md)`(``year ``=`` ``2023``, quarter ``=`` ``1``)`\
 \
 `# Pesquisa de Orçamentos Familiares`\
-`pof`` ``<-`` `[`pof_data`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)`(``year ``=`` ``2018``, register ``=`` ``"morador"``)`\
+`pof`` ``<-`` `[`pof_data`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)`(``year ``=`` ``"2017-2018"``, register ``=`` ``"morador"``)`\
 \
 `# população do Censo`\
 `pop`` ``<-`` `[`censo_populacao`](https://sidneybissoli.github.io/healthbR/reference/censo_populacao.md)`(``year ``=`` ``2022``, territorial_level ``=`` ``"state"``)`

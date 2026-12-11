@@ -62,6 +62,23 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0.9000" id="healthbr-0409000">healthbR 0.4.0.9000<a class="anchor" aria-label="anchor" href="#healthbr-0409000"></a></h2>
 <div class="section level3">
+<h3 id="pof-corrections-important-0-4-0-9000">POF corrections (important)<a class="anchor" aria-label="anchor" href="#pof-corrections-important-0-4-0-9000"></a></h3>
+<ul><li>
+<code>pof_data("2017-2018", "morador")</code> and <code>pof_data("2008-2009", "morador")</code> returned extra columns with wrong values. The dictionary sheets of two other files (quality of life and imputation) were applied to the residents file. Variables of the residents file itself were read correctly. The extra columns are gone: 62 in 2017-2018 and 79 in 2008-2009. Data already in your cache keeps them until you call <code>pof_data(..., refresh = TRUE)</code> or <code><a href="../reference/pof_clear_cache.html">pof_clear_cache()</a></code>.</li>
+<li>These registers could not be read and now can: <code>rendimento</code> (2008-2009 and 2017-2018), <code>caderneta_coletiva</code>, <code>despesa_90dias</code> and <code>despesa_12meses</code> (2008-2009).</li>
+<li>
+<code>despesa_coletiva</code> is no longer listed for 2008-2009: IBGE has no such file in that edition.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="pof-0-4-0-9000">POF 2024-2025<a class="anchor" aria-label="anchor" href="#pof-0-4-0-9000"></a></h3>
+<ul><li>
+<code><a href="../reference/pof_data.html">pof_data()</a></code>, <code><a href="../reference/pof_dictionary.html">pof_dictionary()</a></code>, <code><a href="../reference/pof_variables.html">pof_variables()</a></code>, <code><a href="../reference/pof_registers.html">pof_registers()</a></code> and <code><a href="../reference/pof_info.html">pof_info()</a></code> accept the 2024-2025 edition, released by IBGE in November 2026. This first release covers expenses, income, and the age and sex of residents. The <code>domicilio</code>, <code>consumo_alimentar</code> and <code>inventario</code> registers are not in it, so EBIA and food consumption remain available up to 2017-2018. The default edition is still 2017-2018.</li>
+<li>New register <code>pesos_replicacao</code> (2024-2025): the 200 bootstrap weights IBGE publishes for variance estimation. <code>pof_data(as_survey = TRUE)</code> uses them for this edition and returns a replicate-weights design.</li>
+<li>The POF dictionary is now read straight from IBGE’s ZIP. Accented file names made the extraction fail on Windows, where it depended on a PowerShell fallback that could extract nothing.</li>
+<li>
+<code>refresh = TRUE</code> in <code><a href="../reference/pof_data.html">pof_data()</a></code> and <code><a href="../reference/pof_dictionary.html">pof_dictionary()</a></code> now downloads IBGE’s ZIP again. It used to rebuild the tables from the ZIP already in the cache.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="faster-type-parsing-warm-cache-reads-and-lazy-sih-queries-0-4-0-9000">Faster type parsing, warm cache reads and lazy SIH queries<a class="anchor" aria-label="anchor" href="#faster-type-parsing-warm-cache-reads-and-lazy-sih-queries-0-4-0-9000"></a></h3>
 <p>Found while measuring healthbR against microdatasus and read.dbc for the comparison vignette (SIH-SP 2023-01, 210,225 rows; same results before and after, compared with <code><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical()</a></code>):</p>
 <ul><li>

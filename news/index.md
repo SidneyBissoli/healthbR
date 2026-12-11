@@ -2,6 +2,48 @@
 
 ## healthbR 0.4.0.9000
 
+### POF corrections (important)
+
+- `pof_data("2017-2018", "morador")` and
+  `pof_data("2008-2009", "morador")` returned extra columns with wrong
+  values. The dictionary sheets of two other files (quality of life and
+  imputation) were applied to the residents file. Variables of the
+  residents file itself were read correctly. The extra columns are gone:
+  62 in 2017-2018 and 79 in 2008-2009. Data already in your cache keeps
+  them until you call `pof_data(..., refresh = TRUE)` or
+  [`pof_clear_cache()`](https://sidneybissoli.github.io/healthbR/reference/pof_clear_cache.md).
+- These registers could not be read and now can: `rendimento` (2008-2009
+  and 2017-2018), `caderneta_coletiva`, `despesa_90dias` and
+  `despesa_12meses` (2008-2009).
+- `despesa_coletiva` is no longer listed for 2008-2009: IBGE has no such
+  file in that edition.
+
+### POF 2024-2025
+
+- [`pof_data()`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md),
+  [`pof_dictionary()`](https://sidneybissoli.github.io/healthbR/reference/pof_dictionary.md),
+  [`pof_variables()`](https://sidneybissoli.github.io/healthbR/reference/pof_variables.md),
+  [`pof_registers()`](https://sidneybissoli.github.io/healthbR/reference/pof_registers.md)
+  and
+  [`pof_info()`](https://sidneybissoli.github.io/healthbR/reference/pof_info.md)
+  accept the 2024-2025 edition, released by IBGE in November 2026. This
+  first release covers expenses, income, and the age and sex of
+  residents. The `domicilio`, `consumo_alimentar` and `inventario`
+  registers are not in it, so EBIA and food consumption remain available
+  up to 2017-2018. The default edition is still 2017-2018.
+- New register `pesos_replicacao` (2024-2025): the 200 bootstrap weights
+  IBGE publishes for variance estimation. `pof_data(as_survey = TRUE)`
+  uses them for this edition and returns a replicate-weights design.
+- The POF dictionary is now read straight from IBGE’s ZIP. Accented file
+  names made the extraction fail on Windows, where it depended on a
+  PowerShell fallback that could extract nothing.
+- `refresh = TRUE` in
+  [`pof_data()`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)
+  and
+  [`pof_dictionary()`](https://sidneybissoli.github.io/healthbR/reference/pof_dictionary.md)
+  now downloads IBGE’s ZIP again. It used to rebuild the tables from the
+  ZIP already in the cache.
+
 ### Faster type parsing, warm cache reads and lazy SIH queries
 
 Found while measuring healthbR against microdatasus and read.dbc for the

@@ -17,7 +17,7 @@ groups:
 | VIGITEL | Telephone survey on chronic disease risk factors | 2006–2024 |
 | PNS | National Health Survey (microdata + SIDRA API) | 2013, 2019 |
 | PNAD Continua | Continuous household survey (health supplements) | 2012–2024 |
-| POF | Household budget survey (food security, nutrition) | 2002–2018 |
+| POF | Household budget survey (food security, nutrition) | 2002–2025 |
 | Censo | Population denominators via SIDRA API | 1970–2022 |
 
 **DATASUS (Ministry of Health FTP)**
@@ -139,16 +139,16 @@ The POF (Household Budget Survey) contains data on food insecurity
 
 \
 `# list available registers`\
-[`pof_registers`](https://sidneybissoli.github.io/healthbR/reference/pof_registers.md)`(``year ``=`` ``2018``)`\
+[`pof_registers`](https://sidneybissoli.github.io/healthbR/reference/pof_registers.md)`(``year ``=`` ``"2017-2018"``)`\
 \
 `# food consumption microdata`\
-`consumo`` ``<-`` `[`pof_data`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)`(``year ``=`` ``2018``, register ``=`` ``"consumo_alimentar"``)`\
+`consumo`` ``<-`` `[`pof_data`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)`(``year ``=`` ``"2017-2018"``, register ``=`` ``"consumo_alimentar"``)`\
 \
 `# food insecurity scale (EBIA)`\
-`morador`` ``<-`` `[`pof_data`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)`(``year ``=`` ``2018``, register ``=`` ``"morador"``)`\
+`morador`` ``<-`` `[`pof_data`](https://sidneybissoli.github.io/healthbR/reference/pof_data.md)`(``year ``=`` ``"2017-2018"``, register ``=`` ``"morador"``)`\
 \
 `# variable dictionary for a specific register`\
-[`pof_dictionary`](https://sidneybissoli.github.io/healthbR/reference/pof_dictionary.md)`(``year ``=`` ``2018``, register ``=`` ``"morador"``)`
+[`pof_dictionary`](https://sidneybissoli.github.io/healthbR/reference/pof_dictionary.md)`(``year ``=`` ``"2017-2018"``, register ``=`` ``"morador"``)`
 
 See
 [`vignette("pof-health-data")`](https://sidneybissoli.github.io/healthbR/articles/pof-health-data.md)
