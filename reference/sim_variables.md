@@ -39,7 +39,7 @@ Other sim:
 
 ``` r
 sim_variables()
-#> # A tibble: 39 × 4
+#> # A tibble: 43 × 4
 #>    variable   description                                          type  section
 #>    <chr>      <chr>                                                <chr> <chr>  
 #>  1 TIPOBITO   Tipo do óbito (1=fetal, 2=não fetal)                 char… identi…
@@ -52,7 +52,7 @@ sim_variables()
 #>  8 LOCOCOR    Local de ocorrência (1=Hospital, 2=Outro estab., 3=… char… locali…
 #>  9 SEXO       Sexo (M=Masculino, F=Feminino, I=Ignorado)           char… demogr…
 #> 10 IDADE      Idade codificada (ver sim_dictionary('IDADE'))       char… demogr…
-#> # ℹ 29 more rows
+#> # ℹ 33 more rows
 sim_variables(search = "causa")
 #> # A tibble: 3 × 4
 #>   variable   description                                    type      section

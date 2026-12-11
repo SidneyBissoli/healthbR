@@ -24,7 +24,7 @@ groups:
 
 | Module | Source | Granularity | Years |
 |----|----|----|----|
-| SIM | Mortality (death certificates) | Annual/UF | 1996–2024 |
+| SIM | Mortality (death certificates, fetal and non-fetal) | Annual/UF | 1979–2024 |
 | SINASC | Live births | Annual/UF | 1996–2024 |
 | SIH | Hospital admissions (AIH) | Monthly/UF | 1992–2024 |
 | SIA | Outpatient procedures (13 file types) | Monthly/UF | 2008–2024 |
@@ -177,8 +177,8 @@ for epidemiological examples.
 
 ## SIM – Mortality data
 
-SIM contains individual death records from death certificates (CID-10,
-1996+).
+SIM contains individual death records from death certificates (CID-9
+1979-1995, CID-10 from 1996; fetal deaths with `type = "DOFET"`).
 
 \
 `# deaths in Acre, 2022`\

@@ -2,6 +2,24 @@
 
 ## healthbR 0.4.0.9000
 
+### SIM: fetal deaths and the CID-9 era, 1979-1995
+
+- `sim_data(type = "DOFET")` reads fetal deaths, which DATASUS publishes
+  as one national file per year (1979 on, preliminary years included);
+  `uf` filters them by state of residence.
+- [`sim_years()`](https://sidneybissoli.github.io/healthbR/reference/sim_years.md)
+  now starts in 1979. Files of 1979-1995 (CID-9) are returned as
+  published, with their own column names (`DATAOBITO`, `MUNIRES`,
+  `ESTCIVIL`, …); see the “1979-1995” section of
+  [`?sim_data`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md).
+  Tocantins starts in 1989.
+- In 1979-1995 an `IDADE` of `000` means unknown age, so `age_years` is
+  `NA` (TabNet’s “Idade ignorada”).
+- Counts match TabNet for non-fetal deaths in Acre and Sergipe in 1979,
+  1985, 1990 and 1995, with the 13 age groups of 1990 and 1995, and for
+  fetal deaths (Brazil, Acre and Sergipe) in 1979, 1990, 1995, 1996,
+  2010, 2022 and 2025.
+
 ### SIM: 2023 and 2024 are final; 2025 and 2026 preliminary (important)
 
 - [`sim_data()`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md)

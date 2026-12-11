@@ -7,12 +7,12 @@ national mortality information system, managed by the Ministry of Health
 through DATASUS. It records individual death certificates (*Declaracao
 de Obito*) with cause of death coded by ICD-10.
 
-| Feature  | Details                                             |
-|----------|-----------------------------------------------------|
-| Coverage | Per state (UF), all 27 states                       |
-| Years    | 1996–2024 final, 2025–2026 preliminary (CID-10 era) |
-| Unit     | One row per death certificate                       |
-| Format   | .dbc files from DATASUS FTP                         |
+| Feature | Details |
+|----|----|
+| Coverage | Per state (UF), all 27 states |
+| Years | 1979–2024 final (CID-9 to 1995, CID-10 from 1996), 2025–2026 preliminary |
+| Unit | One row per death certificate |
+| Format | .dbc files from DATASUS FTP |
 
 ## Getting started
 
@@ -72,6 +72,28 @@ Use CID-10 code prefixes to filter by cause:
 \
 `# All neoplasms (Chapter II)`\
 `cancer`` ``<-`` `[`sim_data`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md)`(``year ``=`` ``2022``, uf ``=`` ``"SP"``, cause ``=`` ``"C"``)`
+
+### Fetal deaths
+
+Fetal deaths are published as one national file per year. `uf` filters
+them by state of residence after the download:
+
+\
+`fetal_se`` ``<-`` `[`sim_data`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md)`(``year ``=`` ``2022``, uf ``=`` ``"SE"``, type ``=`` ``"DOFET"``)`
+
+### 1979–1995: the CID-9 era
+
+Before 1996 the cause of death is coded in CID-9 (four digits, no
+letter), and the files use other column names (`DATAOBITO`, `MUNIRES`,
+`ESTCIVIL`, …), returned as published. `DATAOBITO` is `yymmdd`, often
+with day `00`:
+
+\
+`# acute myocardial infarction is 410 in CID-9`\
+`mi_1990`` ``<-`` `[`sim_data`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md)`(``year ``=`` ``1990``, uf ``=`` ``"SP"``, cause ``=`` ``"410"``)`
+
+A `cause` filter is matched as given in each year, so a series that
+crosses 1995/1996 needs the codes of both classifications.
 
 ### Select variables
 

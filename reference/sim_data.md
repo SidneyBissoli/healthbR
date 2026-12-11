@@ -1,9 +1,10 @@
 # Download SIM Mortality Microdata
 
 Downloads and returns mortality microdata from DATASUS FTP. Each row
-represents one death record (Declaracao de Obito). Data is downloaded
-per state (UF) as compressed .dbc files, decompressed internally, and
-returned as a tibble.
+represents one death record (Declaracao de Obito): non-fetal deaths
+(`type = "DO"`, the default) or fetal deaths (`type = "DOFET"`), from
+1979 on. Data is downloaded as compressed .dbc files, decompressed
+internally, and returned as a tibble.
 
 ## Usage
 
@@ -20,7 +21,8 @@ sim_data(
   cache_dir = NULL,
   lazy = FALSE,
   backend = c("arrow", "duckdb"),
-  preliminary = FALSE
+  preliminary = FALSE,
+  type = c("DO", "DOFET")
 )
 ```
 
@@ -28,7 +30,8 @@ sim_data(
 
 - year:
 
-  Integer. Year(s) of the data. Required.
+  Integer. Year(s) of the data. Required. See
+  [`sim_years()`](https://sidneybissoli.github.io/healthbR/reference/sim_years.md).
 
 - vars:
 
@@ -44,14 +47,16 @@ sim_data(
 
 - cause:
 
-  Character. CID-10 code pattern(s) to filter by cause of death
+  Character. Code pattern(s) to filter by underlying cause of death
   (`CAUSABAS`). Supports partial matching (prefix). If NULL (default),
-  returns all causes. Example: `"I21"` (infarct), `"C"` (all neoplasms).
+  returns all causes. Codes are CID-10 from 1996 (example: `"I21"`,
+  infarct; `"C"`, all neoplasms) and CID-9 in 1979-1995 (four digits, no
+  letter; example: `"410"`, infarct).
 
 - decode_age:
 
   Logical. If TRUE (default), adds a numeric column `age_years` with age
-  in years decoded from the `IDADE` variable.
+  in years decoded from the `IDADE` variable (non-fetal deaths only).
 
 - parse:
 
@@ -101,6 +106,13 @@ sim_data(
   [`sim_years()`](https://sidneybissoli.github.io/healthbR/reference/sim_years.md)
   with `status = "preliminary"`).
 
+- type:
+
+  Character. `"DO"` (default) for non-fetal deaths, read from one file
+  per state; `"DOFET"` for fetal deaths, which DATASUS publishes as one
+  national file per year (`uf` then filters by state of residence after
+  the download).
+
 ## Value
 
 A tibble with mortality microdata. Includes columns `year` and
@@ -115,6 +127,23 @@ from the blast library. No external dependencies are required.
 
 When `uf` is specified, only the requested state(s) are downloaded,
 making the operation much faster than downloading the entire country.
+For non-fetal deaths, `uf_source` is the state of the file, which is the
+state of residence; for fetal deaths it comes from the municipality of
+residence (`CODMUNRES`, or `MUNIRES` before 1996).
+
+### 1979-1995 (CID-9 era)
+
+Before 1996 the files follow another layout, returned as published: the
+cause of death is CID-9, and several columns have other names
+(`DATAOBITO`, `DATANASC`, `MUNIRES`, `MUNIOCOR`, `ESTCIVIL`,
+`INSTRUCAO`, `PESONASC` instead of `DTOBITO`, `DTNASC`, `CODMUNRES`,
+`CODMUNOCOR`, `ESTCIV`, `ESC`, `PESO`). `DATAOBITO` is `yymmdd` and the
+day is often `00` (not recorded), so it stays character. Codes of
+categorical columns may differ from those in
+[`sim_dictionary()`](https://sidneybissoli.github.io/healthbR/reference/sim_dictionary.md),
+which describes the CID-10 layout. Tocantins starts in 1989. Deaths with
+unknown state of residence in 1995 (a separate DATASUS file) are not
+read, as they are not in the TabNet totals.
 
 ### Preliminary years
 
@@ -160,6 +189,12 @@ infarct_sp <- sim_data(year = 2020:2022, uf = "SP", cause = "I21")
 sim_data(year = 2022, uf = "RJ",
          vars = c("DTOBITO", "SEXO", "IDADE",
                   "RACACOR", "CODMUNRES", "CAUSABAS"))
+
+# fetal deaths of residents of Sergipe, 2022
+sim_data(year = 2022, uf = "SE", type = "DOFET")
+
+# CID-9 era: acute myocardial infarction (410) in Acre, 1990
+sim_data(year = 1990, uf = "AC", cause = "410")
 
 # preliminary data (may still be rewritten by the Ministry of Health)
 sim_data(year = max(sim_years("preliminary")), uf = "AC",

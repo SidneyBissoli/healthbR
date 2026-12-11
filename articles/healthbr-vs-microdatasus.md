@@ -624,7 +624,7 @@ read with one and label with the other:
 
 |  | healthbR | microdatasus 3.0.0 |
 |----|----|----|
-| SIM (mortality) | [`sim_data()`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md): DO, 1996–2024 | `"SIM-DO"`, `"SIM-DOFET"`, `"SIM-DOEXT"`, `"SIM-DOINF"`, `"SIM-DOMAT"` |
+| SIM (mortality) | [`sim_data()`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md): DO and DOFET, 1979–2024 | `"SIM-DO"`, `"SIM-DOFET"`, `"SIM-DOEXT"`, `"SIM-DOINF"`, `"SIM-DOMAT"` |
 | SINASC (live births) | [`sinasc_data()`](https://sidneybissoli.github.io/healthbR/reference/sinasc_data.md): 1996–2024 | `"SINASC"` |
 | SIH (admissions) | [`sih_data()`](https://sidneybissoli.github.io/healthbR/reference/sih_data.md): RD (reduced AIH), 1992–2026 | `"SIH-RD"`, `"SIH-RJ"`, `"SIH-SP"`, `"SIH-ER"` |
 | SIA (outpatient) | [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md): 13 file types, 2008–2026 | 12 file types |

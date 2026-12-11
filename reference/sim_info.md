@@ -36,15 +36,17 @@ sim_info()
 #> 
 #> ── Dados disponíveis ──
 #> 
-#> • `sim_data()`: Microdados de mortalidade
-#>   Anos definitivos: 1996–2024
+#> • `sim_data()`: Microdados de mortalidade (não fetais; fetais com `type =
+#>   "DOFET"`)
+#>   CID-9 de 1979 a 1995, CID-10 desde 1996
+#>   Anos definitivos: 1979–2024
 #>   Anos preliminares: 2025–2026
 #> • `sim_variables()`: Lista de variáveis disponíveis
 #> • `sim_dictionary()`: Dicionário completo com categorias
 #> 
 #> ── Variáveis-chave ──
 #> 
-#> CAUSABAS Causa básica do óbito (CID-10)
+#> CAUSABAS Causa básica do óbito (CID-9 ou CID-10)
 #> DTOBITO Data do óbito
 #> CODMUNRES Município de residência (IBGE)
 #> SEXO Sexo
