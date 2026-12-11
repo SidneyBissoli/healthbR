@@ -107,6 +107,12 @@ test_that("sim_dictionary warns on unknown variable", {
 # .sim_decode_age
 # ============================================================================
 
+test_that(".sim_decode_age reads 000 as unknown age only in 1979-1995", {
+  expect_equal(.sim_decode_age(c("000", "462"), 1990L), c(NA, 62))
+  expect_equal(.sim_decode_age("000", 2022L), 0)
+  expect_equal(.sim_decode_age("000"), 0)
+})
+
 test_that(".sim_decode_age decodes years correctly", {
   expect_equal(.sim_decode_age("462"), 62)
   expect_equal(.sim_decode_age("400"), 0)
@@ -152,8 +158,129 @@ test_that(".sim_build_ftp_url constructs correct CID-10 URLs", {
   expect_match(url2, "CID10/DORES/DOAC1996\\.dbc$")
 })
 
-test_that(".sim_build_ftp_url errors on pre-1996 years", {
-  expect_error(.sim_build_ftp_url(1995, "SP"), "not available")
+test_that(".sim_build_ftp_url errors on years before 1979", {
+  expect_error(.sim_build_ftp_url(1978, "SP"), "not available")
+})
+
+test_that(".sim_build_ftp_url builds CID-9 era and fetal URLs", {
+  expect_match(.sim_build_ftp_url(1979, "AC"), "/SIM/CID9/DORES/DORAC79\\.dbc$")
+  expect_match(.sim_build_ftp_url(1995, "SE"), "/SIM/CID9/DORES/DORSE95\\.dbc$")
+  expect_match(
+    .sim_build_ftp_url(1996, "AC"),
+    "/SIM/CID10/DORES/DOAC1996\\.dbc$"
+  )
+  expect_match(
+    .sim_build_ftp_url(1990, type = "DOFET"),
+    "/SIM/CID9/DOFET/DOFET90\\.dbc$"
+  )
+  expect_match(
+    .sim_build_ftp_url(2000, type = "DOFET"),
+    "/SIM/CID10/DOFET/DOFET00\\.dbc$"
+  )
+  prelim <- sim_years("preliminary")[1]
+  expect_match(
+    .sim_build_ftp_url(prelim, type = "DOFET"),
+    stringr::str_c("/SIM/PRELIM/DOFET/DOFET", prelim %% 100, "\\.dbc$")
+  )
+})
+
+test_that("SIM years start in 1979 and Tocantins in 1989", {
+  expect_equal(min(sim_years()), 1979L)
+  expect_false("TO" %in% .sim_ufs_in_year(1988))
+  expect_true("TO" %in% .sim_ufs_in_year(1989))
+  expect_length(.sim_ufs_in_year(1988), 26)
+})
+
+test_that(".sim_uf_of_residence reads CODMUNRES or MUNIRES", {
+  expect_equal(
+    .sim_uf_of_residence(data.frame(
+      CODMUNRES = c("280030", "120040", "000000")
+    )),
+    c("SE", "AC", NA)
+  )
+  expect_equal(
+    .sim_uf_of_residence(data.frame(MUNIRES = "2800308")),
+    "SE"
+  )
+  expect_equal(.sim_uf_of_residence(data.frame(X = 1)), NA_character_)
+})
+
+test_that("fetal deaths come from one national file, filtered by residence", {
+  cache_dir <- withr::local_tempdir()
+  urls <- character()
+  local_mocked_bindings(
+    .datasus_download = function(url, destfile, ...) {
+      urls <<- c(urls, url)
+      writeBin(as.raw(rep(1L, 200)), destfile)
+    },
+    .read_dbc = function(path, ...) {
+      data.frame(
+        TIPOBITO = "1",
+        CODMUNRES = c("280030", "280030", "120040"),
+        CAUSABAS = "P95"
+      )
+    }
+  )
+  out <- sim_data(
+    year = 2022,
+    uf = "SE",
+    type = "DOFET",
+    cache_dir = cache_dir
+  )
+  expect_length(urls, 1)
+  expect_match(urls, "CID10/DOFET/DOFET22\\.dbc$")
+  expect_equal(nrow(out), 2)
+  expect_equal(unique(out$uf_source), "SE")
+
+  # second call, all states, comes from the cache
+  all_states <- sim_data(year = 2022, type = "DOFET", cache_dir = cache_dir)
+  expect_length(urls, 1)
+  expect_equal(sort(unique(all_states$uf_source)), c("AC", "SE"))
+})
+
+test_that("non-fetal downloads skip Tocantins before 1989", {
+  cache_dir <- withr::local_tempdir()
+  urls <- character()
+  local_mocked_bindings(
+    .datasus_download = function(url, destfile, ...) {
+      urls <<- c(urls, url)
+      writeBin(as.raw(rep(1L, 200)), destfile)
+    },
+    .read_dbc = function(path, ...) data.frame(CAUSABAS = "4109")
+  )
+  expect_message(
+    sim_data(year = 1985, uf = c("AC", "TO"), cache_dir = cache_dir),
+    "Tocantins"
+  )
+  expect_length(urls, 1)
+  expect_match(urls, "CID9/DORES/DORAC85\\.dbc$")
+  expect_error(
+    sim_data(year = 1985, uf = "TO", cache_dir = cache_dir),
+    "No SIM file exists"
+  )
+})
+
+test_that("lazy SIM cache counts only states that have a file that year", {
+  skip_if_not(.has_arrow())
+  cache_dir <- .sim_cache_dir(withr::local_tempdir())
+  for (u in .sim_ufs_in_year(1985)) {
+    .cache_append_partitioned(
+      data.frame(uf_source = u, year = 1985L, CAUSABAS = "4109"),
+      cache_dir,
+      "sim_data",
+      c("uf_source", "year")
+    )
+  }
+  ds <- .sim_try_lazy_cache(
+    TRUE,
+    "arrow",
+    cache_dir,
+    "sim_data",
+    list(year = 1985L, uf_source = sim_uf_list),
+    NULL
+  )
+  expect_false(is.null(ds))
+  expect_equal(nrow(dplyr::collect(ds)), 26)
 })
 
 test_that(".sim_build_ftp_url reads preliminary years from PRELIM/DORES", {
@@ -271,7 +398,7 @@ test_that(".sim_validate_year accepts valid years", {
 })
 
 test_that(".sim_validate_year errors on invalid years", {
-  expect_error(.sim_validate_year(1990), "not available")
+  expect_error(.sim_validate_year(1978), "not available")
   expect_error(.sim_validate_year(2050), "not available")
 })
 

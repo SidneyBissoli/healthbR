@@ -32,7 +32,7 @@ Se você já usa o [microdatasus](https://CRAN.R-project.org/package=microdatasu
 
 | Módulo | Descrição | Granularidade | Anos |
 |--------|-----------|---------------|------|
-| **SIM** | Sistema de Informações sobre Mortalidade (óbitos) | Anual/UF | 1996--2024 |
+| **SIM** | Sistema de Informações sobre Mortalidade (óbitos, óbitos fetais) | Anual/UF | 1979--2024 |
 | **SINASC** | Sistema de Informações sobre Nascidos Vivos | Anual/UF | 1996--2024 |
 | **SIH** | Sistema de Informações Hospitalares (internações) | Mensal/UF | 1992--2026 |
 | **SIA** | Sistema de Informações Ambulatoriais (13 tipos de arquivo) | Mensal/UF | 2008--2026 |

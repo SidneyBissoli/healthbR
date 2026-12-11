@@ -92,6 +92,9 @@ jobs:
           # DATASUS FTP endpoints
           probe_ftp "SIM"       "ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DORES/"
           probe_ftp "SIM PRELIM" "ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/PRELIM/DORES/"
+          probe_ftp "SIM fetal" "ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID10/DOFET/"
+          probe_ftp "SIM fetal PRELIM" "ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/PRELIM/DOFET/"
+          probe_ftp "SIM CID-9" "ftp://ftp.datasus.gov.br/dissemin/publicos/SIM/CID9/DORES/"
           probe_ftp "SINASC"    "ftp://ftp.datasus.gov.br/dissemin/publicos/SINASC/1996_/Dados/DNRES/"
           probe_ftp "SIH"       "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/"
           probe_ftp "SIA"       "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Dados/"

@@ -7,12 +7,15 @@
 
 #' SIM available years by status
 #'
-#' Final years live in `CID10/DORES/` on the DATASUS FTP, preliminary ones in
-#' `PRELIM/DORES/` (rewritten without notice until the year closes, around
-#' December of the following year). The monitor probes both folders.
+#' Final years live in `CID9/` (1979-1995) and `CID10/` (from 1996) on the
+#' DATASUS FTP, preliminary ones in `PRELIM/` (rewritten without notice until
+#' the year closes, around December of the following year). Each folder has
+#' `DORES` (non-fetal deaths, one file per UF) and `DOFET` (fetal deaths, one
+#' national file). The monitor probes the CID-10 and PRELIM folders; the
+#' CID-9 era is closed.
 #' @noRd
 sim_available_years <- list(
-  final = 1996L:2024L,
+  final = 1979L:2024L,
   preliminary = 2025L:2026L
 )
 
@@ -245,6 +248,23 @@ sim_variables_metadata <- tibble::tibble(
     rep("materna", 8),
     # investigation
     rep("investigacao", 8)
+  )
+)
+
+# columns that exist only in the CID-9 era files (1979-1995), under other
+# names than their CID-10 counterparts; kept as published
+sim_variables_metadata <- dplyr::bind_rows(
+  sim_variables_metadata,
+  tibble::tibble(
+    variable = c("DATAOBITO", "DATANASC", "MUNIRES", "MUNIOCOR"),
+    description = c(
+      "Data do \u00f3bito, 1979-1995 (aammdd; dia 00 quando n\u00e3o registrado)",
+      "Data de nascimento, 1979-1995 (aaaammdd quando completa)",
+      "Munic\u00edpio de resid\u00eancia, 1979-1995 (c\u00f3digo IBGE 7 d\u00edgitos)",
+      "Munic\u00edpio de ocorr\u00eancia, 1979-1995 (c\u00f3digo IBGE 7 d\u00edgitos)"
+    ),
+    type = "character",
+    section = c("identificacao", "identificacao", "localizacao", "localizacao")
   )
 )
 
