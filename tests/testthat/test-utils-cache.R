@@ -890,3 +890,29 @@ test_that(".clear_cache does not remove other modules' files", {
   remaining <- list.files(temp_dir)
   expect_equal(remaining, "sih_AC_202201.parquet")
 })
+
+test_that(".cache_read_partition keeps the columns of each partition", {
+  skip_if_not_installed("arrow")
+  cache_dir <- withr::local_tempdir()
+  write <- function(data) {
+    .cache_append_partitioned(data, cache_dir, "d", c("uf_source", "year"))
+  }
+  write(data.frame(uf_source = "AC", year = 2010L, a = "x"))
+  write(data.frame(uf_source = "AC", year = 2020L, a = "y", b = "z"))
+  read <- function(uf, year) {
+    .cache_read_partition(cache_dir, "d", list(uf_source = uf, year = year))
+  }
+  expect_equal(names(read("AC", 2010L)), c("a", "uf_source", "year"))
+  expect_equal(names(read("AC", 2020L)), c("a", "b", "uf_source", "year"))
+  expect_identical(read("AC", 2020L)$year, 2020L)
+  expect_null(read("SP", 2020L))
+})
+
+test_that("no module opens the whole cache to read one partition", {
+  # opening the dataset without unify_schemas drops columns silently
+  files <- list.files(test_path("../../R"), full.names = TRUE)
+  skip_if(length(files) == 0, "package sources not available")
+  code <- unlist(lapply(files, readLines, encoding = "UTF-8"))
+  pattern <- "open_dataset(file.path(cache_dir, dataset_name))"
+  expect_false(any(grepl(pattern, code, fixed = TRUE)))
+})

@@ -186,15 +186,12 @@
       .has_arrow() &&
       .has_partitioned_cache(cache_dir, dataset_name)
   ) {
-    ds <- arrow::open_dataset(file.path(cache_dir, dataset_name))
-    cached <- ds |>
-      dplyr::filter(
-        .data$uf_source == target_uf,
-        .data$year == target_year,
-        .data$month == target_month
-      ) |>
-      dplyr::collect()
-    if (nrow(cached) > 0) return(cached)
+    cached <- .cache_read_partition(
+      cache_dir,
+      dataset_name,
+      list(uf_source = target_uf, year = target_year, month = target_month)
+    )
+    if (!is.null(cached)) return(cached)
   }
 
   # 2. download ZIP
@@ -274,11 +271,12 @@
       .has_arrow() &&
       .has_partitioned_cache(cache_dir, dataset_name)
   ) {
-    ds <- arrow::open_dataset(file.path(cache_dir, dataset_name))
-    cached <- ds |>
-      dplyr::filter(.data$year == target_year) |>
-      dplyr::collect()
-    if (nrow(cached) > 0) return(cached)
+    cached <- .cache_read_partition(
+      cache_dir,
+      dataset_name,
+      list(year = target_year)
+    )
+    if (!is.null(cached)) return(cached)
   }
 
   # 2. download CSV
@@ -333,14 +331,12 @@
       .has_arrow() &&
       .has_partitioned_cache(cache_dir, dataset_name)
   ) {
-    ds <- arrow::open_dataset(file.path(cache_dir, dataset_name))
-    cached <- ds |>
-      dplyr::filter(
-        .data$year == target_year,
-        .data$quarter == target_quarter
-      ) |>
-      dplyr::collect()
-    if (nrow(cached) > 0) return(cached)
+    cached <- .cache_read_partition(
+      cache_dir,
+      dataset_name,
+      list(year = target_year, quarter = target_quarter)
+    )
+    if (!is.null(cached)) return(cached)
   }
 
   # 2. download ZIP

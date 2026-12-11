@@ -1189,11 +1189,12 @@ pns_variables <- function(
         .has_arrow() &&
         .has_partitioned_cache(cache_dir, dataset_name)
     ) {
-      ds <- arrow::open_dataset(file.path(cache_dir, dataset_name))
-      cached <- ds |>
-        dplyr::filter(.data$year == target_year) |>
-        dplyr::collect()
-      if (nrow(cached) > 0) {
+      cached <- .cache_read_partition(
+        cache_dir,
+        dataset_name,
+        list(year = target_year)
+      )
+      if (!is.null(cached)) {
         cli::cli_inform("Loading PNS {y} from cache...")
         return(cached)
       }

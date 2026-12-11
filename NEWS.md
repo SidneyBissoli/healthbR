@@ -1,5 +1,13 @@
 # healthbR 0.4.0.9000
 
+## Cached data lost columns (important)
+
+* With data of several years in the cache, reading one of them back dropped the
+  columns that the first cached file did not have, with no warning. The first
+  call, which downloads, was right. Fixed for PNS, PNAD Continua, SIM, SINASC,
+  SINAN, SIH, SIA, CNES, ANS and ANVISA. The cached files were right and need no
+  refresh.
+
 ## POF corrections (important)
 
 * `pof_data("2017-2018", "morador")` and `pof_data("2008-2009", "morador")`
