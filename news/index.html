@@ -62,6 +62,20 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0.9000" id="healthbr-0409000">healthbR 0.4.0.9000<a class="anchor" aria-label="anchor" href="#healthbr-0409000"></a></h2>
 <div class="section level3">
+<h3 id="cnes-and-sia-returned-another-file-type-from-the-cache-important-0-4-0-9000">CNES and SIA returned another file type from the cache (important)<a class="anchor" aria-label="anchor" href="#cnes-and-sia-returned-another-file-type-from-the-cache-important-0-4-0-9000"></a></h3>
+<ul><li>
+<code><a href="../reference/cnes_data.html">cnes_data()</a></code> and <code><a href="../reference/sia_data.html">sia_data()</a></code> did not record the file type in the cache. After <code>type = "ST"</code> was cached, the same state and month with <code>type = "LT"</code> returned the ST data. Each type now has its own cache. Files cached before this version are ignored and downloaded again; <code><a href="../reference/cnes_clear_cache.html">cnes_clear_cache()</a></code> and <code><a href="../reference/sia_clear_cache.html">sia_clear_cache()</a></code> remove them.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="lazy--true-returned-nothing-for-data-not-yet-cached-0-4-0-9000">
+<code>lazy = TRUE</code> returned nothing for data not yet cached<a class="anchor" aria-label="anchor" href="#lazy--true-returned-nothing-for-data-not-yet-cached-0-4-0-9000"></a></h3>
+<ul><li>With any other year, state or month of the module in the cache, <code>lazy = TRUE</code> returned a query with no rows (or only the cached part) and no warning, instead of downloading what was missing. It now downloads it.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="cached-data-lost-columns-important-0-4-0-9000">Cached data lost columns (important)<a class="anchor" aria-label="anchor" href="#cached-data-lost-columns-important-0-4-0-9000"></a></h3>
+<ul><li>With data of several years in the cache, reading one of them back dropped the columns that the first cached file did not have, with no warning. The first call, which downloads, was right. Fixed for PNS, PNAD Continua, SIM, SINASC, SINAN, SIH, SIA, CNES, ANS and ANVISA. The cached files were right and need no refresh.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="pof-corrections-important-0-4-0-9000">POF corrections (important)<a class="anchor" aria-label="anchor" href="#pof-corrections-important-0-4-0-9000"></a></h3>
 <ul><li>
 <code>pof_data("2017-2018", "morador")</code> and <code>pof_data("2008-2009", "morador")</code> returned extra columns with wrong values. The dictionary sheets of two other files (quality of life and imputation) were applied to the residents file. Variables of the residents file itself were read correctly. The extra columns are gone: 62 in 2017-2018 and 79 in 2008-2009. Data already in your cache keeps them until you call <code>pof_data(..., refresh = TRUE)</code> or <code><a href="../reference/pof_clear_cache.html">pof_clear_cache()</a></code>.</li>
