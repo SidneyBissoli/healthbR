@@ -596,7 +596,10 @@ test_that("pof_registers health_only returns only health-related", {
       "despesa_individual",
       "caderneta_coletiva",
       "condicoes_vida",
-      "despesa_saude"
+      "despesa_saude",
+      "restricao_saude",
+      "caracteristicas_dieta",
+      "morador_qualidade_vida"
     )
     expect_true(all(health$register %in% known_health))
   }
@@ -659,9 +662,9 @@ test_that(".pof_validate_register rejects year-specific registers", {
     healthbR:::.pof_validate_register("despesa_90dias", "2017-2018"),
     "not available"
   )
-  # 2008-2009 has no aluguel_estimado
+  # restricao_saude exists only in 2017-2018
   expect_error(
-    healthbR:::.pof_validate_register("aluguel_estimado", "2008-2009"),
+    healthbR:::.pof_validate_register("restricao_saude", "2008-2009"),
     "not available"
   )
 })
@@ -2899,8 +2902,107 @@ test_that("vars keeps the household key in 2024-2025", {
 test_that("sheets of other resident files are not merged into morador", {
   match_name <- healthbR:::.pof_match_register_name
   expect_equal(match_name("Morador"), "morador")
-  expect_null(match_name("Morador - Qualidade de Vida"))
-  expect_null(match_name("Morador_Imput"))
+  expect_equal(
+    match_name("Morador - Qualidade de Vida"),
+    "morador_qualidade_vida"
+  )
+  expect_equal(match_name("Morador_Imput"), "morador_imputado")
+})
+
+test_that("every sheet of IBGE's dictionaries maps to its own register", {
+  # sheet names of the dictionaries IBGE publishes (read on 2026-12-11)
+  sheets <- list(
+    "2017-2018" = c(
+      "Domic\u00edlio",
+      "Morador",
+      "Morador - Qualidade de Vida",
+      "Aluguel Estimado",
+      "Despesa Coletiva",
+      "Servi\u00e7os N\u00e3o Monet\u00e1rios - POF 2",
+      "Invent\u00e1rio",
+      "Caderneta Coletiva",
+      "Despesa Individual",
+      "Servi\u00e7os N\u00e3o Monet\u00e1rios - POF 4",
+      "Restri\u00e7\u00e3o - Sa\u00fade",
+      "Rendimento do Trabalho",
+      "Outros Rendimentos",
+      "Condi\u00e7\u00f5es de Vida",
+      "Caracter\u00edsticas da Dieta",
+      "Consumo Alimentar"
+    ),
+    "2008-2009" = c(
+      "Domic\u00edlio",
+      "Morador",
+      "Morador_Imput",
+      "Condi\u00e7\u00f5es de vida ",
+      "Invent\u00e1rio",
+      "Despesas de 90 dias",
+      "Despesas de 12 meses",
+      "Outras Despesas",
+      "Despesas com Servi\u00e7os Dom\u00e9sticos",
+      "Aluguel Estimado",
+      "Caderneta de Despesa",
+      "Despesa Individual",
+      "Despesa com Ve\u00edculos",
+      "Rendimentos do trabalho",
+      "Outros Rendimentos",
+      "Consumo Alimentar",
+      "Morador - Qualidade de Vida"
+    )
+  )
+  for (year in names(sheets)) {
+    registers <- vapply(
+      sheets[[year]],
+      \(x) {
+        healthbR:::.pof_match_register_name(tolower(healthbR:::.strip_accents(
+          x
+        ))) %||%
+          NA_character_
+      },
+      character(1)
+    )
+    expect_false(anyNA(registers), label = year)
+    expect_false(anyDuplicated(registers) > 0, label = year)
+    expect_setequal(registers, healthbR:::pof_valid_registers[[year]])
+  }
+})
+
+test_that("a register is found by its whole file name", {
+  dir <- withr::local_tempdir()
+  for (f in c("MORADOR_QUALI_VIDA.txt", "MORADOR.txt")) {
+    writeLines(if (f == "MORADOR.txt") "12" else "99", file.path(dir, f))
+  }
+  zip_path <- file.path(dir, "d.zip")
+  withr::with_dir(
+    dir,
+    utils::zip(
+      zip_path,
+      c("MORADOR_QUALI_VIDA.txt", "MORADOR.txt"),
+      flags = "-q"
+    )
+  )
+  dict <- data.frame(
+    register = "morador",
+    position = 1,
+    length = 2,
+    variable = "X"
+  )
+  result <- healthbR:::.pof_read_fwf(zip_path, "morador", dict, "2017-2018")
+  expect_equal(result$X, 12)
+})
+
+test_that("2008-2009 design accepts UF where the file has no COD_UF", {
+  skip_if_not_installed("survey")
+  skip_if_not_installed("srvyr")
+  data <- data.frame(
+    UF = rep(c(11, 12), each = 4),
+    ESTRATO_POF = 1,
+    COD_UPA = rep(1:4, each = 2),
+    PESO_FINAL = 10
+  )
+  design <- healthbR:::.pof_create_uf_strata_design(data, "2008-2009")
+  expect_s3_class(design, "tbl_svy")
+  expect_equal(length(unique(design$strata[[1]])), 2)
 })
 
 test_that("2008-2009 sheets named by recall period have a register", {
