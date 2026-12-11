@@ -2886,3 +2886,55 @@ test_that("vars keeps the household key in 2024-2025", {
   )
   expect_true(all(c("COD_UPA", "NUM_DOM", "PESO_FINAL") %in% names(result)))
 })
+
+# ============================================================================
+# dictionary sheets and file names of the older editions
+# ============================================================================
+
+test_that("sheets of other resident files are not merged into morador", {
+  match_name <- healthbR:::.pof_match_register_name
+  expect_equal(match_name("Morador"), "morador")
+  expect_null(match_name("Morador - Qualidade de Vida"))
+  expect_null(match_name("Morador_Imput"))
+})
+
+test_that("2008-2009 sheets named by recall period have a register", {
+  match_name <- healthbR:::.pof_match_register_name
+  expect_equal(match_name("Despesas de 90 dias"), "despesa_90dias")
+  expect_equal(match_name("Despesas de 12 meses"), "despesa_12meses")
+})
+
+test_that("register files have the names IBGE uses in the ZIP", {
+  files <- healthbR:::pof_register_files
+  expect_equal(files[["2017-2018"]]$rendimento, "RENDIMENTO_TRABALHO.txt")
+  expect_equal(files[["2008-2009"]]$rendimento, "T_RENDIMENTOS_S.txt")
+  expect_equal(
+    files[["2008-2009"]]$caderneta_coletiva,
+    "T_CADERNETA_DESPESA_S.txt"
+  )
+  expect_error(
+    healthbR:::.pof_validate_register("despesa_coletiva", "2008-2009"),
+    "not available"
+  )
+})
+
+test_that("dictionary positions fill each data file exactly (integration)", {
+  skip_if_no_integration()
+  cache_dir <- withr::local_tempdir()
+  for (year in c("2008-2009", "2017-2018", "2024-2025")) {
+    zip_file <- healthbR:::.pof_download_data(year, cache_dir)
+    dict <- pof_dictionary(year, cache_dir = cache_dir)
+    for (reg in healthbR:::pof_valid_registers[[year]]) {
+      con <- unz(zip_file, healthbR:::pof_register_files[[year]][[reg]])
+      line <- readLines(con, 1, encoding = "latin1")
+      close(con)
+      vars <- dict[dict$register == reg & !is.na(dict$position), ]
+      vars <- vars[!is.na(vars$length) & !duplicated(vars$variable), ]
+      expect_equal(
+        sum(vars$length),
+        nchar(line, "bytes"),
+        info = paste(year, reg)
+      )
+    }
+  }
+})

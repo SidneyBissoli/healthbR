@@ -49,7 +49,7 @@ pof_register_files <- list(
     caderneta_coletiva = "CADERNETA_COLETIVA.txt",
     despesa_individual = "DESPESA_INDIVIDUAL.txt",
     consumo_alimentar = "CONSUMO_ALIMENTAR.txt",
-    rendimento = "RENDIMENTO.txt",
+    rendimento = "RENDIMENTO_TRABALHO.txt",
     inventario = "INVENTARIO.txt",
     despesa_coletiva = "DESPESA_COLETIVA.txt",
     aluguel_estimado = "ALUGUEL_ESTIMADO.txt",
@@ -58,12 +58,11 @@ pof_register_files <- list(
   "2008-2009" = list(
     domicilio = "T_DOMICILIO_S.txt",
     morador = "T_MORADOR_S.txt",
-    caderneta_coletiva = "T_CADERNETA_COLETIVA_S.txt",
+    caderneta_coletiva = "T_CADERNETA_DESPESA_S.txt",
     despesa_individual = "T_DESPESA_INDIVIDUAL_S.txt",
     consumo_alimentar = "T_CONSUMO_S.txt",
-    rendimento = "T_RENDIMENTO_S.txt",
+    rendimento = "T_RENDIMENTOS_S.txt",
     inventario = "T_INVENTARIO_S.txt",
-    despesa_coletiva = "T_DESPESA_COLETIVA_S.txt",
     despesa_90dias = "T_DESPESA_90DIAS_S.txt",
     despesa_12meses = "T_DESPESA_12MESES_S.txt"
   ),
@@ -111,7 +110,6 @@ pof_valid_registers <- list(
     "consumo_alimentar",
     "rendimento",
     "inventario",
-    "despesa_coletiva",
     "despesa_90dias",
     "despesa_12meses"
   ),
@@ -441,12 +439,20 @@ pof_cache_dir <- function(cache_dir = NULL) {
 #' @return Matched register name (character) or NULL.
 #' @noRd
 .pof_match_register_name <- function(sheet_ascii) {
+  # "Morador - Qualidade de Vida" and "Morador_Imput" describe files of their
+  # own: their positions do not apply to the morador file
+  if (grepl("qualidade|imput", sheet_ascii, ignore.case = TRUE)) {
+    return(NULL)
+  }
+
   register_map <- list(
     "outros rendimentos" = "outros_rendimentos",
     "rendimento" = "rendimento",
     "consumo alimentar" = "consumo_alimentar",
     "consumo" = "consumo_alimentar",
     "despesa individual" = "despesa_individual",
+    "despesas de 90 dias" = "despesa_90dias",
+    "despesas de 12 meses" = "despesa_12meses",
     "despesa coletiva" = "despesa_coletiva",
     "aluguel estimado" = "aluguel_estimado",
     "caderneta" = "caderneta_coletiva",
@@ -798,7 +804,8 @@ pof_cache_dir <- function(cache_dir = NULL) {
     matches <- zip_contents$Name[grepl(
       pattern,
       zip_contents$Name,
-      ignore.case = TRUE
+      ignore.case = TRUE,
+      useBytes = TRUE
     )]
     if (length(matches) > 0) {
       pos_strat_in_zip <- matches[1]

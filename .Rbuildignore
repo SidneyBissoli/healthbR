@@ -25,3 +25,4 @@
 ^data-raw$
 ^air\.toml$
 ^README\.pt-BR\.md$
+^\.git-blame-ignore-revs$

@@ -1,5 +1,19 @@
 # healthbR 0.4.0.9000
 
+## POF corrections (important)
+
+* `pof_data("2017-2018", "morador")` and `pof_data("2008-2009", "morador")`
+  returned extra columns with wrong values. The dictionary sheets of two other
+  files (quality of life and imputation) were applied to the residents file.
+  Variables of the residents file itself were read correctly. The extra columns are gone: 62
+  in 2017-2018 and 79 in 2008-2009. Data already in your cache keeps them until
+  you call `pof_data(..., refresh = TRUE)` or `pof_clear_cache()`.
+* These registers could not be read and now can: `rendimento` (2008-2009 and
+  2017-2018), `caderneta_coletiva`, `despesa_90dias` and `despesa_12meses`
+  (2008-2009).
+* `despesa_coletiva` is no longer listed for 2008-2009: IBGE has no such file in
+  that edition.
+
 ## POF 2024-2025
 
 * `pof_data()`, `pof_dictionary()`, `pof_variables()`, `pof_registers()` and
