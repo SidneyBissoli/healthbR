@@ -452,6 +452,35 @@
 }
 
 
+#' Read one partition of a partitioned cache
+#'
+#' Opens only the directory of that partition. Opening the whole dataset would
+#' take the columns of its first file, dropping those that exist only in other
+#' partitions (survey editions and layouts change over the years).
+#'
+#' @param cache_dir Character. Module cache directory.
+#' @param dataset_name Character. Name of the dataset subdirectory.
+#' @param keys Named list with one value per partition column, in the order
+#'   used to write the cache.
+#'
+#' @return A tibble with the partition columns at the end, or NULL if the
+#'   partition does not exist or is empty.
+#'
+#' @noRd
+.cache_read_partition <- function(cache_dir, dataset_name, keys) {
+  partition <- stringr::str_c(names(keys), "=", unlist(keys), collapse = "/")
+  path <- file.path(cache_dir, dataset_name, partition)
+  if (!dir.exists(path)) {
+    return(NULL)
+  }
+  data <- arrow::open_dataset(path, unify_schemas = TRUE) |>
+    dplyr::collect()
+  if (nrow(data) == 0) {
+    return(NULL)
+  }
+  dplyr::mutate(data, !!!keys)
+}
+
 #' Append new data to an existing partitioned cache
 #'
 #' Writes new partition files without removing existing ones. Useful when
