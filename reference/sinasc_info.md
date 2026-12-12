@@ -37,8 +37,8 @@ sinasc_info()
 #> ── Dados disponíveis ──
 #> 
 #> • `sinasc_data()`: Microdados de nascidos vivos
-#>   Anos definitivos: 1996–2022
-#>   Anos preliminares: 2023–2024
+#>   Anos definitivos: 1996–2024
+#>   Anos preliminares: 2025–2026
 #> • `sinasc_variables()`: Lista de variáveis disponíveis
 #> • `sinasc_dictionary()`: Dicionário completo com categorias
 #> 

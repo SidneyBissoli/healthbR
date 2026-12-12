@@ -107,7 +107,7 @@ delivery, and newborn characteristics.</p>
 </tr>
 <tr class="even">
 <td>Years</td>
-<td>1996–2024</td>
+<td>1996–2024 final, 2025–2026 preliminary</td>
 </tr>
 <tr class="odd">
 <td>Unit</td>
@@ -134,11 +134,18 @@ delivery, and newborn characteristics.</p>
 <span></span>
 <span><span class="co"># include preliminary data</span></span>
 <span><span class="fu"><a href="../reference/sinasc_years.html">sinasc_years</a></span><span class="op">(</span>status <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></code></pre></div>
+<p>DATASUS closes year N around December of N+1; until then N and N+1
+are preliminary and may be rewritten by the Ministry of Health. Reading
+them takes <code>preliminary = TRUE</code>, and they are always
+downloaded again instead of read from the cache:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sinasc_data.html">sinasc_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="../reference/sinasc_years.html">sinasc_years</a></span><span class="op">(</span><span class="st">"preliminary"</span><span class="op">)</span><span class="op">)</span>, uf <span class="op">=</span> <span class="st">"AC"</span>,</span>
+<span>            preliminary <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="module-information">Module information<a class="anchor" aria-label="anchor" href="#module-information"></a>
 </h3>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sinasc_info.html">sinasc_info</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
@@ -148,13 +155,13 @@ delivery, and newborn characteristics.</p>
 <div class="section level3">
 <h3 id="basic-download">Basic download<a class="anchor" aria-label="anchor" href="#basic-download"></a>
 </h3>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinasc_data.html">sinasc_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"AC"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="multiple-states-and-years">Multiple states and years<a class="anchor" aria-label="anchor" href="#multiple-states-and-years"></a>
 </h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinasc_data.html">sinasc_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2022</span>, uf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SP"</span>, <span class="st">"RJ"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -162,7 +169,7 @@ delivery, and newborn characteristics.</p>
 </h3>
 <p>Use CID-10 code prefixes to filter births with congenital
 anomalies:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Down syndrome (Q90)</span></span>
 <span><span class="va">down</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinasc_data.html">sinasc_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, anomaly <span class="op">=</span> <span class="st">"Q90"</span><span class="op">)</span></span>
 <span></span>
@@ -172,7 +179,7 @@ anomalies:</p>
 <div class="section level3">
 <h3 id="select-variables">Select variables<a class="anchor" aria-label="anchor" href="#select-variables"></a>
 </h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinasc_data.html">sinasc_data</a></span><span class="op">(</span></span>
 <span>  year <span class="op">=</span> <span class="fl">2022</span>,</span>
 <span>  uf <span class="op">=</span> <span class="st">"SP"</span>,</span>
@@ -243,7 +250,7 @@ anomalies:</p>
 <div class="section level3">
 <h3 id="data-dictionary">Data dictionary<a class="anchor" aria-label="anchor" href="#data-dictionary"></a>
 </h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sinasc_dictionary.html">sinasc_dictionary</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sinasc_dictionary.html">sinasc_dictionary</a></span><span class="op">(</span><span class="st">"PARTO"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sinasc_dictionary.html">sinasc_dictionary</a></span><span class="op">(</span><span class="st">"GESTACAO"</span><span class="op">)</span></span></code></pre></div>
@@ -251,7 +258,7 @@ anomalies:</p>
 <div class="section level3">
 <h3 id="explore-variables">Explore variables<a class="anchor" aria-label="anchor" href="#explore-variables"></a>
 </h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sinasc_variables.html">sinasc_variables</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sinasc_variables.html">sinasc_variables</a></span><span class="op">(</span>search <span class="op">=</span> <span class="st">"mae"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sinasc_variables.html">sinasc_variables</a></span><span class="op">(</span>search <span class="op">=</span> <span class="st">"peso"</span><span class="op">)</span></span></code></pre></div>
@@ -260,7 +267,7 @@ anomalies:</p>
 <div class="section level2">
 <h2 id="example-low-birth-weight-by-state">Example: Low birth weight by state<a class="anchor" aria-label="anchor" href="#example-low-birth-weight-by-state"></a>
 </h2>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinasc_data.html">sinasc_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"SP"</span>, <span class="st">"RJ"</span>, <span class="st">"MG"</span>, <span class="st">"BA"</span>, <span class="st">"RS"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">lbw</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span></span>
@@ -279,7 +286,7 @@ anomalies:</p>
 <div class="section level2">
 <h2 id="example-cesarean-rates-over-time">Example: Cesarean rates over time<a class="anchor" aria-label="anchor" href="#example-cesarean-rates-over-time"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinasc_data.html">sinasc_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2018</span><span class="op">:</span><span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>,</span>
 <span>                      vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PARTO"</span>, <span class="st">"CODMUNRES"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -295,7 +302,7 @@ anomalies:</p>
 <div class="section level2">
 <h2 id="example-teen-pregnancy">Example: Teen pregnancy<a class="anchor" aria-label="anchor" href="#example-teen-pregnancy"></a>
 </h2>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinasc_data.html">sinasc_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">teen</span> <span class="op">&lt;-</span> <span class="va">births</span> <span class="op">|&gt;</span></span>
@@ -313,7 +320,7 @@ anomalies:</p>
 <div class="section level2">
 <h2 id="smart-type-parsing">Smart type parsing<a class="anchor" aria-label="anchor" href="#smart-type-parsing"></a>
 </h2>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># parsed types (default)</span></span>
 <span><span class="va">births</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinasc_data.html">sinasc_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"AC"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">births</span><span class="op">$</span><span class="va">DTNASC</span><span class="op">)</span>  <span class="co"># Date</span></span>
@@ -325,7 +332,7 @@ anomalies:</p>
 <div class="section level2">
 <h2 id="cache-and-lazy-evaluation">Cache and lazy evaluation<a class="anchor" aria-label="anchor" href="#cache-and-lazy-evaluation"></a>
 </h2>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sinasc_cache_status.html">sinasc_cache_status</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sinasc_clear_cache.html">sinasc_clear_cache</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>

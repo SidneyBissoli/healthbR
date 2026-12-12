@@ -18,7 +18,8 @@ sinasc_data(
   cache = TRUE,
   cache_dir = NULL,
   lazy = FALSE,
-  backend = c("arrow", "duckdb")
+  backend = c("arrow", "duckdb"),
+  preliminary = FALSE
 )
 ```
 
@@ -87,6 +88,14 @@ sinasc_data(
   `"duckdb"`. Only used when `lazy = TRUE`. DuckDB backend requires the
   duckdb package.
 
+- preliminary:
+
+  Logical. If FALSE (default), only final years are accepted and asking
+  for a preliminary year is an error. Set to TRUE to read preliminary
+  years too (see
+  [`sinasc_years()`](https://sidneybissoli.github.io/healthbR/reference/sinasc_years.md)
+  with `status = "preliminary"`).
+
 ## Value
 
 A tibble with live birth microdata. Includes columns `year` and
@@ -101,6 +110,15 @@ from the blast library. No external dependencies are required.
 
 When `uf` is specified, only the requested state(s) are downloaded,
 making the operation much faster than downloading the entire country.
+
+### Preliminary years
+
+DATASUS closes year N around December of N+1. Until then, N and N+1 are
+published as preliminary data, which the Ministry of Health rewrites
+without notice. Preliminary years are read only with
+`preliminary = TRUE`; they are always downloaded again (the cache never
+serves them), and a partition cached while a year was preliminary is
+downloaded again once the year turns final.
 
 ### Parallel downloads
 
@@ -137,5 +155,9 @@ anomalies_sp <- sinasc_data(year = 2020:2022, uf = "SP", anomaly = "Q")
 sinasc_data(year = 2022, uf = "RJ",
             vars = c("DTNASC", "SEXO", "PESO",
                      "IDADEMAE", "PARTO", "CONSULTAS"))
+
+# preliminary data (may still be rewritten by the Ministry of Health)
+sinasc_data(year = max(sinasc_years("preliminary")), uf = "AC",
+            preliminary = TRUE)
 }
 ```

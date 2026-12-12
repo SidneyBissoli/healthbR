@@ -39,7 +39,7 @@ Other sinasc:
 
 ``` r
 sinasc_variables()
-#> # A tibble: 44 × 4
+#> # A tibble: 62 × 4
 #>    variable  description                                           type  section
 #>    <chr>     <chr>                                                 <chr> <chr>  
 #>  1 DTNASC    Data de nascimento (ddmmaaaa)                         date… recem_…
@@ -52,25 +52,32 @@ sinasc_variables()
 #>  8 IDANOMAL  Anomalia congênita detectada (1=Sim, 2=Não, 9=Ignora… char… recem_…
 #>  9 CODANOMAL Código da anomalia congênita (CID-10)                 char… recem_…
 #> 10 IDADEMAE  Idade da mãe (anos)                                   inte… materna
-#> # ℹ 34 more rows
+#> # ℹ 52 more rows
 sinasc_variables(search = "mae")
-#> # A tibble: 9 × 4
-#>   variable   description                                           type  section
-#>   <chr>      <chr>                                                 <chr> <chr>  
-#> 1 IDADEMAE   Idade da mãe (anos)                                   inte… materna
-#> 2 ESTCIVMAE  Estado civil da mãe                                   char… materna
-#> 3 ESCMAE     Escolaridade da mãe (anos de estudo)                  char… materna
-#> 4 ESCMAE2010 Escolaridade da mãe (formato 2010+)                   char… materna
-#> 5 RACACORMAE Raça/cor da mãe                                       char… materna
-#> 6 CODOCUPMAE Ocupação da mãe (CBO-2002)                            char… materna
-#> 7 SERIESCMAE Série escolar da mãe                                  char… materna
-#> 8 CODMUNRES  Município de residência da mãe (código IBGE 6 dígito… char… locali…
-#> 9 CODMUNNATU Município de naturalidade da mãe (código IBGE)        char… locali…
+#> # A tibble: 14 × 4
+#>    variable   description                                          type  section
+#>    <chr>      <chr>                                                <chr> <chr>  
+#>  1 IDADEMAE   Idade da mãe (anos)                                  inte… materna
+#>  2 ESTCIVMAE  Estado civil da mãe                                  char… materna
+#>  3 ESCMAE     Escolaridade da mãe (anos de estudo)                 char… materna
+#>  4 ESCMAE2010 Escolaridade da mãe (formato 2010+)                  char… materna
+#>  5 RACACORMAE Raça/cor da mãe                                      char… materna
+#>  6 CODOCUPMAE Ocupação da mãe (CBO-2002)                           char… materna
+#>  7 SERIESCMAE Série escolar da mãe                                 char… materna
+#>  8 DTNASCMAE  Data de nascimento da mãe (ddmmaaaa)                 date… materna
+#>  9 NATURALMAE Naturalidade da mãe (8 + código da UF se nascida no… char… materna
+#> 10 CODUFNATU  UF de naturalidade da mãe (código IBGE)              char… materna
+#> 11 ESCMAEAGR1 Escolaridade da mãe 2010 agregada (00=Sem escolarid… char… materna
+#> 12 CODMUNRES  Município de residência da mãe (código IBGE 6 dígit… char… locali…
+#> 13 CODMUNNATU Município de naturalidade da mãe (código IBGE)       char… locali…
+#> 14 CODPAISRES País de residência da mãe (código)                   char… locali…
 sinasc_variables(search = "parto")
-#> # A tibble: 3 × 4
+#> # A tibble: 5 × 4
 #>   variable   description                                  type      section
 #>   <chr>      <chr>                                        <chr>     <chr>  
-#> 1 PARTO      Tipo de parto (1=Vaginal, 2=Cesáreo)         character parto  
-#> 2 STCESPARTO Cesárea antes do início do trabalho de parto character parto  
-#> 3 STTRABPART Trabalho de parto induzido                   character parto  
+#> 1 QTDPARTNOR Número de partos vaginais anteriores         integer   materna
+#> 2 QTDPARTCES Número de partos cesáreos anteriores         integer   materna
+#> 3 PARTO      Tipo de parto (1=Vaginal, 2=Cesáreo)         character parto  
+#> 4 STCESPARTO Cesárea antes do início do trabalho de parto character parto  
+#> 5 STTRABPART Trabalho de parto induzido                   character parto  
 ```

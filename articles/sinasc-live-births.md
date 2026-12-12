@@ -8,12 +8,12 @@ Health through DATASUS. It records individual birth certificates
 (*Declaracao de Nascido Vivo*) with maternal, delivery, and newborn
 characteristics.
 
-| Feature  | Details                            |
-|----------|------------------------------------|
-| Coverage | Per state (UF), all 27 states      |
-| Years    | 1996–2024                          |
-| Unit     | One row per live birth certificate |
-| Format   | .dbc files from DATASUS FTP        |
+| Feature  | Details                                |
+|----------|----------------------------------------|
+| Coverage | Per state (UF), all 27 states          |
+| Years    | 1996–2024 final, 2025–2026 preliminary |
+| Unit     | One row per live birth certificate     |
+| Format   | .dbc files from DATASUS FTP            |
 
 ## Getting started
 
@@ -28,6 +28,15 @@ characteristics.
 \
 `# include preliminary data`\
 [`sinasc_years`](https://sidneybissoli.github.io/healthbR/reference/sinasc_years.md)`(``status ``=`` ``"all"``)`
+
+DATASUS closes year N around December of N+1; until then N and N+1 are
+preliminary and may be rewritten by the Ministry of Health. Reading them
+takes `preliminary = TRUE`, and they are always downloaded again instead
+of read from the cache:
+
+\
+[`sinasc_data`](https://sidneybissoli.github.io/healthbR/reference/sinasc_data.md)`(``year ``=`` `[`max`](https://rdrr.io/r/base/Extremes.html)`(`[`sinasc_years`](https://sidneybissoli.github.io/healthbR/reference/sinasc_years.md)`(``"preliminary"``)``)``, uf ``=`` ``"AC"``,`\
+`            preliminary ``=`` ``TRUE``)`
 
 ### Module information
 

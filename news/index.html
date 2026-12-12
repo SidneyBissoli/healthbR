@@ -62,6 +62,16 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0.9000" id="healthbr-0409000">healthbR 0.4.0.9000<a class="anchor" aria-label="anchor" href="#healthbr-0409000"></a></h2>
 <div class="section level3">
+<h3 id="sinasc-and-are-final-and-preliminary-important-0-4-0-9000">SINASC: 2023 and 2024 are final; 2025 and 2026 preliminary (important)<a class="anchor" aria-label="anchor" href="#sinasc-and-are-final-and-preliminary-important-0-4-0-9000"></a></h3>
+<ul><li>
+<code><a href="../reference/sinasc_data.html">sinasc_data()</a></code> now reads the preliminary years DATASUS publishes in <code>PRELIM/DNRES</code> (2025 and 2026), with the new argument <code>preliminary = TRUE</code>, as <code><a href="../reference/sim_data.html">sim_data()</a></code> does. Without it, asking for a preliminary year is an error; with it, a message says the Ministry of Health may rewrite the data.</li>
+<li>2023 and 2024 moved to the final years (<code><a href="../reference/sinasc_years.html">sinasc_years()</a></code>), as on the FTP.</li>
+<li>Preliminary years are never served from the cache, and a state and year cached while preliminary is downloaded again once the year turns final.</li>
+<li>
+<code><a href="../reference/sinasc_variables.html">sinasc_variables()</a></code> now describes the 18 columns the files carried and the package did not list (among them the mother’s date of birth, the father’s age, previous pregnancies and deliveries, last menstrual period, number of prenatal visits and fetal presentation), and <code>parse = TRUE</code> types them: dates and counts are no longer returned as text.</li>
+<li>Live birth counts by state of residence match TabNet for 1996, 2000, 2012, 2022, 2023, 2024, 2025 and 2026 (Acre and Sergipe), and so do birth weight, sex and type of delivery in 2022 and 2025.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="sim-fetal-deaths-and-the-cid-era-0-4-0-9000">SIM: fetal deaths and the CID-9 era, 1979-1995<a class="anchor" aria-label="anchor" href="#sim-fetal-deaths-and-the-cid-era-0-4-0-9000"></a></h3>
 <ul><li>
 <code>sim_data(type = "DOFET")</code> reads fetal deaths, which DATASUS publishes as one national file per year (1979 on, preliminary years included); <code>uf</code> filters them by state of residence.</li>
