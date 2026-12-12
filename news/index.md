@@ -2,6 +2,24 @@
 
 ## healthbR 0.4.0.9000
 
+### Code filters ignored with `lazy = TRUE` (important)
+
+- With `lazy = TRUE`, `sim_data(cause = ...)`,
+  `sih_data(diagnosis = ...)`,
+  `sia_data(procedure = ..., diagnosis = ...)` and
+  `sinasc_data(anomaly = ...)` returned every row of the requested
+  states and years, whatever the codes asked for, on both backends and
+  with the cache empty or full: the lazy query read the cache, and the
+  filter had been applied only to the downloaded rows. Counts by cause,
+  diagnosis, procedure or anomaly computed from a lazy query were
+  inflated. The filter now reaches the lazy query (local cache and, in
+  SIH, the R2 mirror), with the same rule as `lazy = FALSE`: the code
+  starts with one of the given prefixes. The defect is in 0.4.0, the
+  CRAN version; it was reported with a minimal reproduction on
+  2026-12-12.
+- With `backend = "duckdb"`, `lazy = TRUE` also ignored `vars` and
+  returned every column; it now returns the requested ones.
+
 ### SIM: columns of the 1979-1995 files are known variables
 
 - `sim_data(vars = ...)` warned that columns of the CID-9 era files
