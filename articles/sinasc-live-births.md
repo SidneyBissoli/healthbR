@@ -8,12 +8,12 @@ Health through DATASUS. It records individual birth certificates
 (*Declaracao de Nascido Vivo*) with maternal, delivery, and newborn
 characteristics.
 
-| Feature  | Details                                |
-|----------|----------------------------------------|
-| Coverage | Per state (UF), all 27 states          |
-| Years    | 1996–2024 final, 2025–2026 preliminary |
-| Unit     | One row per live birth certificate     |
-| Format   | .dbc files from DATASUS FTP            |
+| Feature | Details |
+|----|----|
+| Coverage | Per state (UF), all 27 states; mothers residing abroad (`uf = "EX"`) from 2014 |
+| Years | 1994–2024 final (1994–1995 in an older layout), 2025–2026 preliminary |
+| Unit | One row per live birth certificate |
+| Format | .dbc files from DATASUS FTP |
 
 ## Getting started
 
@@ -37,6 +37,17 @@ of read from the cache:
 \
 [`sinasc_data`](https://sidneybissoli.github.io/healthbR/reference/sinasc_data.md)`(``year ``=`` `[`max`](https://rdrr.io/r/base/Extremes.html)`(`[`sinasc_years`](https://sidneybissoli.github.io/healthbR/reference/sinasc_years.md)`(``"preliminary"``)``)``, uf ``=`` ``"AC"``,`\
 `            preliminary ``=`` ``TRUE``)`
+
+Files for 1994 and 1995 follow an older layout and are returned as
+published, with their own column names (`DATA_NASC`, `MUNI_MAE`,
+`TIPO_PARTO`, …); see
+[`?sinasc_data`](https://sidneybissoli.github.io/healthbR/reference/sinasc_data.md).
+Births in Brazil to mothers residing abroad are in a file of their own,
+read with `uf = "EX"` (from 2014). They are in no state file and TabNet
+leaves them out of its totals, so they are never read by default:
+
+\
+[`sinasc_data`](https://sidneybissoli.github.io/healthbR/reference/sinasc_data.md)`(``year ``=`` ``2024``, uf ``=`` ``"EX"``)`
 
 ### Module information
 

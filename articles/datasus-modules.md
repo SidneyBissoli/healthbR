@@ -10,7 +10,7 @@ registry, vaccination data, and primary care coverage:
 | Module | Function | Source document | Granularity | Years |
 |----|----|----|----|----|
 | SIM | [`sim_data()`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md) | Declaracao de Obito (DO), fetal and non-fetal | Annual/UF | 1979–2024 (+ preliminary) |
-| SINASC | [`sinasc_data()`](https://sidneybissoli.github.io/healthbR/reference/sinasc_data.md) | Declaracao de Nascido Vivo (DN) | Annual/UF | 1996–2024 (+ preliminary) |
+| SINASC | [`sinasc_data()`](https://sidneybissoli.github.io/healthbR/reference/sinasc_data.md) | Declaracao de Nascido Vivo (DN) | Annual/UF | 1994–2024 (+ preliminary) |
 | SIH | [`sih_data()`](https://sidneybissoli.github.io/healthbR/reference/sih_data.md) | AIH (Autorizacao de Internacao Hospitalar) | Monthly/UF | 1992–2024 (R2 mirror; FTP from 2008) |
 | SIA | [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md) | BPA / APAC | Monthly/type/UF | 2008–2024 |
 | SINAN | [`sinan_data()`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md) | Ficha de Notificacao | Annual/National | 2007–2024 |

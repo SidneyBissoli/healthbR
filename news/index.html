@@ -62,6 +62,14 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0.9000" id="healthbr-0409000">healthbR 0.4.0.9000<a class="anchor" aria-label="anchor" href="#healthbr-0409000"></a></h2>
 <div class="section level3">
+<h3 id="sinasc-and-mothers-residing-abroad-0-4-0-9000">SINASC: 1994-1995 and mothers residing abroad<a class="anchor" aria-label="anchor" href="#sinasc-and-mothers-residing-abroad-0-4-0-9000"></a></h3>
+<ul><li>
+<code><a href="../reference/sinasc_years.html">sinasc_years()</a></code> now starts in 1994. The 1994 and 1995 files, which DATASUS publishes in a folder of their own with an older layout, are returned as published, with their own column names (<code>DATA_NASC</code>, <code>MUNI_MAE</code>, <code>TIPO_PARTO</code>, …), accepted in <code>vars</code> without a warning. National totals equal TabNet: 2,571,571 births in 1994 and 2,824,729 in
+1995.</li>
+<li>
+<code>sinasc_data(uf = "EX")</code> reads births in Brazil to mothers residing abroad (from 2014, about 700 a year), which are in no state file and which TabNet leaves out of its totals. <code>uf = NULL</code> still reads the 27 states only. In preliminary years the up-to-date file is the one DATASUS names with a two-digit year (<code>DNEX25</code>), and that is the one read.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="sinasc-and-are-final-and-preliminary-important-0-4-0-9000">SINASC: 2023 and 2024 are final; 2025 and 2026 preliminary (important)<a class="anchor" aria-label="anchor" href="#sinasc-and-are-final-and-preliminary-important-0-4-0-9000"></a></h3>
 <ul><li>
 <code><a href="../reference/sinasc_data.html">sinasc_data()</a></code> now reads the preliminary years DATASUS publishes in <code>PRELIM/DNRES</code> (2025 and 2026), with the new argument <code>preliminary = TRUE</code>, as <code><a href="../reference/sim_data.html">sim_data()</a></code> does. Without it, asking for a preliminary year is an error; with it, a message says the Ministry of Health may rewrite the data.</li>

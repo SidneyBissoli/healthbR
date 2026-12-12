@@ -105,9 +105,11 @@ available variables.</p></dd>
 
 
 <dt id="arg-uf">uf<a class="anchor" aria-label="anchor" href="#arg-uf"></a></dt>
-<dd><p>Character. Two-letter state abbreviation(s) to download.
-If NULL (default), downloads all 27 states.
-Example: <code>"SP"</code>, <code>c("SP", "RJ")</code>.</p></dd>
+<dd><p>Character. Two-letter state abbreviation(s) of the mother's
+state of residence. If NULL (default), downloads all 27 states.
+<code>"EX"</code> reads births in Brazil to mothers residing abroad (from 2014),
+which are in no state file and are never included by default.
+Example: <code>"SP"</code>, <code>c("SP", "RJ")</code>, <code>"EX"</code>.</p></dd>
 
 
 <dt id="arg-anomaly">anomaly<a class="anchor" aria-label="anchor" href="#arg-anomaly"></a></dt>
@@ -176,6 +178,34 @@ The .dbc format is decompressed internally using vendored C code from the
 blast library. No external dependencies are required.</p>
 <p>When <code>uf</code> is specified, only the requested state(s) are downloaded,
 making the operation much faster than downloading the entire country.</p><div class="section">
+<h3 id="-">1994-1995<a class="anchor" aria-label="anchor" href="#-"></a></h3>
+
+
+<p>Before 1996 the files follow another layout, returned as published:
+several columns have other names (<code>DATA_NASC</code>, <code>MUNI_MAE</code>, <code>MUNI_OCOR</code>,
+<code>LOCAL_OCOR</code>, <code>TIPO_PARTO</code>, <code>TIPO_GRAV</code>, <code>IDADE_MAE</code>, <code>INSTR_MAE</code>,
+<code>RACCOR</code>, <code>PRE_NATAL</code> instead of <code>DTNASC</code>, <code>CODMUNRES</code>, <code>CODMUNNASC</code>,
+<code>LOCNASC</code>, <code>PARTO</code>, <code>GRAVIDEZ</code>, <code>IDADEMAE</code>, <code>ESCMAE</code>, <code>RACACOR</code>,
+<code>CONSULTAS</code>). <code>DATA_NASC</code> is <code>yyyymmdd</code> and the day or month is
+sometimes <code>00</code> (not recorded), so it stays character. Codes of
+categorical columns may differ from those in <code><a href="sinasc_dictionary.html">sinasc_dictionary()</a></code>,
+which describes the current layout. Births with unknown state of
+residence in 1995 (a separate DATASUS file) are not read, as they are not
+in the TabNet totals.</p>
+</div>
+
+<div class="section">
+<h3 id="mothers-residing-abroad">Mothers residing abroad<a class="anchor" aria-label="anchor" href="#mothers-residing-abroad"></a></h3>
+
+
+<p>Births in Brazil to mothers residing abroad are in a file of their own
+(<code>uf = "EX"</code>, from 2014; about 700 a year). They are in no state file and
+TabNet leaves them out of its totals by residence and by place of birth,
+so <code>uf = NULL</code> does not read them; <code>CODMUNNASC</code> gives the municipality of
+birth and <code>CODPAISRES</code> the country of residence.</p>
+</div>
+
+<div class="section">
 <h3 id="preliminary-years">Preliminary years<a class="anchor" aria-label="anchor" href="#preliminary-years"></a></h3>
 
 
@@ -224,6 +254,12 @@ birth rates.</p>
 <span class="r-in"><span><span class="fu">sinasc_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"RJ"</span>,</span></span>
 <span class="r-in"><span>            vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"DTNASC"</span>, <span class="st">"SEXO"</span>, <span class="st">"PESO"</span>,</span></span>
 <span class="r-in"><span>                     <span class="st">"IDADEMAE"</span>, <span class="st">"PARTO"</span>, <span class="st">"CONSULTAS"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># births in Brazil to mothers residing abroad, 2024</span></span></span>
+<span class="r-in"><span><span class="fu">sinasc_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, uf <span class="op">=</span> <span class="st">"EX"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># older layout, own column names</span></span></span>
+<span class="r-in"><span><span class="fu">sinasc_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">1995</span>, uf <span class="op">=</span> <span class="st">"AC"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># preliminary data (may still be rewritten by the Ministry of Health)</span></span></span>
 <span class="r-in"><span><span class="fu">sinasc_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="sinasc_years.html">sinasc_years</a></span><span class="op">(</span><span class="st">"preliminary"</span><span class="op">)</span><span class="op">)</span>, uf <span class="op">=</span> <span class="st">"AC"</span>,</span></span>

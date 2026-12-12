@@ -2,6 +2,21 @@
 
 ## healthbR 0.4.0.9000
 
+### SINASC: 1994-1995 and mothers residing abroad
+
+- [`sinasc_years()`](https://sidneybissoli.github.io/healthbR/reference/sinasc_years.md)
+  now starts in 1994. The 1994 and 1995 files, which DATASUS publishes
+  in a folder of their own with an older layout, are returned as
+  published, with their own column names (`DATA_NASC`, `MUNI_MAE`,
+  `TIPO_PARTO`, …), accepted in `vars` without a warning. National
+  totals equal TabNet: 2,571,571 births in 1994 and 2,824,729 in 1995.
+- `sinasc_data(uf = "EX")` reads births in Brazil to mothers residing
+  abroad (from 2014, about 700 a year), which are in no state file and
+  which TabNet leaves out of its totals. `uf = NULL` still reads the 27
+  states only. In preliminary years the up-to-date file is the one
+  DATASUS names with a two-digit year (`DNEX25`), and that is the one
+  read.
+
 ### SINASC: 2023 and 2024 are final; 2025 and 2026 preliminary (important)
 
 - [`sinasc_data()`](https://sidneybissoli.github.io/healthbR/reference/sinasc_data.md)
