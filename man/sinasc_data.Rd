@@ -25,9 +25,11 @@ sinasc_data(
 returns all available variables. Use \code{\link[=sinasc_variables]{sinasc_variables()}} to see
 available variables.}
 
-\item{uf}{Character. Two-letter state abbreviation(s) to download.
-If NULL (default), downloads all 27 states.
-Example: \code{"SP"}, \code{c("SP", "RJ")}.}
+\item{uf}{Character. Two-letter state abbreviation(s) of the mother's
+state of residence. If NULL (default), downloads all 27 states.
+\code{"EX"} reads births in Brazil to mothers residing abroad (from 2014),
+which are in no state file and are never included by default.
+Example: \code{"SP"}, \code{c("SP", "RJ")}, \code{"EX"}.}
 
 \item{anomaly}{Character. CID-10 code pattern(s) to filter by congenital
 anomaly (\code{CODANOMAL}). Supports partial matching (prefix).
@@ -84,6 +86,30 @@ blast library. No external dependencies are required.
 
 When \code{uf} is specified, only the requested state(s) are downloaded,
 making the operation much faster than downloading the entire country.
+\subsection{1994-1995}{
+
+Before 1996 the files follow another layout, returned as published:
+several columns have other names (\code{DATA_NASC}, \code{MUNI_MAE}, \code{MUNI_OCOR},
+\code{LOCAL_OCOR}, \code{TIPO_PARTO}, \code{TIPO_GRAV}, \code{IDADE_MAE}, \code{INSTR_MAE},
+\code{RACCOR}, \code{PRE_NATAL} instead of \code{DTNASC}, \code{CODMUNRES}, \code{CODMUNNASC},
+\code{LOCNASC}, \code{PARTO}, \code{GRAVIDEZ}, \code{IDADEMAE}, \code{ESCMAE}, \code{RACACOR},
+\code{CONSULTAS}). \code{DATA_NASC} is \code{yyyymmdd} and the day or month is
+sometimes \code{00} (not recorded), so it stays character. Codes of
+categorical columns may differ from those in \code{\link[=sinasc_dictionary]{sinasc_dictionary()}},
+which describes the current layout. Births with unknown state of
+residence in 1995 (a separate DATASUS file) are not read, as they are not
+in the TabNet totals.
+}
+
+\subsection{Mothers residing abroad}{
+
+Births in Brazil to mothers residing abroad are in a file of their own
+(\code{uf = "EX"}, from 2014; about 700 a year). They are in no state file and
+TabNet leaves them out of its totals by residence and by place of birth,
+so \code{uf = NULL} does not read them; \code{CODMUNNASC} gives the municipality of
+birth and \code{CODPAISRES} the country of residence.
+}
+
 \subsection{Preliminary years}{
 
 DATASUS closes year N around December of N+1. Until then, N and N+1 are
@@ -114,6 +140,12 @@ anomalies_sp <- sinasc_data(year = 2020:2022, uf = "SP", anomaly = "Q")
 sinasc_data(year = 2022, uf = "RJ",
             vars = c("DTNASC", "SEXO", "PESO",
                      "IDADEMAE", "PARTO", "CONSULTAS"))
+
+# births in Brazil to mothers residing abroad, 2024
+sinasc_data(year = 2024, uf = "EX")
+
+# older layout, own column names
+sinasc_data(year = 1995, uf = "AC")
 
 # preliminary data (may still be rewritten by the Ministry of Health)
 sinasc_data(year = max(sinasc_years("preliminary")), uf = "AC",
