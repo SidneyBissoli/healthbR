@@ -640,6 +640,10 @@ sih_data <- function(
     NULL
   }
 
+  # the diagnosis filter must reach the lazy query too: it reads the cache
+  # or the mirror, not the downloaded rows
+  lazy_rows <- list(DIAG_PRINC = diagnosis)
+
   # lazy return: remote R2 dataset (nothing downloaded), else local cache
   if (isTRUE(lazy) && sources[1] == "r2") {
     ds <- tryCatch(
@@ -655,6 +659,7 @@ sih_data <- function(
       if (isTRUE(parse)) {
         cli::cli_inform("{.arg parse} is ignored when {.arg lazy} is TRUE.")
       }
+      ds <- .lazy_filter_rows(ds, lazy_rows)
       if (!is.null(lazy_select)) {
         ds <- dplyr::select(ds, dplyr::any_of(lazy_select))
       }
@@ -668,7 +673,8 @@ sih_data <- function(
     "sih_data",
     lazy_filters,
     lazy_select,
-    parse = parse
+    parse = parse,
+    row_filters = lazy_rows
   )
   if (!is.null(ds)) {
     return(ds)
@@ -687,11 +693,7 @@ sih_data <- function(
 
   # filter by diagnosis if requested
   if (!is.null(diagnosis)) {
-    diag_pattern <- stringr::str_c(
-      "^(",
-      stringr::str_c(diagnosis, collapse = "|"),
-      ")"
-    )
+    diag_pattern <- .code_prefix_pattern(diagnosis)
     if ("DIAG_PRINC" %in% names(results)) {
       results <- results[grepl(diag_pattern, results$DIAG_PRINC), ]
     } else {
@@ -710,7 +712,8 @@ sih_data <- function(
     lazy_filters,
     lazy_select,
     failed_labels,
-    "SIH"
+    "SIH",
+    row_filters = lazy_rows
   )
 
   # record the source that served the data + manifest provenance (mirror)

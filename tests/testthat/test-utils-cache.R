@@ -1059,3 +1059,67 @@ test_that("lazy reads before the download need every partition", {
   expect_null(lazy(2021))
   expect_equal(nrow(dplyr::collect(lazy(2020))), 2)
 })
+
+test_that(".lazy_return applies code-prefix row filters on both backends", {
+  skip_if_not_installed("arrow")
+  cache_dir <- withr::local_tempdir()
+  .cache_append_partitioned(
+    data.frame(
+      uf_source = "AC",
+      year = 2020L,
+      CAUSABAS = c("I219", "J189", NA, "I220"),
+      SEXO = c("1", "2", "1", "2")
+    ),
+    cache_dir,
+    "d",
+    c("uf_source", "year")
+  )
+  backends <- "arrow"
+  if (.has_duckdb()) {
+    backends <- c(backends, "duckdb")
+  }
+  for (be in backends) {
+    # the filtered column is not selected: the filter must run first
+    ds <- .lazy_return(
+      cache_dir,
+      "d",
+      be,
+      select_cols = "SEXO",
+      row_filters = list(CAUSABAS = c("I21", "I22"), OTHER = NULL)
+    )
+    out <- dplyr::collect(ds)
+    expect_equal(nrow(out), 2, info = be)
+    expect_named(out, "SEXO")
+    expect_equal(sort(out$SEXO), c("1", "2"), info = be)
+  }
+  expect_warning(
+    .lazy_return(cache_dir, "d", "arrow", row_filters = list(NOPE = "X")),
+    "not found in cached data"
+  )
+})
+
+test_that(".data_return filters the post-download lazy query", {
+  skip_if_not_installed("arrow")
+  cache_dir <- withr::local_tempdir()
+  .cache_append_partitioned(
+    data.frame(uf_source = "AC", year = 2020L, CAUSABAS = c("I219", "J189")),
+    cache_dir,
+    "d",
+    c("uf_source", "year")
+  )
+  ds <- .data_return(
+    data.frame(),
+    lazy = TRUE,
+    backend = "arrow",
+    cache_dir = cache_dir,
+    dataset_name = "d",
+    filters = list(year = 2020L),
+    row_filters = list(CAUSABAS = "I21")
+  )
+  expect_equal(dplyr::collect(ds)$CAUSABAS, "I219")
+})
+
+test_that("eager and lazy code filters share one pattern", {
+  expect_equal(.code_prefix_pattern("I21"), "^(I21)")
+  expect_equal(.code_prefix_pattern(c("I21", "J1")), "^(I21|J1)")
+})
