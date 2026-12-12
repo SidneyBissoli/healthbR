@@ -283,6 +283,29 @@ test_that("lazy SIM cache counts only states that have a file that year", {
   expect_equal(nrow(dplyr::collect(ds)), 26)
 })
 
+test_that("columns of the CID-9 era files are known variables", {
+  # the 51 columns of the 1979-1995 files (state and fetal), measured on
+  # 2026-12-11, plus the derived age_years
+  cid9 <- c(
+    "contador", "CARTORIO", "REGISTRO", "DATAREG", "TIPOBITO", "DATAOBITO",
+    "ESTCIVIL", "SEXO", "DATANASC", "IDADE", "age_years", "LOCOCOR",
+    "CODIGO", "MUNIOCOR", "MUNIRES", "BAIRES", "AREARES", "OCUPACAO",
+    "NATURAL", "INSTRUCAO", "OCUPPAI", "INSTRPAI", "OCUPMAE", "IDADEMAE",
+    "INSTRMAE", "FILHVIVOS", "FILHMORT", "SEMANGEST", "TIPOGRAV",
+    "TIPOPARTO", "PESONASC", "ASSISTMED", "ATESTANTE", "EXAME", "CIRURGIA",
+    "NECROPSIA", "OBITOFE1", "OBITOFE2", "CAUSABAS", "TIPOVIOL", "TIPOACID",
+    "FONTINFO", "ACIDTRAB", "LOCACID", "CRITICA", "NUMEXPORT", "CRSOCOR",
+    "CRSRES", "RACACOR", "ETNIA", "UFINFORM"
+  )
+  vars <- sim_variables()
+  expect_setequal(setdiff(cid9, vars$variable), character(0))
+  expect_false(anyDuplicated(vars$variable) > 0)
+  expect_no_warning(.sim_validate_vars(cid9))
+  expect_warning(.sim_validate_vars("NOT_A_COLUMN"), "not in known")
+  # published as character, never parsed
+  expect_equal(vars$type[vars$variable == "PESONASC"], "character")
+})
+
 test_that(".sim_build_ftp_url reads preliminary years from PRELIM/DORES", {
   prelim <- sim_years("preliminary")[1]
   url <- .sim_build_ftp_url(prelim, "AC")

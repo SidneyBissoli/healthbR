@@ -268,6 +268,53 @@ sim_variables_metadata <- dplyr::bind_rows(
   )
 )
 
+# the other columns of the CID-9 era files, as described in the DATASUS TAB
+# manual (January 1997, Annex 3, `CID9/DOCS/MTAB16M.pdf` on the FTP);
+# `contador` and `ETNIA` (1995 only) are not in the manual. One layout in all
+# 466 state files and 17 fetal files, plus RACACOR and ETNIA from 1995
+# (measured on 2026-12-11). Kept as character, as published. `age_years` is
+# the column sim_data() derives from IDADE.
+sim_variables_metadata <- dplyr::bind_rows(
+  sim_variables_metadata,
+  tibble::tribble(
+    ~variable, ~description, ~type, ~section,
+    "contador", "Contador sequencial do registro, 1979-1995 (campo interno)", "character", "identificacao",
+    "CARTORIO", "C\u00f3digo do cart\u00f3rio onde o \u00f3bito foi registrado, 1979-1995", "character", "identificacao",
+    "REGISTRO", "N\u00famero de registro do \u00f3bito, 1979-1995", "character", "identificacao",
+    "DATAREG", "Data do registro em cart\u00f3rio, 1979-1995 (aammdd; dia ou m\u00eas 00 quando n\u00e3o registrado)", "character", "identificacao",
+    "ESTCIVIL", "Estado civil, 1979-1995 (0=Ignorado, 1=Solteiro, 2=Casado, 3=Vi\u00favo, 4=Separado judicialmente, 5=Outro)", "character", "demografica",
+    "OCUPACAO", "Ocupa\u00e7\u00e3o, 1979-1995 (CBO da \u00e9poca)", "character", "demografica",
+    "INSTRUCAO", "Instru\u00e7\u00e3o, 1979-1995 (0=Ignorado, 1=Nenhuma, 2=Primeiro grau, 3=Segundo grau, 4=Superior)", "character", "demografica",
+    "ETNIA", "Etnia, 1995 (c\u00f3digos da TABETNIA.DBF em CID9/TABELAS)", "character", "demografica",
+    "CODIGO", "C\u00f3digo do estabelecimento de ocorr\u00eancia, 1979-1995 (atribu\u00eddo pela UF ou munic\u00edpio, fora da base nacional)", "character", "localizacao",
+    "BAIRES", "Bairro de resid\u00eancia, 1979-1995 (c\u00f3digo local, fora da base nacional)", "character", "localizacao",
+    "AREARES", "\u00c1rea de resid\u00eancia, 1979-1995 (c\u00f3digo local, fora da base nacional)", "character", "localizacao",
+    "CRSOCOR", "Regional de sa\u00fade de ocorr\u00eancia, 1979-1995 (c\u00f3digo local, fora da base nacional)", "character", "localizacao",
+    "CRSRES", "Regional de sa\u00fade de resid\u00eancia, 1979-1995 (c\u00f3digo local, fora da base nacional)", "character", "localizacao",
+    "UFINFORM", "UF que coletou e informou o \u00f3bito, 1979-1995", "character", "localizacao",
+    "TIPOVIOL", "Tipo de viol\u00eancia, 1979-1995 (0=Ignorado, 1=Homic\u00eddio, 2=Suic\u00eddio, 3=Acidente, 4=Outros)", "character", "causa",
+    "TIPOACID", "Tipo de acidente, 1979-1995 (0=Ignorado, 1=Atropelamento, 2=Demais acidentes de tr\u00e2nsito, 3=Queda, 4=Afogamento, 5=Outros)", "character", "causa",
+    "LOCACID", "Local do acidente, 1979-1995 (0=Ignorado, 1=Via p\u00fablica, 2=Domic\u00edlio, 3=Outro, 4=Local de trabalho)", "character", "causa",
+    "OCUPPAI", "Ocupa\u00e7\u00e3o do pai, 1979-1995 (\u00f3bitos fetais e menores de 1 ano)", "character", "materna",
+    "INSTRPAI", "Instru\u00e7\u00e3o do pai, 1979-1995 (c\u00f3digos de INSTRUCAO; \u00f3bitos fetais e menores de 1 ano)", "character", "materna",
+    "OCUPMAE", "Ocupa\u00e7\u00e3o da m\u00e3e, 1979-1995 (\u00f3bitos fetais e menores de 1 ano)", "character", "materna",
+    "INSTRMAE", "Instru\u00e7\u00e3o da m\u00e3e, 1979-1995 (c\u00f3digos de INSTRUCAO; \u00f3bitos fetais e menores de 1 ano)", "character", "materna",
+    "FILHVIVOS", "Filhos vivos, 1979-1995 (00=ignorado, XX=nenhum)", "character", "materna",
+    "FILHMORT", "Filhos mortos, 1979-1995 (00=nenhum)", "character", "materna",
+    "SEMANGEST", "Semanas de gesta\u00e7\u00e3o, 1979-1995 (1979-1994: 1=<20, 2=20-27, 3=28+; 1995: 4=<21, 5=22-27, 6=28-36, 7=37-41, 8=42+; 0=Ignorado)", "character", "materna",
+    "TIPOGRAV", "Tipo de gravidez, 1979-1995 (0=Ignorado, 1=\u00danica, 2=Dupla, 3=Tr\u00edplice, 4=Mais de 3)", "character", "materna",
+    "TIPOPARTO", "Tipo de parto, 1979-1995 (0=Ignorado, 1=Espont\u00e2neo, 2=Operat\u00f3rio, 3=F\u00f3rceps, 4=Outro)", "character", "materna",
+    "PESONASC", "Peso ao nascer em gramas, 1979-1995", "character", "materna",
+    "OBITOFE1", "Gr\u00e1vida no momento da morte, 1979-1995 (\u00f3bitos femininos em idade f\u00e9rtil; 0=Ignorado, 1=Sim, 2=N\u00e3o)", "character", "materna",
+    "OBITOFE2", "Gr\u00e1vida nos 12 meses anteriores \u00e0 morte, 1979-1995 (0=Ignorado, 1=Sim, 2=N\u00e3o)", "character", "materna",
+    "ATESTANTE", "M\u00e9dico atestante, 1979-1995 (0=Ignorado, 1=Assistente, 2=Substituto, 3=IML, 4=SVO, 5=Outro)", "character", "investigacao",
+    "FONTINFO", "Fonte da informa\u00e7\u00e3o, 1979-1995 (0=Ignorado, 1=Boletim de ocorr\u00eancia, 2=Hospital, 3=Fam\u00edlia, 4=Outro)", "character", "investigacao",
+    "CRITICA", "Controle interno, 1979-1995", "character", "investigacao",
+    "NUMEXPORT", "Controle interno, 1979-1995", "character", "investigacao",
+    "age_years", "Idade em anos, calculada pelo pacote a partir de IDADE (decode_age = TRUE)", "double", "demografica"
+  )
+)
+
 # ============================================================================
 # dictionary data
 # ============================================================================
