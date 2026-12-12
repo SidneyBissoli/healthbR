@@ -1,5 +1,24 @@
 # healthbR 0.4.0.9000
 
+## SINASC: 2023 and 2024 are final; 2025 and 2026 preliminary (important)
+
+* `sinasc_data()` now reads the preliminary years DATASUS publishes in
+  `PRELIM/DNRES` (2025 and 2026), with the new argument
+  `preliminary = TRUE`, as `sim_data()` does. Without it, asking for a
+  preliminary year is an error; with it, a message says the Ministry of
+  Health may rewrite the data.
+* 2023 and 2024 moved to the final years (`sinasc_years()`), as on the FTP.
+* Preliminary years are never served from the cache, and a state and year
+  cached while preliminary is downloaded again once the year turns final.
+* `sinasc_variables()` now describes the 18 columns the files carried and
+  the package did not list (among them the mother's date of birth, the
+  father's age, previous pregnancies and deliveries, last menstrual period,
+  number of prenatal visits and fetal presentation), and `parse = TRUE`
+  types them: dates and counts are no longer returned as text.
+* Live birth counts by state of residence match TabNet for 1996, 2000, 2012,
+  2022, 2023, 2024, 2025 and 2026 (Acre and Sergipe), and so do birth weight,
+  sex and type of delivery in 2022 and 2025.
+
 ## SIM: fetal deaths and the CID-9 era, 1979-1995
 
 * `sim_data(type = "DOFET")` reads fetal deaths, which DATASUS publishes as

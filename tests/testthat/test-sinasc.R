@@ -146,6 +146,32 @@ test_that("sinasc_dictionary CONSULTAS has correct categories", {
   expect_true("7 e mais" %in% cons$label)
 })
 
+test_that("sinasc_variables describes every column of the current files", {
+  # columns of the 2024 files (SE), measured on 2026-12-11
+  file_cols <- c(
+    "ORIGEM", "CODESTAB", "CODMUNNASC", "LOCNASC", "IDADEMAE", "ESTCIVMAE",
+    "ESCMAE", "CODOCUPMAE", "QTDFILVIVO", "QTDFILMORT", "CODMUNRES",
+    "GESTACAO", "GRAVIDEZ", "PARTO", "CONSULTAS", "DTNASC", "HORANASC",
+    "SEXO", "APGAR1", "APGAR5", "RACACOR", "PESO", "IDANOMAL", "DTCADASTRO",
+    "CODANOMAL", "NUMEROLOTE", "VERSAOSIST", "DTRECEBIM", "DIFDATA",
+    "DTRECORIGA", "NATURALMAE", "CODMUNNATU", "CODUFNATU", "ESCMAE2010",
+    "SERIESCMAE", "DTNASCMAE", "RACACORMAE", "QTDGESTANT", "QTDPARTNOR",
+    "QTDPARTCES", "IDADEPAI", "DTULTMENST", "SEMAGESTAC", "TPMETESTIM",
+    "CONSPRENAT", "MESPRENAT", "TPAPRESENT", "STTRABPART", "STCESPARTO",
+    "TPNASCASSI", "TPFUNCRESP", "TPDOCRESP", "DTDECLARAC", "ESCMAEAGR1",
+    "STDNEPIDEM", "STDNNOVA", "CODPAISRES", "TPROBSON", "PARIDADE",
+    "KOTELCHUCK", "CONTADOR"
+  )
+  vars <- sinasc_variables()
+  expect_setequal(setdiff(file_cols, vars$variable), character(0))
+  expect_false(anyDuplicated(vars$variable) > 0)
+  expect_equal(vars$type[vars$variable == "DTNASCMAE"], "date_dmy")
+  expect_equal(vars$type[vars$variable == "IDADEPAI"], "integer")
+  expect_equal(vars$section[vars$variable == "IDADEPAI"], "paterna")
+  # rows stay grouped by section
+  expect_equal(sum(rle(vars$section)$lengths > 0), length(unique(vars$section)))
+})
+
 # ============================================================================
 # .sinasc_build_ftp_url
 # ============================================================================
@@ -159,8 +185,95 @@ test_that(".sinasc_build_ftp_url constructs correct URLs", {
   expect_match(url2, "DNRES/DNAC1996\\.dbc$")
 })
 
-test_that(".sinasc_build_ftp_url errors on pre-1996 years", {
-  expect_error(.sinasc_build_ftp_url(1995, "SP"), "not supported")
+test_that(".sinasc_build_ftp_url errors on years outside the FTP", {
+  expect_error(.sinasc_build_ftp_url(1995, "SP"), "not available")
+})
+
+test_that(".sinasc_build_ftp_url reads preliminary years from PRELIM/DNRES", {
+  prelim <- sinasc_years("preliminary")[1]
+  url <- .sinasc_build_ftp_url(prelim, "AC")
+  expect_match(
+    url,
+    stringr::str_c("/SINASC/PRELIM/DNRES/DNAC", prelim, "\\.dbc$")
+  )
+
+  final <- max(sinasc_years("final"))
+  expect_match(.sinasc_build_ftp_url(final, "AC"), "/SINASC/1996_/Dados/DNRES/")
+})
+
+test_that("sinasc_data refuses preliminary years unless asked", {
+  prelim <- sinasc_years("preliminary")[1]
+  expect_error(
+    sinasc_data(year = prelim, uf = "AC", cache = FALSE),
+    "preliminary = TRUE"
+  )
+})
+
+test_that("preliminary SINASC partitions are never served from cache", {
+  cache_dir <- withr::local_tempdir()
+  prelim <- sinasc_years("preliminary")[1]
+  final <- max(sinasc_years("final"))
+  downloads <- 0L
+  local_mocked_bindings(
+    .datasus_download = function(url, destfile, ...) {
+      downloads <<- downloads + 1L
+      writeBin(as.raw(rep(1L, 200)), destfile)
+    },
+    .read_dbc = function(path, ...) data.frame(PESO = "3200")
+  )
+  skip_if_not(.has_arrow())
+
+  # preliminary year: downloaded on every call, partition marked
+  .sinasc_download_and_read(prelim, "AC", cache = TRUE, cache_dir = cache_dir)
+  .sinasc_download_and_read(prelim, "AC", cache = TRUE, cache_dir = cache_dir)
+  expect_equal(downloads, 2L)
+  keys <- list(uf_source = "AC", year = prelim)
+  expect_true(.cache_is_preliminary(
+    .sinasc_cache_dir(cache_dir),
+    "sinasc_data",
+    keys
+  ))
+  expect_false(.cache_has_partitions(
+    .sinasc_cache_dir(cache_dir),
+    "sinasc_data",
+    list(year = prelim, uf_source = "AC")
+  ))
+
+  # final year: cached after the first download
+  .sinasc_download_and_read(final, "AC", cache = TRUE, cache_dir = cache_dir)
+  .sinasc_download_and_read(final, "AC", cache = TRUE, cache_dir = cache_dir)
+  expect_equal(downloads, 3L)
+})
+
+test_that("a SINASC partition cached as preliminary is refreshed once final", {
+  cache_dir <- .sinasc_cache_dir(withr::local_tempdir())
+  skip_if_not(.has_arrow())
+  final <- max(sinasc_years("final"))
+  keys <- list(uf_source = "AC", year = final)
+  .cache_append_partitioned(
+    data.frame(uf_source = "AC", year = final, PESO = "OLD"),
+    cache_dir,
+    "sinasc_data",
+    c("uf_source", "year")
+  )
+  .cache_mark_preliminary(cache_dir, "sinasc_data", keys, TRUE)
+
+  local_mocked_bindings(
+    .datasus_download = function(url, destfile, ...) {
+      writeBin(as.raw(rep(1L, 200)), destfile)
+    },
+    .read_dbc = function(path, ...) data.frame(PESO = "NEW")
+  )
+  out <- .sinasc_download_and_read(
+    final,
+    "AC",
+    cache = TRUE,
+    cache_dir = cache_dir
+  )
+  expect_equal(out$PESO, "NEW")
+  expect_false(.cache_is_preliminary(cache_dir, "sinasc_data", keys))
+  again <- .cache_read_partition(cache_dir, "sinasc_data", keys)
+  expect_equal(again$PESO, "NEW")
 })
 
 # ============================================================================

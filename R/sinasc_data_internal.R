@@ -6,10 +6,14 @@
 # ============================================================================
 
 #' SINASC available years by status
+#'
+#' Final years live in `1996_/Dados/DNRES/` on the DATASUS FTP, preliminary
+#' ones in `PRELIM/DNRES/` (rewritten without notice until the year closes,
+#' around December of the following year). The monitor probes both folders.
 #' @noRd
 sinasc_available_years <- list(
-  final = 1996L:2022L,
-  preliminary = 2023L:2024L
+  final = 1996L:2024L,
+  preliminary = 2025L:2026L
 )
 
 # ============================================================================
@@ -226,6 +230,49 @@ sinasc_variables_metadata <- tibble::tibble(
     rep("administrativa", 11)
   )
 )
+
+# variables in the DATASUS files that were missing above, described from the
+# official layout (`1996_/Doc/Estrutura_SINASC_para_CD.pdf`, 12/2019) and
+# typed from the files (measured on SE 2012 and 2024); rows are then ordered
+# by section
+sinasc_variables_metadata <- dplyr::bind_rows(
+  sinasc_variables_metadata,
+  tibble::tribble(
+    ~variable, ~description, ~type, ~section,
+    "DTNASCMAE", "Data de nascimento da m\u00e3e (ddmmaaaa)", "date_dmy", "materna",
+    "NATURALMAE", "Naturalidade da m\u00e3e (8 + c\u00f3digo da UF se nascida no Brasil; c\u00f3digo do pa\u00eds se estrangeira)", "character", "materna",
+    "CODUFNATU", "UF de naturalidade da m\u00e3e (c\u00f3digo IBGE)", "character", "materna",
+    "ESCMAEAGR1", "Escolaridade da m\u00e3e 2010 agregada (00=Sem escolaridade a 08=Superior completo; 09=Ignorado; 10-12=incompleto ou inespec\u00edfico)", "character", "materna",
+    "QTDGESTANT", "N\u00famero de gesta\u00e7\u00f5es anteriores", "integer", "materna",
+    "QTDPARTNOR", "N\u00famero de partos vaginais anteriores", "integer", "materna",
+    "QTDPARTCES", "N\u00famero de partos ces\u00e1reos anteriores", "integer", "materna",
+    "PARIDADE", "Paridade, calculada pelo sistema (0=Nul\u00edpara, 1=Mult\u00edpara, 9=Ignorado)", "character", "materna",
+    "IDADEPAI", "Idade do pai (anos)", "integer", "paterna",
+    "DTULTMENST", "Data da \u00faltima menstrua\u00e7\u00e3o, DUM (ddmmaaaa)", "date_dmy", "gestacao",
+    "TPMETESTIM", "M\u00e9todo para estimar as semanas de gesta\u00e7\u00e3o (1=Exame f\u00edsico, 2=Outro m\u00e9todo, 9=Ignorado)", "character", "gestacao",
+    "CONSPRENAT", "N\u00famero de consultas de pr\u00e9-natal", "integer", "gestacao",
+    "TPAPRESENT", "Apresenta\u00e7\u00e3o do rec\u00e9m-nascido (1=Cef\u00e1lica, 2=P\u00e9lvica ou pod\u00e1lica, 3=Transversa, 9=Ignorado)", "character", "parto",
+    "CODPAISRES", "Pa\u00eds de resid\u00eancia da m\u00e3e (c\u00f3digo)", "character", "localizacao",
+    "DTDECLARAC", "Data do preenchimento da declara\u00e7\u00e3o (ddmmaaaa)", "date_dmy", "administrativa",
+    "DTRECORIGA", "Data de recebimento original, calculada pelo sistema (ddmmaaaa)", "date_dmy", "administrativa",
+    "VERSAOSIST", "Vers\u00e3o do sistema", "character", "administrativa",
+    "CONTADOR", "Contador sequencial do registro (campo interno)", "character", "administrativa"
+  )
+)
+sinasc_variables_metadata <- sinasc_variables_metadata[
+  order(match(
+    sinasc_variables_metadata$section,
+    c(
+      "recem_nascido",
+      "materna",
+      "paterna",
+      "gestacao",
+      "parto",
+      "localizacao",
+      "administrativa"
+    )
+  )),
+]
 
 # ============================================================================
 # dictionary data
