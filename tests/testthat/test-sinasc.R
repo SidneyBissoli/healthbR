@@ -10,6 +10,7 @@ test_that("sinasc_years returns integer vector", {
   expect_gt(length(years), 0)
   expect_true(2022L %in% years)
   expect_true(1996L %in% years)
+  expect_equal(min(years), 1994L)
 })
 
 test_that("sinasc_years filters by status", {
@@ -186,7 +187,59 @@ test_that(".sinasc_build_ftp_url constructs correct URLs", {
 })
 
 test_that(".sinasc_build_ftp_url errors on years outside the FTP", {
-  expect_error(.sinasc_build_ftp_url(1995, "SP"), "not available")
+  expect_error(.sinasc_build_ftp_url(1993, "SP"), "not available")
+})
+
+test_that(".sinasc_build_ftp_url reads 1994-1995 from their own folder", {
+  expect_match(
+    .sinasc_build_ftp_url(1994, "SE"),
+    "/SINASC/1994_1995/Dados/DNRES/DNRSE1994\\.dbc$"
+  )
+  expect_match(.sinasc_build_ftp_url(1996, "SE"), "/1996_/Dados/DNRES/DNSE1996")
+})
+
+test_that(".sinasc_build_ftp_url builds the files of mothers living abroad", {
+  final <- max(sinasc_years("final"))
+  expect_match(
+    .sinasc_build_ftp_url(final, "EX"),
+    stringr::str_c("/1996_/Dados/DNRES/DNEX", final, "\\.dbc$")
+  )
+  # PRELIM keeps the two-digit file up to date
+  prelim <- sinasc_years("preliminary")[1]
+  expect_match(
+    .sinasc_build_ftp_url(prelim, "EX"),
+    stringr::str_c("/PRELIM/DNRES/DNEX", sprintf("%02d", prelim %% 100), "\\.dbc$")
+  )
+  expect_error(.sinasc_build_ftp_url(2013, "EX"), "2014")
+})
+
+test_that("columns of the 1994-1995 layout are known variables", {
+  expect_no_warning(.sinasc_validate_vars(c("DATA_NASC", "MUNI_MAE", "PESO")))
+  expect_warning(.sinasc_validate_vars("NOT_A_COLUMN"), "not in known")
+})
+
+test_that("sinasc_data accepts EX but never reads it by default", {
+  expect_equal(.sinasc_validate_uf("ex"), "EX")
+  expect_false("EX" %in% sinasc_uf_list)
+  expect_error(
+    sinasc_data(year = 2010, uf = "EX", cache = FALSE),
+    "start"
+  )
+
+  requested <- character(0)
+  local_mocked_bindings(
+    .sinasc_download_and_read = function(year, uf, ...) {
+      requested <<- c(requested, stringr::str_c(uf, year))
+      data.frame(year = as.integer(year), uf_source = uf, PESO = "3000")
+    }
+  )
+  sinasc_data(year = c(2013, 2014), uf = c("AC", "EX"), cache = FALSE)
+  expect_setequal(requested, c("AC2013", "AC2014", "EX2014"))
+
+  requested <- character(0)
+  sinasc_data(year = 2014, cache = FALSE)
+  expect_false("EX2014" %in% requested)
+  expect_length(requested, 27)
 })
 
 test_that(".sinasc_build_ftp_url reads preliminary years from PRELIM/DNRES", {

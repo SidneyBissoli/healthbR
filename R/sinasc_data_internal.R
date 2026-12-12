@@ -7,13 +7,32 @@
 
 #' SINASC available years by status
 #'
-#' Final years live in `1996_/Dados/DNRES/` on the DATASUS FTP, preliminary
-#' ones in `PRELIM/DNRES/` (rewritten without notice until the year closes,
-#' around December of the following year). The monitor probes both folders.
+#' Final years live in `1994_1995/Dados/DNRES/` (1994-1995, older layout)
+#' and `1996_/Dados/DNRES/` on the DATASUS FTP, preliminary ones in
+#' `PRELIM/DNRES/` (rewritten without notice until the year closes, around
+#' December of the following year). The monitor probes these folders.
 #' @noRd
 sinasc_available_years <- list(
-  final = 1996L:2024L,
+  final = 1994L:2024L,
   preliminary = 2025L:2026L
+)
+
+#' First year of the file of mothers residing abroad (`DNEX`)
+#' @noRd
+sinasc_exterior_first_year <- 2014L
+
+#' Columns of the 1994-1995 files, returned as published
+#'
+#' One layout in all 27 states and both years (measured on 2026-12-11).
+#' Accepted in `vars` without a warning; not described in
+#' `sinasc_variables()`, which covers the current layout.
+#' @noRd
+sinasc_columns_1994_1995 <- c(
+  "contador", "CARTORIO", "DATA_CART", "LOCAL_OCOR", "MUNI_OCOR",
+  "CRS_OCOR", "ESTAB_OCOR", "DATA_NASC", "SEXO", "PESO", "RACCOR", "ETNIA",
+  "APGAR1", "APGAR5", "GESTACAO", "TIPO_GRAV", "TIPO_PARTO", "PRE_NATAL",
+  "IDADE_MAE", "INSTR_MAE", "AREA", "BAIRRO_MAE", "MUNI_MAE", "CRS_MAE",
+  "FIL_VIVOS", "FIL_MORTOS", "FIL_ABORT", "NUM_EXPORT", "CRITICA", "UFINFORM"
 )
 
 # ============================================================================

@@ -33,7 +33,7 @@ If you already use [microdatasus](https://CRAN.R-project.org/package=microdatasu
 | Module | Description | Granularity | Years |
 |--------|-------------|-------------|-------|
 | **SIM** | Mortality Information System (deaths, fetal deaths) | Annual/UF | 1979--2024 |
-| **SINASC** | Live Birth Information System | Annual/UF | 1996--2024 |
+| **SINASC** | Live Birth Information System | Annual/UF | 1994--2024 |
 | **SIH** | Hospital Information System (admissions) | Monthly/UF | 1992--2026 |
 | **SIA** | Outpatient Information System (13 file types) | Monthly/UF | 2008--2026 |
 | **SINAN** | Notifiable Diseases Surveillance (31 diseases) | Annual/UF | 2007--2026 |

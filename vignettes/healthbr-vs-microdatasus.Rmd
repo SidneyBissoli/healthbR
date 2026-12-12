@@ -634,7 +634,7 @@ sih_data(year = 2023, month = 1, uf = "RR", parse = FALSE) |>
 | | healthbR | microdatasus 3.0.0 |
 |---|---|---|
 | SIM (mortality) | `sim_data()`: DO and DOFET, 1979--2024 | `"SIM-DO"`, `"SIM-DOFET"`, `"SIM-DOEXT"`, `"SIM-DOINF"`, `"SIM-DOMAT"` |
-| SINASC (live births) | `sinasc_data()`: 1996--2024 | `"SINASC"` |
+| SINASC (live births) | `sinasc_data()`: 1994--2024, mothers abroad from 2014 | `"SINASC"` |
 | SIH (admissions) | `sih_data()`: RD (reduced AIH), 1992--2026 | `"SIH-RD"`, `"SIH-RJ"`, `"SIH-SP"`, `"SIH-ER"` |
 | SIA (outpatient) | `sia_data()`: 13 file types, 2008--2026 | 12 file types |
 | CNES (facilities) | `cnes_data()`: 13 file types, 2005--2026 | 13 file types |

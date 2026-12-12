@@ -19,14 +19,15 @@
 #' Validate SINASC UF parameter
 #' @noRd
 .sinasc_validate_uf <- function(uf) {
-  .validate_uf(uf, sinasc_uf_list)
+  # "EX": births in Brazil to mothers residing abroad (DNEX files)
+  .validate_uf(uf, c(sinasc_uf_list, "EX"))
 }
 
 
 #' Validate SINASC vars parameter (warning only)
 #' @noRd
 .sinasc_validate_vars <- function(vars) {
-  known_vars <- sinasc_variables_metadata$variable
+  known_vars <- c(sinasc_variables_metadata$variable, sinasc_columns_1994_1995)
   invalid <- vars[!vars %in% known_vars]
 
   if (length(invalid) > 0) {
@@ -44,26 +45,42 @@
 # ============================================================================
 
 #' Build FTP URL for SINASC .dbc file
+#'
+#' 1994-1995: `1994_1995/Dados/DNRES/DNR{UF}{YYYY}.dbc`; final years from
+#' 1996: `1996_/Dados/DNRES/DN{UF}{YYYY}.dbc`; preliminary years:
+#' `PRELIM/DNRES/DN{UF}{YYYY}.dbc`. Mothers residing abroad (`uf = "EX"`,
+#' from 2014): `DNEX{YYYY}.dbc`, but in `PRELIM/` the file kept up to date
+#' is `DNEX{YY}.dbc` (measured on 2026-12-11: `DNEX25`/`DNEX26` updated with
+#' the state files, `DNEX2025`/`DNEX2026` stale since July 2026).
 #' @noRd
 .sinasc_build_ftp_url <- function(year, uf) {
-  # DN{UF}{YYYY}.dbc; final years in 1996_/Dados/DNRES, preliminary in
-  # PRELIM/DNRES
-  folder <- if (year %in% sinasc_available_years$final) {
-    "1996_/Dados/DNRES/"
-  } else if (year %in% sinasc_available_years$preliminary) {
-    "PRELIM/DNRES/"
-  } else {
+  year <- as.integer(year)
+  final <- year %in% sinasc_available_years$final
+  prelim <- year %in% sinasc_available_years$preliminary
+  if (!final && !prelim) {
     cli::cli_abort(c(
       "Year {.val {year}} is not available in SINASC.",
       "i" = "Use {.code sinasc_years(status = 'all')} to see available years."
     ))
   }
+  if (uf == "EX" && year < sinasc_exterior_first_year) {
+    cli::cli_abort(
+      "Births to mothers residing abroad start in \\
+       {sinasc_exterior_first_year}."
+    )
+  }
+  file <- if (year <= 1995L) {
+    stringr::str_c("1994_1995/Dados/DNRES/DNR", uf, year)
+  } else if (prelim && uf == "EX") {
+    stringr::str_c("PRELIM/DNRES/DNEX", sprintf("%02d", year %% 100L))
+  } else if (prelim) {
+    stringr::str_c("PRELIM/DNRES/DN", uf, year)
+  } else {
+    stringr::str_c("1996_/Dados/DNRES/DN", uf, year)
+  }
   stringr::str_c(
     "ftp://ftp.datasus.gov.br/dissemin/publicos/SINASC/",
-    folder,
-    "DN",
-    uf,
-    year,
+    file,
     ".dbc"
   )
 }
@@ -222,7 +239,8 @@ sinasc_info <- function() {
   cli::cli_h2("Dados dispon\u00edveis")
   cli::cli_bullets(c(
     "*" = "{.fun sinasc_data}: Microdados de nascidos vivos",
-    " " = "  Anos definitivos:   {final_range[1]}\u2013{final_range[2]}",
+    " " = "  Anos definitivos:   {final_range[1]}\u2013{final_range[2]} (1994\u20131995 no layout antigo)",
+    " " = "  M\u00e3es residentes no exterior: {.code uf = \"EX\"}, desde {sinasc_exterior_first_year}",
     " " = "  Anos preliminares:  {prelim_range[1]}\u2013{prelim_range[2]}",
     "*" = "{.fun sinasc_variables}: Lista de vari\u00e1veis dispon\u00edveis",
     "*" = "{.fun sinasc_dictionary}: Dicion\u00e1rio completo com categorias"
@@ -332,9 +350,11 @@ sinasc_dictionary <- function(variable = NULL) {
 #' @param vars Character vector. Variables to keep. If NULL (default),
 #'   returns all available variables. Use [sinasc_variables()] to see
 #'   available variables.
-#' @param uf Character. Two-letter state abbreviation(s) to download.
-#'   If NULL (default), downloads all 27 states.
-#'   Example: `"SP"`, `c("SP", "RJ")`.
+#' @param uf Character. Two-letter state abbreviation(s) of the mother's
+#'   state of residence. If NULL (default), downloads all 27 states.
+#'   `"EX"` reads births in Brazil to mothers residing abroad (from 2014),
+#'   which are in no state file and are never included by default.
+#'   Example: `"SP"`, `c("SP", "RJ")`, `"EX"`.
 #' @param anomaly Character. CID-10 code pattern(s) to filter by congenital
 #'   anomaly (`CODANOMAL`). Supports partial matching (prefix).
 #'   If NULL (default), returns all records.
@@ -378,6 +398,26 @@ sinasc_dictionary <- function(variable = NULL) {
 #' When `uf` is specified, only the requested state(s) are downloaded,
 #' making the operation much faster than downloading the entire country.
 #'
+#' ## 1994-1995
+#' Before 1996 the files follow another layout, returned as published:
+#' several columns have other names (`DATA_NASC`, `MUNI_MAE`, `MUNI_OCOR`,
+#' `LOCAL_OCOR`, `TIPO_PARTO`, `TIPO_GRAV`, `IDADE_MAE`, `INSTR_MAE`,
+#' `RACCOR`, `PRE_NATAL` instead of `DTNASC`, `CODMUNRES`, `CODMUNNASC`,
+#' `LOCNASC`, `PARTO`, `GRAVIDEZ`, `IDADEMAE`, `ESCMAE`, `RACACOR`,
+#' `CONSULTAS`). `DATA_NASC` is `yyyymmdd` and the day or month is
+#' sometimes `00` (not recorded), so it stays character. Codes of
+#' categorical columns may differ from those in [sinasc_dictionary()],
+#' which describes the current layout. Births with unknown state of
+#' residence in 1995 (a separate DATASUS file) are not read, as they are not
+#' in the TabNet totals.
+#'
+#' ## Mothers residing abroad
+#' Births in Brazil to mothers residing abroad are in a file of their own
+#' (`uf = "EX"`, from 2014; about 700 a year). They are in no state file and
+#' TabNet leaves them out of its totals by residence and by place of birth,
+#' so `uf = NULL` does not read them; `CODMUNNASC` gives the municipality of
+#' birth and `CODPAISRES` the country of residence.
+#'
 #' ## Preliminary years
 #' DATASUS closes year N around December of N+1. Until then, N and N+1 are
 #' published as preliminary data, which the Ministry of Health rewrites
@@ -409,6 +449,12 @@ sinasc_dictionary <- function(variable = NULL) {
 #' sinasc_data(year = 2022, uf = "RJ",
 #'             vars = c("DTNASC", "SEXO", "PESO",
 #'                      "IDADEMAE", "PARTO", "CONSULTAS"))
+#'
+#' # births in Brazil to mothers residing abroad, 2024
+#' sinasc_data(year = 2024, uf = "EX")
+#'
+#' # older layout, own column names
+#' sinasc_data(year = 1995, uf = "AC")
 #'
 #' # preliminary data (may still be rewritten by the Ministry of Health)
 #' sinasc_data(year = max(sinasc_years("preliminary")), uf = "AC",
@@ -485,6 +531,17 @@ sinasc_data <- function(
     uf = target_ufs,
     stringsAsFactors = FALSE
   )
+  # the file of mothers residing abroad starts in 2014
+  keep <- !(combinations$uf == "EX" &
+    combinations$year < sinasc_exterior_first_year)
+  combinations <- combinations[keep, , drop = FALSE]
+  if (nrow(combinations) == 0) {
+    cli::cli_abort(c(
+      "No SINASC file exists for the requested year(s)/UF(s).",
+      "i" = "Births to mothers residing abroad ({.code uf = \"EX\"}) start \\
+             in {sinasc_exterior_first_year}."
+    ))
+  }
 
   n_combos <- nrow(combinations)
   if (n_combos > 1) {
