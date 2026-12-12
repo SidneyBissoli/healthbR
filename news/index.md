@@ -2,6 +2,19 @@
 
 ## healthbR 0.4.0.9000
 
+### SIM: columns of the 1979-1995 files are known variables
+
+- `sim_data(vars = ...)` warned that columns of the CID-9 era files
+  (`ESTCIVIL`, `INSTRUCAO`, `PESONASC`, `TIPOVIOL`, … 33 of them) were
+  unknown, although it returned them.
+  [`sim_variables()`](https://sidneybissoli.github.io/healthbR/reference/sim_variables.md)
+  now describes them, from the DATASUS TAB manual that documents that
+  layout (January 1997, `CID9/DOCS/MTAB16M.pdf` on the FTP); they stay
+  character, as published. `age_years`, the column
+  [`sim_data()`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md)
+  derives from `IDADE`, is listed too and no longer warns when asked for
+  in `vars`.
+
 ### SINASC: 1994-1995 and mothers residing abroad
 
 - [`sinasc_years()`](https://sidneybissoli.github.io/healthbR/reference/sinasc_years.md)
