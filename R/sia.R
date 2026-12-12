@@ -419,11 +419,7 @@ sia_dictionary <- function(variable = NULL) {
 #' @noRd
 .sia_apply_filters <- function(results, procedure, diagnosis) {
   if (!is.null(procedure)) {
-    proc_pattern <- stringr::str_c(
-      "^(",
-      stringr::str_c(procedure, collapse = "|"),
-      ")"
-    )
+    proc_pattern <- .code_prefix_pattern(procedure)
     if ("PA_PROC_ID" %in% names(results)) {
       results <- results[grepl(proc_pattern, results$PA_PROC_ID), ]
     } else {
@@ -434,11 +430,7 @@ sia_dictionary <- function(variable = NULL) {
   }
 
   if (!is.null(diagnosis)) {
-    diag_pattern <- stringr::str_c(
-      "^(",
-      stringr::str_c(diagnosis, collapse = "|"),
-      ")"
-    )
+    diag_pattern <- .code_prefix_pattern(diagnosis)
     if ("PA_CIDPRI" %in% names(results)) {
       results <- results[grepl(diag_pattern, results$PA_CIDPRI), ]
     } else {
@@ -588,6 +580,9 @@ sia_data <- function(
     NULL
   }
 
+  # the code filters must reach the lazy query too: it reads the cache
+  lazy_rows <- list(PA_PROC_ID = procedure, PA_CIDPRI = diagnosis)
+
   # pre-download lazy check
   ds <- .try_lazy_cache(
     lazy,
@@ -596,7 +591,8 @@ sia_data <- function(
     stringr::str_c("sia_", type, "_data"),
     lazy_filters,
     lazy_select,
-    parse = parse
+    parse = parse,
+    row_filters = lazy_rows
   )
   if (!is.null(ds)) {
     return(ds)
@@ -625,7 +621,8 @@ sia_data <- function(
     lazy_filters,
     lazy_select,
     failed_labels,
-    "SIA"
+    "SIA",
+    row_filters = lazy_rows
   )
 }
 

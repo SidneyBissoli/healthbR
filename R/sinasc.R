@@ -511,6 +511,9 @@ sinasc_data <- function(
     NULL
   }
 
+  # the anomaly filter must reach the lazy query too: it reads the cache
+  lazy_rows <- list(CODANOMAL = anomaly)
+
   # pre-download lazy check
   ds <- .try_lazy_cache(
     lazy,
@@ -519,7 +522,8 @@ sinasc_data <- function(
     "sinasc_data",
     lazy_filters,
     lazy_select,
-    parse = parse
+    parse = parse,
+    row_filters = lazy_rows
   )
   if (!is.null(ds)) {
     return(ds)
@@ -598,11 +602,7 @@ sinasc_data <- function(
 
   # filter by anomaly if requested
   if (!is.null(anomaly)) {
-    anomaly_pattern <- stringr::str_c(
-      "^(",
-      stringr::str_c(anomaly, collapse = "|"),
-      ")"
-    )
+    anomaly_pattern <- .code_prefix_pattern(anomaly)
     if ("CODANOMAL" %in% names(results)) {
       results <- results[grepl(anomaly_pattern, results$CODANOMAL), ]
     } else {
@@ -621,7 +621,8 @@ sinasc_data <- function(
     lazy_filters,
     lazy_select,
     failed_labels,
-    "SINASC"
+    "SINASC",
+    row_filters = lazy_rows
   )
 }
 

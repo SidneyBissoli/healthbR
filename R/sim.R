@@ -511,11 +511,7 @@ sim_dictionary <- function(variable = NULL) {
 ) {
   # filter by cause
   if (!is.null(cause)) {
-    cause_pattern <- stringr::str_c(
-      "^(",
-      stringr::str_c(cause, collapse = "|"),
-      ")"
-    )
+    cause_pattern <- .code_prefix_pattern(cause)
     if ("CAUSABAS" %in% names(data)) {
       data <- data[grepl(cause_pattern, data$CAUSABAS), ]
     } else {
@@ -564,7 +560,8 @@ sim_dictionary <- function(variable = NULL) {
   filters,
   select_cols,
   parse = FALSE,
-  type = "DO"
+  type = "DO",
+  row_filters = list()
 ) {
   if (!isTRUE(lazy)) {
     return(NULL)
@@ -596,7 +593,8 @@ sim_dictionary <- function(variable = NULL) {
     dataset_name,
     backend,
     filters = filters,
-    select_cols = select_cols
+    select_cols = select_cols,
+    row_filters = row_filters
   )
 }
 
@@ -798,6 +796,9 @@ sim_data <- function(
     NULL
   }
 
+  # the cause filter must reach the lazy query too: it reads the cache
+  lazy_rows <- list(CAUSABAS = cause)
+
   # pre-download lazy check
   ds <- .sim_try_lazy_cache(
     lazy,
@@ -807,7 +808,8 @@ sim_data <- function(
     lazy_filters,
     lazy_select,
     parse = parse,
-    type = type
+    type = type,
+    row_filters = lazy_rows
   )
   if (!is.null(ds)) {
     return(ds)
@@ -846,7 +848,8 @@ sim_data <- function(
     lazy_filters,
     pp$lazy_select,
     dl$failed_labels,
-    "SIM"
+    "SIM",
+    row_filters = lazy_rows
   )
 }
 

@@ -206,6 +206,10 @@
 #' @param complete Logical. If TRUE, returns NULL unless every requested
 #'   partition is cached. Used before downloading: a partial cache would give a
 #'   query with missing rows and no warning.
+#' @param row_filters Named list. Each name is a column, each value a vector
+#'   of code prefixes (as `cause`, `diagnosis`, `procedure`, `anomaly`); rows
+#'   are kept when the column starts with one of them, as the eager path does
+#'   with `.code_prefix_pattern()`. NULL values are skipped.
 #'
 #' @return A lazy query object (Arrow Dataset or DuckDB tbl), or NULL
 #'   if no partitioned cache exists.
@@ -217,7 +221,8 @@
   backend,
   filters = list(),
   select_cols = NULL,
-  complete = FALSE
+  complete = FALSE,
+  row_filters = list()
 ) {
   if (complete && !.cache_has_partitions(cache_dir, dataset_name, filters)) {
     return(NULL)
@@ -239,13 +244,76 @@
     }
   }
 
+  # row filters before select: the filtered column may not be in `vars`
+  ds <- .lazy_filter_rows(ds, row_filters)
+
   if (!is.null(select_cols)) {
-    select_cols <- intersect(select_cols, names(ds))
+    select_cols <- intersect(select_cols, .lazy_colnames(ds))
     if (length(select_cols) > 0) {
       ds <- ds |> dplyr::select(dplyr::all_of(select_cols))
     }
   }
 
+  ds
+}
+
+
+#' Regular expression matching any of the given code prefixes
+#'
+#' Shared by the eager and lazy paths of the code filters (`cause`,
+#' `diagnosis`, `procedure`, `anomaly`), so both keep the same rows.
+#'
+#' @param codes Character vector of code prefixes.
+#' @return A single regular expression anchored at the start.
+#' @noRd
+.code_prefix_pattern <- function(codes) {
+  stringr::str_c("^(", stringr::str_c(codes, collapse = "|"), ")")
+}
+
+
+#' Column names of a lazy query
+#'
+#' `names()` of a dbplyr tbl (DuckDB backend) gives the object's fields
+#' (`src`, `lazy_query`), not its columns, and `colnames()` of a filtered
+#' arrow query is NULL; each backend needs its own accessor.
+#'
+#' @param ds A lazy query (Arrow Dataset or query, or DuckDB tbl).
+#' @return Character vector of column names.
+#' @noRd
+.lazy_colnames <- function(ds) {
+  if (inherits(ds, "tbl_lazy")) colnames(ds) else names(ds)
+}
+
+
+#' Apply code-prefix row filters to a lazy query
+#'
+#' The lazy counterpart of the eager code filters: without it a lazy query
+#' read from the cache would return every row, whatever `cause`, `diagnosis`,
+#' `procedure` or `anomaly` asked for. `grepl()` is translated by arrow and
+#' by dbplyr (DuckDB `REGEXP_MATCHES`); missing values are dropped, as in
+#' the eager path.
+#'
+#' @param ds A lazy query (Arrow Dataset or DuckDB tbl).
+#' @param row_filters Named list: column name -> code prefixes. NULL values
+#'   are skipped.
+#' @return The filtered lazy query.
+#' @noRd
+.lazy_filter_rows <- function(ds, row_filters) {
+  for (col_name in names(row_filters)) {
+    codes <- row_filters[[col_name]]
+    if (is.null(codes)) {
+      next
+    }
+    if (col_name %in% .lazy_colnames(ds)) {
+      pattern <- .code_prefix_pattern(codes)
+      ds <- ds |> dplyr::filter(grepl(!!pattern, .data[[col_name]]))
+    } else {
+      cli::cli_warn(
+        "Column {.var {col_name}} not found in cached data. Rows were not \\
+         filtered by it."
+      )
+    }
+  }
   ds
 }
 
@@ -268,6 +336,7 @@
 #' @param select_cols Character vector or NULL. Columns to select.
 #' @param parse Logical. If TRUE and lazy is TRUE, emits an informational
 #'   message that parse is ignored.
+#' @param row_filters Named list of code-prefix filters, see `.lazy_return()`.
 #'
 #' @return A lazy query object, or NULL.
 #'
@@ -279,7 +348,8 @@
   dataset_name,
   filters,
   select_cols,
-  parse = FALSE
+  parse = FALSE,
+  row_filters = list()
 ) {
   if (!isTRUE(lazy)) {
     return(NULL)
@@ -294,7 +364,8 @@
     backend,
     filters = filters,
     select_cols = select_cols,
-    complete = TRUE
+    complete = TRUE,
+    row_filters = row_filters
   )
 }
 
@@ -316,6 +387,8 @@
 #' @param select_cols Character vector or NULL. Columns to select.
 #' @param failed_labels Character vector. Labels of failed downloads.
 #' @param module_name Character. Module name for failure reporting.
+#' @param row_filters Named list of code-prefix filters for the lazy return,
+#'   see `.lazy_return()`. The eager `data` must already be filtered.
 #'
 #' @return A tibble (eager) or lazy query object.
 #'
@@ -329,9 +402,11 @@
   filters = list(),
   select_cols = NULL,
   failed_labels = character(0),
-  module_name = ""
+  module_name = "",
+  row_filters = list()
 ) {
-  # post-download lazy return
+  # post-download lazy return: the query reads the cache, not `data`, so
+  # the row filters applied to `data` must be applied again here
   if (isTRUE(lazy) && !is.null(cache_dir) && !is.null(dataset_name)) {
     backend <- match.arg(backend, c("arrow", "duckdb"))
     ds <- .lazy_return(
@@ -339,7 +414,8 @@
       dataset_name,
       backend,
       filters = filters,
-      select_cols = select_cols
+      select_cols = select_cols,
+      row_filters = row_filters
     )
     if (!is.null(ds)) return(ds)
   }
