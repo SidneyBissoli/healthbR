@@ -4,7 +4,7 @@
 \alias{sih_years}
 \title{List Available SIH Years}
 \usage{
-sih_years(status = "final")
+sih_years(status = "final", type = "RD")
 }
 \arguments{
 \item{status}{Character. Filter by data status. One of:
@@ -13,6 +13,9 @@ sih_years(status = "final")
 \item \code{"preliminary"}: Preliminary data only.
 \item \code{"all"}: All available data (definitive + preliminary).
 }}
+
+\item{type}{Character. File type: \code{"RD"} (default), \code{"SP"} or
+\code{"RJ"}. See \code{\link[=sih_data]{sih_data()}}.}
 }
 \value{
 An integer vector of available years.
@@ -22,11 +25,12 @@ Returns an integer vector with years for which hospital admission microdata
 are available. Since 0.4.0.9000 the range starts in 1992: years before 2008
 exist only on the healthbr-data R2 mirror (the DATASUS FTP fallback starts
 in 2008) and have no \code{RACA_COR} column (race/color was added to the
-AIH layout in 2008).
+AIH layout in 2008). SP files start in 1997 and RJ files in 2006.
 }
 \examples{
 sih_years()
 sih_years(status = "all")
+sih_years(status = "all", type = "RJ")
 }
 \seealso{
 Other sih:

@@ -8,12 +8,71 @@
 
 #' Validate SIH year parameter
 #' @noRd
-.sih_validate_year <- function(year, status = "all") {
+.sih_validate_year <- function(year, status = "all", type = "RD") {
   .validate_year(
     year,
-    sih_years(status = status),
-    years_fn_hint = "sih_years(status = 'all')"
+    sih_years(status = status, type = type),
+    years_fn_hint = stringr::str_c(
+      "sih_years(status = 'all', type = '",
+      type,
+      "')"
+    )
   )
+}
+
+#' Validate SIH file type ("RD", "SP" or "RJ", case-insensitive)
+#' @noRd
+.sih_validate_type <- function(type, call = rlang::caller_env()) {
+  if (!is.character(type) || length(type) != 1 || is.na(type)) {
+    cli::cli_abort(
+      "{.arg type} must be one of {.val {names(sih_types)}}.",
+      call = call
+    )
+  }
+  type <- toupper(type)
+  if (!type %in% names(sih_types)) {
+    cli::cli_abort(
+      c(
+        "Unknown SIH file type {.val {type}}.",
+        "i" = "Use one of {.val {names(sih_types)}}."
+      ),
+      call = call
+    )
+  }
+  type
+}
+
+#' Name of the local partitioned dataset of a SIH file type
+#'
+#' RD keeps the name it had before other types existed, so caches written
+#' by earlier versions stay valid.
+#' @noRd
+.sih_dataset_name <- function(type = "RD") {
+  if (identical(type, "RD")) {
+    "sih_data"
+  } else {
+    stringr::str_c("sih_", tolower(type), "_data")
+  }
+}
+
+#' Variables metadata of a SIH file type
+#' @noRd
+.sih_type_metadata <- function(type = "RD") {
+  switch(
+    type,
+    RD = sih_variables_metadata,
+    SP = sih_sp_variables_metadata,
+    RJ = dplyr::bind_rows(
+      sih_variables_metadata[sih_variables_metadata$variable != "DIAGSEC1", ],
+      sih_rj_extra_metadata
+    )
+  )
+}
+
+#' Column holding the principal diagnosis in a SIH file type
+#' @noRd
+.sih_diag_col <- function(type = "RD") {
+  if (identical(type, "SP")) "SP_CIDPRI" else "DIAG_PRINC"
 }
 
 #' Validate SIH UF parameter
@@ -25,8 +84,8 @@
 
 #' Validate SIH vars parameter (warning only)
 #' @noRd
-.sih_validate_vars <- function(vars) {
-  known_vars <- sih_variables_metadata$variable
+.sih_validate_vars <- function(vars, type = "RD") {
+  known_vars <- .sih_type_metadata(type)$variable
   invalid <- vars[!vars %in% known_vars]
 
   if (length(invalid) > 0) {
@@ -45,20 +104,24 @@
 
 #' Build FTP URL for SIH .dbc file
 #' @noRd
-.sih_build_ftp_url <- function(year, month, uf) {
-  if (year < 2008L) {
+.sih_build_ftp_url <- function(year, month, uf, type = "RD") {
+  ftp_first <- sih_types[[type]]$ftp_first
+  if (year < ftp_first) {
     cli::cli_abort(c(
-      "Year {.val {year}} is not supported by the DATASUS FTP fallback (folder SIHSUS/200801_ starts in 2008).",
-      "i" = "1992-2007 are served by the healthbr-data mirror: use {.code source = \"r2\"}."
+      "Year {.val {year}} is not supported by the DATASUS FTP fallback for {type} files (it starts in {ftp_first}).",
+      "i" = "Earlier {type} years are served by the healthbr-data mirror: use {.code source = \"r2\"}."
     ))
   }
 
   yy <- sprintf("%02d", year %% 100)
   mm <- sprintf("%02d", month)
+  folder <- if (year >= 2008L) "200801_" else "199201_200712"
 
   stringr::str_c(
-    "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/",
-    "RD",
+    "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/",
+    folder,
+    "/Dados/",
+    type,
     uf,
     yy,
     mm,
@@ -141,10 +204,11 @@ sih_open_months <- 14L
   month,
   uf,
   cache = TRUE,
-  cache_dir = NULL
+  cache_dir = NULL,
+  type = "RD"
 ) {
   cache_dir <- .sih_cache_dir(cache_dir)
-  dataset_name <- "sih_data"
+  dataset_name <- .sih_dataset_name(type)
   target_year <- as.integer(year)
   target_month <- as.integer(month)
   target_uf <- uf
@@ -172,12 +236,12 @@ sih_open_months <- 14L
   }
 
   # 2. download from FTP
-  url <- .sih_build_ftp_url(year, month, uf)
+  url <- .sih_build_ftp_url(year, month, uf, type)
   temp_dbc <- tempfile(fileext = ".dbc")
   on.exit(if (file.exists(temp_dbc)) file.remove(temp_dbc), add = TRUE)
 
   cli::cli_inform(c(
-    "i" = "Downloading SIH data: {uf} {year}/{sprintf('%02d', month)}..."
+    "i" = "Downloading SIH-{type} data: {uf} {year}/{sprintf('%02d', month)}..."
   ))
 
   .datasus_download(url, temp_dbc)
@@ -237,7 +301,7 @@ sih_open_months <- 14L
 #' are available. Since 0.4.0.9000 the range starts in 1992: years before 2008
 #' exist only on the healthbr-data R2 mirror (the DATASUS FTP fallback starts
 #' in 2008) and have no \code{RACA_COR} column (race/color was added to the
-#' AIH layout in 2008).
+#' AIH layout in 2008). SP files start in 1997 and RJ files in 2006.
 #'
 #' @param status Character. Filter by data status. One of:
 #'   \itemize{
@@ -245,6 +309,8 @@ sih_open_months <- 14L
 #'     \item \code{"preliminary"}: Preliminary data only.
 #'     \item \code{"all"}: All available data (definitive + preliminary).
 #'   }
+#' @param type Character. File type: \code{"RD"} (default), \code{"SP"} or
+#'   \code{"RJ"}. See [sih_data()].
 #'
 #' @return An integer vector of available years.
 #'
@@ -254,15 +320,18 @@ sih_open_months <- 14L
 #' @examples
 #' sih_years()
 #' sih_years(status = "all")
-sih_years <- function(status = "final") {
+#' sih_years(status = "all", type = "RJ")
+sih_years <- function(status = "final", type = "RD") {
   status <- match.arg(status, c("final", "preliminary", "all"))
+  type <- .sih_validate_type(type)
 
-  switch(
+  years <- switch(
     status,
     "final" = sih_available_years$final,
     "preliminary" = sih_available_years$preliminary,
     "all" = sort(c(sih_available_years$final, sih_available_years$preliminary))
   )
+  years[years >= sih_types[[type]]$first]
 }
 
 
@@ -319,6 +388,13 @@ sih_info <- function() {
     " " = "  Use {.arg source} em {.fun sih_data} para fixar uma fonte."
   ))
 
+  cli::cli_h2("Tipos de arquivo ({.arg type} em {.fun sih_data})")
+  cli::cli_bullets(c(
+    "*" = "RD (padr\u00e3o): AIH aprovadas, uma linha por AIH, 1992\u2013presente",
+    "*" = "SP: servi\u00e7os profissionais, uma linha por ato da AIH, 1997\u2013presente (espelho + FTP)",
+    "*" = "RJ: AIH rejeitadas, leiaute do RD + campos ST_*, 2006\u2013presente (s\u00f3 FTP)"
+  ))
+
   cli::cli_text("")
   cli::cli_alert_info(
     "Dados mensais: use {.arg month} em {.fun sih_data} para selecionar meses."
@@ -349,6 +425,10 @@ sih_info <- function() {
 #'   specific year (reserved for future use). Default: NULL.
 #' @param search Character. Optional search term to filter variables by
 #'   name or description. Case-insensitive.
+#' @param type Character. File type: \code{"RD"} (default), \code{"SP"} or
+#'   \code{"RJ"}. SP lists all 36 columns of the professional-services file;
+#'   RJ lists the RD variables the rejected-AIH file carries plus its three
+#'   \code{ST_*} columns.
 #'
 #' @return A tibble with columns: variable, description, type, section.
 #'
@@ -359,8 +439,10 @@ sih_info <- function() {
 #' sih_variables()
 #' sih_variables(search = "diag")
 #' sih_variables(search = "valor")
-sih_variables <- function(year = NULL, search = NULL) {
-  result <- sih_variables_metadata
+#' sih_variables(type = "SP")
+sih_variables <- function(year = NULL, search = NULL, type = "RD") {
+  type <- .sih_validate_type(type)
+  result <- .sih_type_metadata(type)
 
   result <- .search_metadata(result, search, c("variable", "description"))
 
@@ -375,6 +457,9 @@ sih_variables <- function(year = NULL, search = NULL) {
 #'
 #' @param variable Character. If provided, returns dictionary for a specific
 #'   variable only. Default: NULL (returns all variables).
+#' @param type Character. File type: \code{"RD"} (default), \code{"SP"} or
+#'   \code{"RJ"}. RJ shares the RD codes; SP has its own (\code{IN_TP_VAL},
+#'   \code{SP_U_AIH}).
 #'
 #' @return A tibble with columns: variable, description, code, label.
 #'
@@ -385,8 +470,10 @@ sih_variables <- function(year = NULL, search = NULL) {
 #' sih_dictionary()
 #' sih_dictionary("SEXO")
 #' sih_dictionary("CAR_INT")
-sih_dictionary <- function(variable = NULL) {
-  result <- sih_dictionary_data
+#' sih_dictionary(type = "SP")
+sih_dictionary <- function(variable = NULL, type = "RD") {
+  type <- .sih_validate_type(type)
+  result <- if (type == "SP") sih_sp_dictionary_data else sih_dictionary_data
 
   if (!is.null(variable)) {
     variable <- toupper(variable)
@@ -415,7 +502,8 @@ sih_dictionary <- function(variable = NULL) {
   target_ufs = NULL,
   cache,
   cache_dir,
-  combinations = NULL
+  combinations = NULL,
+  type = "RD"
 ) {
   if (is.null(combinations)) {
     combinations <- expand.grid(
@@ -454,7 +542,8 @@ sih_dictionary <- function(variable = NULL) {
             mo,
             st,
             cache = cache,
-            cache_dir = cache_dir
+            cache_dir = cache_dir,
+            type = type
           )
         },
         error = function(e) {
@@ -499,13 +588,17 @@ sih_dictionary <- function(variable = NULL) {
   )
 }
 
-#' Which files can a source serve? The FTP folder starts in 2008.
+#' Which files can a source serve?
+#'
+#' The FTP fallback reads RD and SP from 2008 on and RJ from 2006 on; the
+#' mirror carries RD (1992-) and SP (1997-) and no RJ. See `sih_types`.
 #' @noRd
-.sih_source_reaches <- function(source, combos) {
+.sih_source_reaches <- function(source, combos, type = "RD") {
+  spec <- sih_types[[type]]
   if (identical(source, "datasus")) {
-    combos$year >= 2008L
+    combos$year >= spec$ftp_first
   } else {
-    rep(TRUE, nrow(combos))
+    rep(isTRUE(spec$r2), nrow(combos))
   }
 }
 
@@ -527,7 +620,8 @@ sih_dictionary <- function(variable = NULL) {
   target_ufs,
   cache,
   cache_dir,
-  creds
+  creds,
+  type = "RD"
 ) {
   todo <- expand.grid(
     year = as.integer(year),
@@ -540,7 +634,7 @@ sih_dictionary <- function(variable = NULL) {
 
   for (i in seq_along(sources)) {
     s <- sources[i]
-    reach <- .sih_source_reaches(s, todo)
+    reach <- .sih_source_reaches(s, todo, type)
     if (!any(reach)) {
       next
     }
@@ -554,7 +648,8 @@ sih_dictionary <- function(variable = NULL) {
             unique(ask$uf),
             cache,
             cache_dir,
-            creds
+            creds,
+            type = type
           )
           list(
             data = dplyr::bind_rows(r$results),
@@ -564,7 +659,8 @@ sih_dictionary <- function(variable = NULL) {
           .sih_download_loop(
             cache = cache,
             cache_dir = cache_dir,
-            combinations = ask
+            combinations = ask,
+            type = type
           )
         }
       },
@@ -605,7 +701,7 @@ sih_dictionary <- function(variable = NULL) {
     }
 
     nxt <- sources[i + 1]
-    n_next <- sum(.sih_source_reaches(nxt, todo))
+    n_next <- sum(.sih_source_reaches(nxt, todo, type))
     if (n_next == 0) {
       next
     }
@@ -635,9 +731,10 @@ sih_dictionary <- function(variable = NULL) {
 
 #' Download SIH Hospital Admission Microdata
 #'
-#' Returns hospital admission microdata (SIH-RD, "AIH reduzida").
-#' Each row represents one hospital admission record (AIH).
-#' Data is organized monthly -- one file per state (UF) per billing
+#' Returns hospital admission microdata. By default the SIH-RD files
+#' ("AIH reduzida"), one row per approved hospital admission record (AIH);
+#' `type` reads the professional-services (SP) or rejected-AIH (RJ) files
+#' instead. Data is organized monthly -- one file per state (UF) per billing
 #' competence (month).
 #'
 #' By default data are read from the **healthbr-data R2 mirror** (Parquet on
@@ -657,7 +754,8 @@ sih_dictionary <- function(variable = NULL) {
 #'   If NULL (default), downloads all 27 states.
 #'   Example: `"SP"`, `c("SP", "RJ")`.
 #' @param diagnosis Character. CID-10 code pattern(s) to filter by principal
-#'   diagnosis (`DIAG_PRINC`). Supports partial matching (prefix).
+#'   diagnosis (`DIAG_PRINC`; `SP_CIDPRI` in SP files). Supports partial
+#'   matching (prefix).
 #'   If NULL (default), returns all diagnoses.
 #'   Example: `"I21"` (acute myocardial infarction), `"J"` (respiratory).
 #' @param parse Logical. If TRUE (default), converts columns to
@@ -690,6 +788,10 @@ sih_dictionary <- function(variable = NULL) {
 #'   (\code{access_key_id}, \code{secret_access_key}, optionally
 #'   \code{endpoint} and \code{bucket}). NULL (default) uses the public
 #'   read-only token of the healthbr-data mirror.
+#' @param type Character. Which SIH file to read: \code{"RD"} (default,
+#'   approved AIHs, one row per AIH, 1992-), \code{"SP"} (professional
+#'   services, one row per act billed inside an AIH, 1997-) or \code{"RJ"}
+#'   (rejected AIHs, 2006-). See the section "File types".
 #'
 #' @return A tibble with hospital admission microdata. Includes columns
 #'   `year`, `month`, and `uf_source` to identify the source file when
@@ -706,6 +808,27 @@ sih_dictionary <- function(variable = NULL) {
 #'   processing timestamp) -- see [sih_status()].
 #'
 #' @details
+#' ## File types
+#' DATASUS publishes three files per state and competence, all read the same
+#' way (same sources, cache rules and `year`/`month`/`uf_source` columns):
+#' \itemize{
+#'   \item \strong{RD} (default): approved AIHs, one row per AIH. Mirror
+#'     1992-, FTP 2008-.
+#'   \item \strong{SP}: professional services, one row per act (procedure,
+#'     exam, ICU day, prosthesis...) billed inside an AIH -- about 11 rows
+#'     per AIH, so a month of a large state has millions of rows. Joins to
+#'     RD by `SP_NAIH == N_AIH`; `SP_U_AIH == "1"` marks one row per AIH
+#'     (their count equals the RD rows of the same file, measured on Acre
+#'     2025-01). Mirror 1997-, FTP 2008-.
+#'   \item \strong{RJ}: AIHs rejected in processing. RD layout (without the
+#'     federal/manager supplements, UCI and the nine secondary diagnoses)
+#'     plus `ST_SITUAC`, `ST_BLOQ` and `ST_MOT_BLO`, whose codes DATASUS does
+#'     not publish. Not on the mirror: always read from the FTP, 2006-.
+#'     Some AIHs reappear in RD after correction (4.6\% of Acre 2025-01).
+#' }
+#' A state without rejected AIHs in a month has no RJ file; it is reported
+#' as a failed download.
+#'
 #' ## Sources
 #' The mirror stores each DATASUS file `RD{UF}{yy}{mm}.dbc` as one Parquet
 #' partition `sih/rd/ano=YYYY/mes=MM/uf=XX/`, all columns as character, and
@@ -776,6 +899,12 @@ sih_dictionary <- function(variable = NULL) {
 #' infarct_sp <- sih_data(year = 2022, month = 1:6, uf = "SP",
 #'                         diagnosis = "I21")
 #'
+#' # professional services (acts) of the Acre AIHs of January 2022
+#' sp_ac <- sih_data(year = 2022, month = 1, uf = "AC", type = "SP")
+#'
+#' # rejected AIHs, Acre, January 2022 (FTP only)
+#' rj_ac <- sih_data(year = 2022, month = 1, uf = "AC", type = "RJ")
+#'
 #' # only key variables, Rio de Janeiro, March 2022
 #' sih_data(year = 2022, month = 3, uf = "RJ",
 #'          vars = c("DIAG_PRINC", "DT_INTER", "SEXO",
@@ -793,21 +922,35 @@ sih_data <- function(
   lazy = FALSE,
   backend = c("arrow", "duckdb"),
   source = c("r2", "datasus"),
-  r2_credentials = NULL
+  r2_credentials = NULL,
+  type = "RD"
 ) {
   # validate inputs
-  year <- .sih_validate_year(year)
+  type <- .sih_validate_type(type)
+  year <- .sih_validate_year(year, type = type)
   month <- .validate_month(month)
   if (!is.null(uf)) {
     uf <- .sih_validate_uf(uf)
   }
   if (!is.null(vars)) {
-    .sih_validate_vars(vars)
+    .sih_validate_vars(vars, type)
   }
   backend <- match.arg(backend)
+  dataset_name <- .sih_dataset_name(type)
+  diag_col <- .sih_diag_col(type)
 
-  # resolve sources; without arrow the mirror cannot be read
+  # resolve sources; RJ is not on the mirror, and without arrow the mirror
+  # cannot be read
   sources <- .resolve_sources(source)
+  if (!isTRUE(sih_types[[type]]$r2) && "r2" %in% sources) {
+    if (length(sources) == 1) {
+      cli::cli_abort(c(
+        "{type} files are not on the healthbr-data mirror.",
+        "i" = "Use {.code source = \"datasus\"} to read them from the FTP."
+      ))
+    }
+    sources <- setdiff(sources, "r2")
+  }
   if ("r2" %in% sources && !.has_arrow()) {
     if (length(sources) > 1) {
       cli::cli_inform(c(
@@ -838,12 +981,12 @@ sih_data <- function(
 
   # the diagnosis filter must reach the lazy query too: it reads the cache
   # or the mirror, not the downloaded rows
-  lazy_rows <- list(DIAG_PRINC = diagnosis)
+  lazy_rows <- stats::setNames(list(diagnosis), diag_col)
 
   # lazy return: remote R2 dataset (nothing downloaded), else local cache
   if (isTRUE(lazy) && sources[1] == "r2") {
     ds <- tryCatch(
-      .sih_r2_lazy(year, month, target_ufs, backend, creds),
+      .sih_r2_lazy(year, month, target_ufs, backend, creds, type),
       error = function(e) {
         cli::cli_warn(
           "Could not open the R2 mirror lazily: {conditionMessage(e)}"
@@ -866,7 +1009,7 @@ sih_data <- function(
     lazy,
     backend,
     cache_dir_resolved,
-    "sih_data",
+    dataset_name,
     lazy_filters,
     lazy_select,
     parse = parse,
@@ -877,24 +1020,33 @@ sih_data <- function(
   }
 
   # fetch through the source chain, bind, and collect failures
-  dl <- .sih_fetch(sources, year, month, target_ufs, cache, cache_dir, creds)
+  dl <- .sih_fetch(
+    sources,
+    year,
+    month,
+    target_ufs,
+    cache,
+    cache_dir,
+    creds,
+    type
+  )
   results <- dl$data
   failed_labels <- dl$failed_labels
 
   # parse column types
   if (isTRUE(parse) && !isTRUE(lazy)) {
-    type_spec <- .build_type_spec(sih_variables_metadata)
+    type_spec <- .build_type_spec(.sih_type_metadata(type))
     results <- .parse_columns(results, type_spec, col_types = col_types)
   }
 
   # filter by diagnosis if requested
   if (!is.null(diagnosis)) {
     diag_pattern <- .code_prefix_pattern(diagnosis)
-    if ("DIAG_PRINC" %in% names(results)) {
-      results <- results[grepl(diag_pattern, results$DIAG_PRINC), ]
+    if (diag_col %in% names(results)) {
+      results <- results[grepl(diag_pattern, results[[diag_col]]), ]
     } else {
       cli::cli_warn(
-        "Column {.var DIAG_PRINC} not found in data. Cannot filter by diagnosis."
+        "Column {.var {diag_col}} not found in data. Cannot filter by diagnosis."
       )
     }
   }
@@ -904,11 +1056,11 @@ sih_data <- function(
     lazy,
     backend,
     cache_dir_resolved,
-    "sih_data",
+    dataset_name,
     lazy_filters,
     lazy_select,
     failed_labels,
-    "SIH",
+    if (type == "RD") "SIH" else stringr::str_c("SIH-", type),
     row_filters = lazy_rows
   )
 
@@ -916,7 +1068,13 @@ sih_data <- function(
   if (is.data.frame(out)) {
     attr(out, "healthbr_source") <- dl$source
     if ("r2" %in% dl$source) {
-      prov <- .sih_r2_provenance(year, month, target_ufs, cache_dir_resolved)
+      prov <- .sih_r2_provenance(
+        year,
+        month,
+        target_ufs,
+        cache_dir_resolved,
+        type
+      )
       if (!is.null(prov)) attr(out, "healthbr_provenance") <- prov
     }
   }

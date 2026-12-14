@@ -859,3 +859,162 @@ test_that(".sih_download_loop reads an explicit list of files", {
   expect_equal(nrow(res$data), 2)
   expect_equal(sort(res$data$uf_source), c("AC", "RR"))
 })
+
+# ============================================================================
+# file types (RD, SP, RJ)
+# ============================================================================
+
+test_that(".sih_build_ftp_url names the file by type and picks the folder", {
+  expect_equal(
+    .sih_build_ftp_url(2022, 1, "AC", "SP"),
+    "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/SPAC2201.dbc"
+  )
+  expect_equal(
+    .sih_build_ftp_url(2025, 12, "RR", "RJ"),
+    "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RJRR2512.dbc"
+  )
+  # RJ 2006-2007 live in the old folder; RD and SP before 2008 do not reach the FTP
+  expect_equal(
+    .sih_build_ftp_url(2006, 4, "AC", "RJ"),
+    "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/199201_200712/Dados/RJAC0604.dbc"
+  )
+  expect_error(.sih_build_ftp_url(2007, 1, "AC", "SP"), "not supported")
+  expect_error(.sih_build_ftp_url(2005, 1, "AC", "RJ"), "not supported")
+})
+
+test_that("sih_years starts each type at its first year", {
+  expect_equal(min(sih_years("all")), 1992L)
+  expect_equal(min(sih_years("all", type = "SP")), 1997L)
+  expect_equal(min(sih_years("all", type = "rj")), 2006L)
+  expect_equal(max(sih_years("all", type = "RJ")), max(sih_years("all")))
+  expect_error(sih_years(type = "ER"), "Unknown SIH file type")
+  expect_error(sih_years(type = c("RD", "SP")), "must be one of")
+})
+
+test_that(".sih_validate_year checks the years of the type", {
+  expect_equal(.sih_validate_year(1997, type = "SP"), 1997L)
+  expect_error(.sih_validate_year(1996, type = "SP"), "not available")
+  expect_error(.sih_validate_year(2005, type = "RJ"), "not available")
+})
+
+test_that("sih_variables lists the variables of each type", {
+  sp <- sih_variables(type = "SP")
+  expect_equal(nrow(sp), 36)
+  expect_false(anyDuplicated(sp$variable) > 0)
+  expect_true(all(
+    c("SP_NAIH", "SP_U_AIH", "SP_VALATO", "SP_CIDPRI") %in% sp$variable
+  ))
+  expect_equal(sp$type[sp$variable == "SP_VALATO"], "double")
+  expect_equal(sp$type[sp$variable == "SP_DTINTER"], "date_ymd")
+
+  rj <- sih_variables(type = "RJ")
+  expect_true(all(
+    c("ST_SITUAC", "ST_BLOQ", "ST_MOT_BLO", "DIAG_PRINC") %in% rj$variable
+  ))
+  expect_false("DIAGSEC1" %in% rj$variable)
+
+  expect_equal(sih_variables(), sih_variables(type = "RD"))
+  expect_equal(sih_variables(search = "cns", type = "SP")$variable, "SP_PF_DOC")
+})
+
+test_that("sih_dictionary has the SP codes and shares RD codes with RJ", {
+  sp <- sih_dictionary("IN_TP_VAL", type = "SP")
+  expect_equal(sp$code, c("1", "2"))
+  expect_equal(sih_dictionary("SEXO", type = "RJ"), sih_dictionary("SEXO"))
+})
+
+test_that("each type has its own cache dataset; RD keeps its old name", {
+  expect_equal(.sih_dataset_name("RD"), "sih_data")
+  expect_equal(.sih_dataset_name("SP"), "sih_sp_data")
+  expect_equal(.sih_dataset_name("RJ"), "sih_rj_data")
+})
+
+test_that(".sih_source_reaches follows the coverage of each type", {
+  combos <- data.frame(year = c(2006L, 2007L, 2008L), month = 1L, uf = "AC")
+  expect_equal(.sih_source_reaches("datasus", combos), c(FALSE, FALSE, TRUE))
+  expect_equal(
+    .sih_source_reaches("datasus", combos, "SP"),
+    c(FALSE, FALSE, TRUE)
+  )
+  expect_equal(
+    .sih_source_reaches("datasus", combos, "RJ"),
+    c(TRUE, TRUE, TRUE)
+  )
+  expect_equal(.sih_source_reaches("r2", combos, "SP"), c(TRUE, TRUE, TRUE))
+  expect_equal(.sih_source_reaches("r2", combos, "RJ"), c(FALSE, FALSE, FALSE))
+})
+
+test_that(".sih_download_and_read reads the SP file into its own cache", {
+  skip_if_not_installed("arrow")
+  cache <- withr::local_tempdir()
+  urls <- character(0)
+  local_mocked_bindings(
+    .datasus_download = function(url, dest, ...) {
+      urls <<- c(urls, url)
+      writeBin(as.raw(rep(1L, 200L)), dest)
+    },
+    .read_dbc = function(...) tibble::tibble(SP_NAIH = "1")
+  )
+  out <- suppressMessages(
+    .sih_download_and_read(2010, 2, "AC", TRUE, cache, type = "SP")
+  )
+  expect_equal(basename(urls), "SPAC1002.dbc")
+  expect_equal(out$SP_NAIH, "1")
+  expect_true(dir.exists(file.path(cache, "sih_sp_data")))
+  expect_false(dir.exists(file.path(cache, "sih_data")))
+})
+
+test_that("sih_data(type = 'RJ') reads the FTP only", {
+  types <- character(0)
+  local_mocked_bindings(
+    .sih_r2_fetch = function(...) stop("RJ is not on the mirror"),
+    .sih_download_and_read = function(year, month, uf, ..., type = "RD") {
+      types <<- c(types, type)
+      tibble::tibble(
+        year = as.integer(year),
+        month = as.integer(month),
+        uf_source = uf,
+        ST_BLOQ = "0",
+        DIAG_PRINC = "J18"
+      )
+    }
+  )
+  out <- sih_data(2025, month = 1, uf = "AC", type = "RJ", cache = FALSE)
+  expect_equal(types, "RJ")
+  expect_equal(attr(out, "healthbr_source"), "datasus")
+  expect_equal(out$ST_BLOQ, "0")
+})
+
+test_that("sih_data refuses the mirror alone for RJ", {
+  expect_error(
+    sih_data(2025, month = 1, uf = "AC", type = "RJ", source = "r2"),
+    "not on the healthbr-data mirror"
+  )
+})
+
+test_that("sih_data(type = 'SP') filters diagnosis on SP_CIDPRI and parses SP types", {
+  local_mocked_bindings(
+    .sih_download_and_read = function(year, month, uf, ..., type = "RD") {
+      tibble::tibble(
+        year = as.integer(year),
+        month = as.integer(month),
+        uf_source = uf,
+        SP_CIDPRI = c("I210", "J180"),
+        SP_VALATO = c("10.5", "3"),
+        SP_QTD_ATO = c("1", "2")
+      )
+    }
+  )
+  out <- sih_data(
+    2025,
+    month = 1,
+    uf = "AC",
+    type = "SP",
+    diagnosis = "I21",
+    source = "datasus",
+    cache = FALSE
+  )
+  expect_equal(nrow(out), 1)
+  expect_equal(out$SP_VALATO, 10.5)
+  expect_type(out$SP_QTD_ATO, "integer")
+})

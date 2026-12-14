@@ -2,13 +2,16 @@
 % Please edit documentation in R/sih_r2.R
 \name{sih_status}
 \alias{sih_status}
-\title{Status of the SIH-RD dataset on the healthbr-data R2 mirror}
+\title{Status of the SIH datasets on the healthbr-data R2 mirror}
 \usage{
-sih_status(cache_dir = NULL)
+sih_status(cache_dir = NULL, type = "RD")
 }
 \arguments{
 \item{cache_dir}{Character. Cache directory for the local copy of the
 manifest. Default: the SIH module cache.}
+
+\item{type}{Character. \code{"RD"} (default) or \code{"SP"}. The
+rejected-AIH files (\code{"RJ"}) are not on the mirror.}
 }
 \value{
 A tibble with one row per partition and columns \code{dataset}, \code{year},
@@ -38,6 +41,8 @@ st <- sih_status()
 st[st$uf == "RR" & st$year == 2024, ]
 # when the mirror's manifest was last updated
 attr(st, "last_updated")
+# professional-services files
+sih_status(type = "SP")
 \dontshow{\}) # examplesIf}
 }
 \seealso{

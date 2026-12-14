@@ -4,7 +4,7 @@
 \alias{sih_variables}
 \title{List SIH Variables}
 \usage{
-sih_variables(year = NULL, search = NULL)
+sih_variables(year = NULL, search = NULL, type = "RD")
 }
 \arguments{
 \item{year}{Integer. If provided, returns variables available for that
@@ -12,6 +12,11 @@ specific year (reserved for future use). Default: NULL.}
 
 \item{search}{Character. Optional search term to filter variables by
 name or description. Case-insensitive.}
+
+\item{type}{Character. File type: \code{"RD"} (default), \code{"SP"} or
+\code{"RJ"}. SP lists all 36 columns of the professional-services file;
+RJ lists the RD variables the rejected-AIH file carries plus its three
+\code{ST_*} columns.}
 }
 \value{
 A tibble with columns: variable, description, type, section.
@@ -24,6 +29,7 @@ including descriptions and value types.
 sih_variables()
 sih_variables(search = "diag")
 sih_variables(search = "valor")
+sih_variables(type = "SP")
 }
 \seealso{
 Other sih:

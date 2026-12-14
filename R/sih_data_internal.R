@@ -418,3 +418,197 @@ sih_label_maps <- list(
     "4" = "N\u00e3o informado"
   )
 )
+
+# ============================================================================
+# file types (RD, SP, RJ)
+# ============================================================================
+
+#' SIH file types read by sih_data(type =)
+#'
+#' DATASUS publishes one file per type, UF and billing competence:
+#' RD (approved AIHs, one row per AIH), SP (professional services, one row
+#' per act billed inside an AIH) and RJ (rejected AIHs, RD layout plus three
+#' ST_* columns). `first` is the first competence year of the type;
+#' `r2` says whether the healthbr-data mirror carries it; `ftp_first` is
+#' the first year the FTP fallback reads. RD and SP before 2008 come only
+#' from the mirror; RJ has no mirror and 2006-2007 live in the FTP folder
+#' SIHSUS/199201_200712 (measured on the FTP listing of 2026-12-14: first RJ
+#' file RJ..0604, first SP file SP..9706).
+#' @noRd
+sih_types <- list(
+  RD = list(first = 1992L, r2 = TRUE, ftp_first = 2008L),
+  SP = list(first = 1997L, r2 = TRUE, ftp_first = 2008L),
+  RJ = list(first = 2006L, r2 = FALSE, ftp_first = 2006L)
+)
+
+#' SIH-SP variables metadata (all 36 columns of the SP file)
+#'
+#' From the DATASUS technical note IT_SIHSUS_1603 (SIHSUS/200801_/Doc),
+#' corrected where the files disagree with it (measured on SPAC2501):
+#' SP_AA/SP_MM hold the billing competence, not the admission month; the
+#' note swaps SP_PF_DOC (15 digits, the professional's CNS) and SP_PJ_DOC
+#' (14 digits, a CNPJ); SP_NF arrives with 20 characters, not 8.
+#' @noRd
+sih_sp_variables_metadata <- tibble::tibble(
+  variable = c(
+    # identificacao
+    "SP_NAIH",
+    "SP_U_AIH",
+    "SP_AA",
+    "SP_MM",
+    "SEQUENCIA",
+    "REMESSA",
+    # estabelecimento
+    "SP_GESTOR",
+    "SP_UF",
+    "SP_CNES",
+    "SP_M_HOSP",
+    # paciente
+    "SP_M_PAC",
+    "SP_DES_HOS",
+    "SP_DES_PAC",
+    # internacao
+    "SP_PROCREA",
+    "SP_DTINTER",
+    "SP_DTSAIDA",
+    "SP_CIDPRI",
+    "SP_CIDSEC",
+    # ato
+    "SP_ATOPROF",
+    "SP_QTD_ATO",
+    "SP_QT_PROC",
+    "SP_PTSP",
+    "SP_NF",
+    "SP_COMPLEX",
+    "SERV_CLA",
+    "SP_NUM_PR",
+    "SP_TIPO",
+    "SP_TP_ATO",
+    # profissional
+    "SP_CPFCGC",
+    "SP_PF_CBO",
+    "SP_PF_DOC",
+    "SP_PJ_DOC",
+    # financeiro
+    "SP_VALATO",
+    "IN_TP_VAL",
+    "SP_FINANC",
+    "SP_CO_FAEC"
+  ),
+  description = c(
+    # identificacao
+    "N\u00famero da AIH (liga ao N_AIH do RD)",
+    "Indicador \u00fanico da AIH (1 = conta a AIH uma vez)",
+    "Ano de processamento (compet\u00eancia) da AIH",
+    "M\u00eas de processamento (compet\u00eancia) da AIH",
+    "C\u00f3digo sequencial",
+    "Nome da remessa",
+    # estabelecimento
+    "UF + munic\u00edpio de gest\u00e3o (UF0000 se gest\u00e3o estadual)",
+    "Unidade da Federa\u00e7\u00e3o",
+    "C\u00f3digo CNES do estabelecimento executante",
+    "Munic\u00edpio do estabelecimento executante (IBGE 6 d\u00edgitos)",
+    # paciente
+    "Munic\u00edpio de resid\u00eancia do paciente (IBGE 6 d\u00edgitos)",
+    "Indica UF de resid\u00eancia diferente da UF do estabelecimento",
+    "Indica UF de resid\u00eancia diferente da UF do estabelecimento",
+    # internacao
+    "Procedimento principal realizado na AIH",
+    "Data de interna\u00e7\u00e3o (aaaammdd)",
+    "Data de sa\u00edda (aaaammdd)",
+    "CID principal (CID-10)",
+    "CID secund\u00e1rio (CID-10)",
+    # ato
+    "Procedimento do ato profissional",
+    "Quantidade de atos profissionais",
+    "Quantidade de procedimentos realizados",
+    "Quantidade de pontos",
+    "Nota fiscal da \u00f3rtese/pr\u00f3tese; nos demais atos, data do ato",
+    "Complexidade do ato profissional",
+    "Servi\u00e7o/classifica\u00e7\u00e3o",
+    "Zerado",
+    "Zerado",
+    "Zerado",
+    # profissional
+    "CNES, CPF ou CNPJ do prestador do ato",
+    "CBO do profissional que realizou o ato",
+    "Documento do profissional (CNS, 15 d\u00edgitos)",
+    "Documento da pessoa jur\u00eddica (CNPJ, 14 d\u00edgitos)",
+    # financeiro
+    "Valor do ato profissional",
+    "Tipo de valor (1=SP, 2=SH)",
+    "Tipo de financiamento do ato",
+    "Tipo + subtipo de financiamento FAEC do ato"
+  ),
+  type = c(
+    # identificacao
+    rep("character", 6),
+    # estabelecimento
+    rep("character", 4),
+    # paciente
+    rep("character", 3),
+    # internacao
+    "character",
+    "date_ymd",
+    "date_ymd",
+    "character",
+    "character",
+    # ato
+    "character",
+    "integer",
+    "integer",
+    "integer",
+    rep("character", 6),
+    # profissional
+    rep("character", 4),
+    # financeiro
+    "double",
+    rep("character", 3)
+  ),
+  section = c(
+    rep("identificacao", 6),
+    rep("estabelecimento", 4),
+    rep("paciente", 3),
+    rep("internacao", 5),
+    rep("ato", 10),
+    rep("profissional", 4),
+    rep("financeiro", 4)
+  )
+)
+
+#' Columns only the RJ (rejected AIH) file has
+#'
+#' Measured on RJAC2501 and RJSP2501: the RJ file has the RD layout without
+#' AUD_JUST, SIS_JUST, VAL_*_FED/GES, VAL_UCI, MARCA_UCI, DIAGSEC1-9 and
+#' TPDISEC1-9, plus these three columns. DATASUS publishes no code table for
+#' them.
+#' @noRd
+sih_rj_extra_metadata <- tibble::tibble(
+  variable = c("ST_SITUAC", "ST_BLOQ", "ST_MOT_BLO"),
+  description = c(
+    "Situa\u00e7\u00e3o da AIH (c\u00f3digo sem tabela publicada pelo DATASUS)",
+    "Bloqueio da AIH (c\u00f3digo sem tabela publicada pelo DATASUS)",
+    "Motivo do bloqueio (c\u00f3digo sem tabela publicada pelo DATASUS)"
+  ),
+  type = rep("character", 3),
+  section = rep("rejeicao", 3)
+)
+
+#' SIH-SP dictionary (codes the technical note defines)
+#' @noRd
+sih_sp_dictionary_data <- tibble::tibble(
+  variable = c("IN_TP_VAL", "IN_TP_VAL", "SP_U_AIH", "SP_U_AIH"),
+  description = c(
+    "Tipo de valor",
+    "Tipo de valor",
+    "Indicador \u00fanico da AIH",
+    "Indicador \u00fanico da AIH"
+  ),
+  code = c("1", "2", "1", "0"),
+  label = c(
+    "Servi\u00e7os profissionais (SP)",
+    "Servi\u00e7os hospitalares (SH)",
+    "Linha que conta a AIH",
+    "Demais linhas da mesma AIH"
+  )
+)
