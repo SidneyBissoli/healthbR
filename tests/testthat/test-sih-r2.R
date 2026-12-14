@@ -236,6 +236,149 @@ test_that(".sih_fetch aborts when every source fails", {
   )
 })
 
+test_that(".sih_fetch reads the files the mirror lacks from the FTP", {
+  asked <- NULL
+  local_mocked_bindings(
+    .sih_r2_fetch = function(...) {
+      list(
+        results = list(tibble::tibble(
+          year = 2026L,
+          month = 9L,
+          uf_source = "AL",
+          N_AIH = "1"
+        )),
+        failed_labels = "AC 2026/09"
+      )
+    },
+    .sih_download_loop = function(..., combinations) {
+      asked <<- combinations
+      list(
+        data = tibble::tibble(
+          year = 2026L,
+          month = 9L,
+          uf_source = "AC",
+          N_AIH = "2"
+        ),
+        failed_labels = character(0)
+      )
+    }
+  )
+  expect_warning(
+    res <- .sih_fetch(
+      c("r2", "datasus"),
+      2026,
+      9,
+      c("AC", "AL"),
+      FALSE,
+      tempdir(),
+      NULL
+    ),
+    "missing from source"
+  )
+  # only the missing file goes to the FTP
+  expect_equal(asked$uf, "AC")
+  expect_equal(asked$year, 2026L)
+  expect_equal(asked$month, 9L)
+  expect_equal(sort(res$data$uf_source), c("AC", "AL"))
+  expect_equal(res$source, c("r2", "datasus"))
+  expect_length(res$failed_labels, 0)
+})
+
+test_that(".sih_fetch does not send pre-2008 files to the FTP", {
+  local_mocked_bindings(
+    .sih_r2_fetch = function(...) {
+      list(
+        results = list(tibble::tibble(
+          year = 2007L,
+          month = 1L,
+          uf_source = "AL",
+          N_AIH = "1"
+        )),
+        failed_labels = "AC 2007/01"
+      )
+    },
+    .sih_download_loop = function(...) stop("must not be called")
+  )
+  res <- .sih_fetch(
+    c("r2", "datasus"),
+    2007,
+    1,
+    c("AC", "AL"),
+    FALSE,
+    tempdir(),
+    NULL
+  )
+  expect_equal(res$source, "r2")
+  expect_equal(res$failed_labels, "AC 2007/01")
+})
+
+test_that(".sih_fetch keeps only the requested files of a source", {
+  local_mocked_bindings(
+    .sih_r2_fetch = function(...) {
+      list(
+        results = list(tibble::tibble(
+          year = c(2023L, 2023L),
+          month = c(1L, 2L),
+          uf_source = c("AC", "AC"),
+          N_AIH = c("1", "2")
+        )),
+        failed_labels = character(0)
+      )
+    }
+  )
+  res <- .sih_fetch("r2", 2023, 1, "AC", FALSE, tempdir(), NULL)
+  expect_equal(res$data$N_AIH, "1")
+})
+
+test_that(".sih_r2_fetch reads open or stale partitions again, not from cache", {
+  skip_if_not_installed("arrow")
+  cache <- withr::local_tempdir()
+  ds_name <- "sih_data"
+  part <- function(m, value) {
+    tibble::tibble(
+      year = 2010L,
+      month = m,
+      uf_source = "AC",
+      N_AIH = value
+    )
+  }
+  .cache_append_partitioned(
+    part(1L, "cached"),
+    cache,
+    ds_name,
+    c("uf_source", "year", "month")
+  )
+  .cache_append_partitioned(
+    part(2L, "stale"),
+    cache,
+    ds_name,
+    c("uf_source", "year", "month")
+  )
+  # 2010-02 was cached while open: marked, so it must be read again
+  .cache_mark_preliminary(cache, ds_name, .sih_cache_keys("AC", 2010, 2), TRUE)
+
+  opened <- 0
+  local_mocked_bindings(
+    .r2_open_dataset = function(...) {
+      opened <<- opened + 1
+      tibble::tibble(mes = "02", uf = "AC", N_AIH = "fresh")
+    }
+  )
+  res <- suppressMessages(.sih_r2_fetch(2010, 1:2, "AC", TRUE, cache, NULL))
+  out <- dplyr::bind_rows(res$results)
+  out <- out[order(out$month), ]
+
+  expect_equal(opened, 1)
+  expect_equal(out$N_AIH, c("cached", "fresh"))
+  expect_length(res$failed_labels, 0)
+  # 2010-02 is closed: the fresh copy is cached without the marker
+  expect_false(.cache_is_preliminary(
+    cache,
+    ds_name,
+    .sih_cache_keys("AC", 2010, 2)
+  ))
+})
+
 # ---- live (HEALTHBR_INTEGRATION=true) -----------------------------------------
 
 test_that("sih_data reads one competence from R2 with provenance", {

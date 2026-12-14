@@ -85,10 +85,12 @@ BILLING COMPETENCE of the AIH (the month the account was processed),
 not the admission date, which is \code{DT_INTER}; \code{uf_source} is the state
 of the hospital, not of the patient's residence (\code{MUNIC_RES}).
 Two attributes record where the data came from:
-\code{attr(x, "healthbr_source")} (\code{"r2"} or \code{"datasus"}) and,
-for the mirror, \code{attr(x, "healthbr_provenance")}, a tibble with one
-row per source file read (competence, UF, DATASUS URL, MD5, size,
-record count and processing timestamp) -- see \code{\link[=sih_status]{sih_status()}}.
+\code{attr(x, "healthbr_source")} (\code{"r2"}, \code{"datasus"}, or
+\code{c("r2", "datasus")} when the mirror lacked some files and they
+were read from the FTP) and, when the mirror served rows,
+\code{attr(x, "healthbr_provenance")}, a tibble with one row per mirror
+file (competence, UF, DATASUS URL, MD5, size, record count and
+processing timestamp) -- see \code{\link[=sih_status]{sih_status()}}.
 }
 \description{
 Returns hospital admission microdata (SIH-RD, "AIH reduzida").
@@ -110,7 +112,33 @@ partition \verb{sih/rd/ano=YYYY/mes=MM/uf=XX/}, all columns as character, and
 publishes a manifest with the MD5 and size of every source file. Reading
 from it needs no decompression and transfers only the columns actually
 used. The FTP path downloads the \code{.dbc} (decompressed internally with
-vendored C code from the blast library; no external dependencies).
+vendored C code from the blast library; no external dependencies). A file
+the mirror does not have yet (it is updated weekly) is read from the FTP,
+from 2008 on.
+}
+
+\subsection{Recent competences change}{
+
+DATASUS rewrites each file every month for about 13 months after its
+competence, adding late AIHs and revising values (measured in December
+2026: Amazonas 2026-09 went from 19,722 to 21,983 AIHs in one rewrite).
+Files of the last 14 competences are therefore never served from the
+local cache: they are read again from the source on every call, and the
+copy cached once the competence closes is kept. The mirror follows the
+FTP weekly, so for the newest competences \code{source = "datasus"} can be a
+few days ahead of it.
+}
+
+\subsection{Counting like TabNet}{
+
+Each row is one approved AIH ("AIH pagas" in TabNet). TabNet's
+"Internacoes" excludes long-stay continuation AIHs (\code{IDENT == "5"}):
+count \code{IDENT != "5"} to reproduce it. "Valor total" is the sum of
+\code{VAL_TOT}, in the currency of the competence (cruzeiros in 1992, not
+deflated). By state, TabNet's "local de internacao" tables match
+\code{uf_source}. Measured against TabNet for AC, AM and SE in 1992-01,
+1995-06, 2000-12, 2007-07, 2008-01, 2012-06, 2019-03, 2023-07 and
+2025-01: equal counts and values.
 }
 
 \subsection{Competence versus admission date}{
