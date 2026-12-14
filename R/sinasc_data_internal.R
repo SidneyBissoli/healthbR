@@ -28,11 +28,36 @@ sinasc_exterior_first_year <- 2014L
 #' `sinasc_variables()`, which covers the current layout.
 #' @noRd
 sinasc_columns_1994_1995 <- c(
-  "contador", "CARTORIO", "DATA_CART", "LOCAL_OCOR", "MUNI_OCOR",
-  "CRS_OCOR", "ESTAB_OCOR", "DATA_NASC", "SEXO", "PESO", "RACCOR", "ETNIA",
-  "APGAR1", "APGAR5", "GESTACAO", "TIPO_GRAV", "TIPO_PARTO", "PRE_NATAL",
-  "IDADE_MAE", "INSTR_MAE", "AREA", "BAIRRO_MAE", "MUNI_MAE", "CRS_MAE",
-  "FIL_VIVOS", "FIL_MORTOS", "FIL_ABORT", "NUM_EXPORT", "CRITICA", "UFINFORM"
+  "contador",
+  "CARTORIO",
+  "DATA_CART",
+  "LOCAL_OCOR",
+  "MUNI_OCOR",
+  "CRS_OCOR",
+  "ESTAB_OCOR",
+  "DATA_NASC",
+  "SEXO",
+  "PESO",
+  "RACCOR",
+  "ETNIA",
+  "APGAR1",
+  "APGAR5",
+  "GESTACAO",
+  "TIPO_GRAV",
+  "TIPO_PARTO",
+  "PRE_NATAL",
+  "IDADE_MAE",
+  "INSTR_MAE",
+  "AREA",
+  "BAIRRO_MAE",
+  "MUNI_MAE",
+  "CRS_MAE",
+  "FIL_VIVOS",
+  "FIL_MORTOS",
+  "FIL_ABORT",
+  "NUM_EXPORT",
+  "CRITICA",
+  "UFINFORM"
 )
 
 # ============================================================================
@@ -257,25 +282,25 @@ sinasc_variables_metadata <- tibble::tibble(
 sinasc_variables_metadata <- dplyr::bind_rows(
   sinasc_variables_metadata,
   tibble::tribble(
-    ~variable, ~description, ~type, ~section,
-    "DTNASCMAE", "Data de nascimento da m\u00e3e (ddmmaaaa)", "date_dmy", "materna",
-    "NATURALMAE", "Naturalidade da m\u00e3e (8 + c\u00f3digo da UF se nascida no Brasil; c\u00f3digo do pa\u00eds se estrangeira)", "character", "materna",
-    "CODUFNATU", "UF de naturalidade da m\u00e3e (c\u00f3digo IBGE)", "character", "materna",
-    "ESCMAEAGR1", "Escolaridade da m\u00e3e 2010 agregada (00=Sem escolaridade a 08=Superior completo; 09=Ignorado; 10-12=incompleto ou inespec\u00edfico)", "character", "materna",
-    "QTDGESTANT", "N\u00famero de gesta\u00e7\u00f5es anteriores", "integer", "materna",
-    "QTDPARTNOR", "N\u00famero de partos vaginais anteriores", "integer", "materna",
-    "QTDPARTCES", "N\u00famero de partos ces\u00e1reos anteriores", "integer", "materna",
-    "PARIDADE", "Paridade, calculada pelo sistema (0=Nul\u00edpara, 1=Mult\u00edpara, 9=Ignorado)", "character", "materna",
-    "IDADEPAI", "Idade do pai (anos)", "integer", "paterna",
-    "DTULTMENST", "Data da \u00faltima menstrua\u00e7\u00e3o, DUM (ddmmaaaa)", "date_dmy", "gestacao",
-    "TPMETESTIM", "M\u00e9todo para estimar as semanas de gesta\u00e7\u00e3o (1=Exame f\u00edsico, 2=Outro m\u00e9todo, 9=Ignorado)", "character", "gestacao",
-    "CONSPRENAT", "N\u00famero de consultas de pr\u00e9-natal", "integer", "gestacao",
-    "TPAPRESENT", "Apresenta\u00e7\u00e3o do rec\u00e9m-nascido (1=Cef\u00e1lica, 2=P\u00e9lvica ou pod\u00e1lica, 3=Transversa, 9=Ignorado)", "character", "parto",
-    "CODPAISRES", "Pa\u00eds de resid\u00eancia da m\u00e3e (c\u00f3digo)", "character", "localizacao",
-    "DTDECLARAC", "Data do preenchimento da declara\u00e7\u00e3o (ddmmaaaa)", "date_dmy", "administrativa",
-    "DTRECORIGA", "Data de recebimento original, calculada pelo sistema (ddmmaaaa)", "date_dmy", "administrativa",
-    "VERSAOSIST", "Vers\u00e3o do sistema", "character", "administrativa",
-    "CONTADOR", "Contador sequencial do registro (campo interno)", "character", "administrativa"
+    ~variable    , ~description                                                                                                                              , ~type       , ~section         ,
+    "DTNASCMAE"  , "Data de nascimento da m\u00e3e (ddmmaaaa)"                                                                                               , "date_dmy"  , "materna"        ,
+    "NATURALMAE" , "Naturalidade da m\u00e3e (8 + c\u00f3digo da UF se nascida no Brasil; c\u00f3digo do pa\u00eds se estrangeira)"                          , "character" , "materna"        ,
+    "CODUFNATU"  , "UF de naturalidade da m\u00e3e (c\u00f3digo IBGE)"                                                                                       , "character" , "materna"        ,
+    "ESCMAEAGR1" , "Escolaridade da m\u00e3e 2010 agregada (00=Sem escolaridade a 08=Superior completo; 09=Ignorado; 10-12=incompleto ou inespec\u00edfico)" , "character" , "materna"        ,
+    "QTDGESTANT" , "N\u00famero de gesta\u00e7\u00f5es anteriores"                                                                                           , "integer"   , "materna"        ,
+    "QTDPARTNOR" , "N\u00famero de partos vaginais anteriores"                                                                                               , "integer"   , "materna"        ,
+    "QTDPARTCES" , "N\u00famero de partos ces\u00e1reos anteriores"                                                                                          , "integer"   , "materna"        ,
+    "PARIDADE"   , "Paridade, calculada pelo sistema (0=Nul\u00edpara, 1=Mult\u00edpara, 9=Ignorado)"                                                        , "character" , "materna"        ,
+    "IDADEPAI"   , "Idade do pai (anos)"                                                                                                                     , "integer"   , "paterna"        ,
+    "DTULTMENST" , "Data da \u00faltima menstrua\u00e7\u00e3o, DUM (ddmmaaaa)"                                                                               , "date_dmy"  , "gestacao"       ,
+    "TPMETESTIM" , "M\u00e9todo para estimar as semanas de gesta\u00e7\u00e3o (1=Exame f\u00edsico, 2=Outro m\u00e9todo, 9=Ignorado)"                        , "character" , "gestacao"       ,
+    "CONSPRENAT" , "N\u00famero de consultas de pr\u00e9-natal"                                                                                              , "integer"   , "gestacao"       ,
+    "TPAPRESENT" , "Apresenta\u00e7\u00e3o do rec\u00e9m-nascido (1=Cef\u00e1lica, 2=P\u00e9lvica ou pod\u00e1lica, 3=Transversa, 9=Ignorado)"               , "character" , "parto"          ,
+    "CODPAISRES" , "Pa\u00eds de resid\u00eancia da m\u00e3e (c\u00f3digo)"                                                                                  , "character" , "localizacao"    ,
+    "DTDECLARAC" , "Data do preenchimento da declara\u00e7\u00e3o (ddmmaaaa)"                                                                                , "date_dmy"  , "administrativa" ,
+    "DTRECORIGA" , "Data de recebimento original, calculada pelo sistema (ddmmaaaa)"                                                                         , "date_dmy"  , "administrativa" ,
+    "VERSAOSIST" , "Vers\u00e3o do sistema"                                                                                                                  , "character" , "administrativa" ,
+    "CONTADOR"   , "Contador sequencial do registro (campo interno)"                                                                                         , "character" , "administrativa"
   )
 )
 sinasc_variables_metadata <- sinasc_variables_metadata[

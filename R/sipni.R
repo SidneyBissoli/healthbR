@@ -513,7 +513,7 @@
 
 #' Stream the national CSV through arrow and return the requested UF
 #'
-#' Nothing of the file is materialised in R: the CSV is re-encoded to UTF-8
+#' Nothing of the file is materialized in R: the CSV is re-encoded to UTF-8
 #' into pieces of ~256 MB (see `.sipni_csv_to_utf8()`, which removes the
 #' latin1 original), then with `cache = TRUE` arrow scans one piece at a
 #' time and appends it to the hive-partitioned parquet dataset (one

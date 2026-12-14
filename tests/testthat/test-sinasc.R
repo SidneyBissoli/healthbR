@@ -150,18 +150,67 @@ test_that("sinasc_dictionary CONSULTAS has correct categories", {
 test_that("sinasc_variables describes every column of the current files", {
   # columns of the 2024 files (SE), measured on 2026-12-11
   file_cols <- c(
-    "ORIGEM", "CODESTAB", "CODMUNNASC", "LOCNASC", "IDADEMAE", "ESTCIVMAE",
-    "ESCMAE", "CODOCUPMAE", "QTDFILVIVO", "QTDFILMORT", "CODMUNRES",
-    "GESTACAO", "GRAVIDEZ", "PARTO", "CONSULTAS", "DTNASC", "HORANASC",
-    "SEXO", "APGAR1", "APGAR5", "RACACOR", "PESO", "IDANOMAL", "DTCADASTRO",
-    "CODANOMAL", "NUMEROLOTE", "VERSAOSIST", "DTRECEBIM", "DIFDATA",
-    "DTRECORIGA", "NATURALMAE", "CODMUNNATU", "CODUFNATU", "ESCMAE2010",
-    "SERIESCMAE", "DTNASCMAE", "RACACORMAE", "QTDGESTANT", "QTDPARTNOR",
-    "QTDPARTCES", "IDADEPAI", "DTULTMENST", "SEMAGESTAC", "TPMETESTIM",
-    "CONSPRENAT", "MESPRENAT", "TPAPRESENT", "STTRABPART", "STCESPARTO",
-    "TPNASCASSI", "TPFUNCRESP", "TPDOCRESP", "DTDECLARAC", "ESCMAEAGR1",
-    "STDNEPIDEM", "STDNNOVA", "CODPAISRES", "TPROBSON", "PARIDADE",
-    "KOTELCHUCK", "CONTADOR"
+    "ORIGEM",
+    "CODESTAB",
+    "CODMUNNASC",
+    "LOCNASC",
+    "IDADEMAE",
+    "ESTCIVMAE",
+    "ESCMAE",
+    "CODOCUPMAE",
+    "QTDFILVIVO",
+    "QTDFILMORT",
+    "CODMUNRES",
+    "GESTACAO",
+    "GRAVIDEZ",
+    "PARTO",
+    "CONSULTAS",
+    "DTNASC",
+    "HORANASC",
+    "SEXO",
+    "APGAR1",
+    "APGAR5",
+    "RACACOR",
+    "PESO",
+    "IDANOMAL",
+    "DTCADASTRO",
+    "CODANOMAL",
+    "NUMEROLOTE",
+    "VERSAOSIST",
+    "DTRECEBIM",
+    "DIFDATA",
+    "DTRECORIGA",
+    "NATURALMAE",
+    "CODMUNNATU",
+    "CODUFNATU",
+    "ESCMAE2010",
+    "SERIESCMAE",
+    "DTNASCMAE",
+    "RACACORMAE",
+    "QTDGESTANT",
+    "QTDPARTNOR",
+    "QTDPARTCES",
+    "IDADEPAI",
+    "DTULTMENST",
+    "SEMAGESTAC",
+    "TPMETESTIM",
+    "CONSPRENAT",
+    "MESPRENAT",
+    "TPAPRESENT",
+    "STTRABPART",
+    "STCESPARTO",
+    "TPNASCASSI",
+    "TPFUNCRESP",
+    "TPDOCRESP",
+    "DTDECLARAC",
+    "ESCMAEAGR1",
+    "STDNEPIDEM",
+    "STDNNOVA",
+    "CODPAISRES",
+    "TPROBSON",
+    "PARIDADE",
+    "KOTELCHUCK",
+    "CONTADOR"
   )
   vars <- sinasc_variables()
   expect_setequal(setdiff(file_cols, vars$variable), character(0))
@@ -208,7 +257,11 @@ test_that(".sinasc_build_ftp_url builds the files of mothers living abroad", {
   prelim <- sinasc_years("preliminary")[1]
   expect_match(
     .sinasc_build_ftp_url(prelim, "EX"),
-    stringr::str_c("/PRELIM/DNRES/DNEX", sprintf("%02d", prelim %% 100), "\\.dbc$")
+    stringr::str_c(
+      "/PRELIM/DNRES/DNEX",
+      sprintf("%02d", prelim %% 100),
+      "\\.dbc$"
+    )
   )
   expect_error(.sinasc_build_ftp_url(2013, "EX"), "2014")
 })
