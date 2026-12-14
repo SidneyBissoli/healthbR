@@ -234,6 +234,23 @@ sih_r2_status_cols <- c(
       dataset_name,
       c("year", "month", "uf_source")
     )
+    # a partition written while its competence was open is stale
+    if (nrow(combos) > 0) {
+      keep <- vapply(
+        seq_len(nrow(combos)),
+        function(i) {
+          .sih_cache_servable(
+            cache_dir,
+            dataset_name,
+            combos$uf_source[i],
+            combos$year[i],
+            combos$month[i]
+          )
+        },
+        logical(1)
+      )
+      combos <- combos[keep, , drop = FALSE]
+    }
     if (nrow(combos) > 0) {
       have <- dplyr::inner_join(
         wanted,
@@ -252,9 +269,11 @@ sih_r2_status_cols <- c(
             .data$uf_source %in% !!unique(have$uf_source)
           ) |>
           dplyr::collect()
+        # trim to the servable combinations, not to the whole request: the
+        # per-column filter above also matches stale (marked) partitions
         cached <- .r2_trim_to_wanted(
           cached,
-          wanted,
+          have,
           c("year", "month", "uf_source")
         )
         cached <- .sipni_front_cols(cached, c("year", "month", "uf_source"))
@@ -322,6 +341,7 @@ sih_r2_status_cols <- c(
           dataset_name,
           c("uf_source", "year", "month")
         )
+        .sih_cache_mark(cache_dir, dataset_name, got_ufs, y, m)
       }
       results <- c(results, list(df))
     }

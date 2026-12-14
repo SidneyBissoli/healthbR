@@ -1,5 +1,27 @@
 # healthbR 0.4.0.9000
 
+## SIH: recent competences no longer served stale from the cache (important)
+
+* DATASUS rewrites each SIH file every month for about 13 months after its
+  competence, adding late AIHs and revising values: in the rewrite of
+  2026-12-12, Amazonas 2026-09 went from 19,722 to 21,983 AIHs (+11%) and
+  R$ 1.0 million more, and Sergipe 2026-09 kept its rows with values
+  revised. `sih_data()` served any cached competence forever, from the FTP
+  and from the mirror, so a recent competence read once kept its first
+  version. Files of the last 14 competences are now read again from the
+  source on every call; a copy cached while the competence was open is
+  read again once it closes, and only then served from the cache.
+* A file missing from the mirror (it follows the FTP weekly) was dropped
+  from the result with a "1 file failed to download" warning, even when
+  the FTP had it, unless the mirror returned nothing at all. Each missing
+  file is now read from the FTP (2008 on), and
+  `attr(x, "healthbr_source")` is `c("r2", "datasus")` when both served.
+* `?sih_data` documents how to count like TabNet: each row is one approved
+  AIH ("AIH pagas"); "Internacoes" excludes long-stay continuation AIHs
+  (`IDENT == "5"`); "Valor total" is the sum of `VAL_TOT`, in the currency
+  of the competence. Checked against TabNet for Acre, Amazonas and Sergipe
+  in nine competences from 1992 to 2025: equal counts and values.
+
 ## Code filters ignored with `lazy = TRUE` (important)
 
 * With `lazy = TRUE`, `sim_data(cause = ...)`, `sih_data(diagnosis = ...)`,

@@ -748,3 +748,114 @@ test_that("sih_data parse=TRUE converts types via mock", {
   expect_type(result$DIAS_PERM, "integer")
   expect_type(result$SEXO, "character")
 })
+
+# --- open competences (DATASUS rewrites each file for ~13 months) ---
+
+test_that(".sih_competence_open covers the last 14 competences", {
+  today <- as.Date("2026-12-14")
+  expect_true(.sih_competence_open(2026, 12, today))
+  expect_true(.sih_competence_open(2025, 11, today))
+  expect_true(.sih_competence_open(2025, 10, today))
+  expect_false(.sih_competence_open(2025, 9, today))
+  expect_false(.sih_competence_open(2008, 1, today))
+  expect_equal(
+    .sih_competence_open(c(2025, 2025), c(9, 10), today),
+    c(FALSE, TRUE)
+  )
+})
+
+test_that(".sih_download_and_read never serves an open competence from cache", {
+  skip_if_not_installed("arrow")
+  cache <- withr::local_tempdir()
+  reads <- 0
+  local_mocked_bindings(
+    .datasus_download = function(url, dest, ...) {
+      writeBin(as.raw(rep(1L, 200L)), dest)
+    },
+    .read_dbc = function(...) {
+      reads <<- reads + 1
+      tibble::tibble(N_AIH = as.character(reads))
+    }
+  )
+  now <- Sys.Date()
+  y <- as.integer(format(now, "%Y"))
+  m <- as.integer(format(now, "%m"))
+
+  first <- suppressMessages(.sih_download_and_read(y, m, "AC", TRUE, cache))
+  second <- suppressMessages(.sih_download_and_read(y, m, "AC", TRUE, cache))
+  expect_equal(reads, 2)
+  expect_equal(second$N_AIH, "2")
+  expect_true(.cache_is_preliminary(
+    cache,
+    "sih_data",
+    .sih_cache_keys("AC", y, m)
+  ))
+})
+
+test_that(".sih_download_and_read serves a closed competence from cache", {
+  skip_if_not_installed("arrow")
+  cache <- withr::local_tempdir()
+  reads <- 0
+  local_mocked_bindings(
+    .datasus_download = function(url, dest, ...) {
+      writeBin(as.raw(rep(1L, 200L)), dest)
+    },
+    .read_dbc = function(...) {
+      reads <<- reads + 1
+      tibble::tibble(N_AIH = as.character(reads))
+    }
+  )
+  suppressMessages(.sih_download_and_read(2010, 2, "AC", TRUE, cache))
+  again <- suppressMessages(.sih_download_and_read(2010, 2, "AC", TRUE, cache))
+  expect_equal(reads, 1)
+  expect_equal(again$N_AIH, "1")
+})
+
+test_that(".sih_download_and_read reads again a partition cached while open", {
+  skip_if_not_installed("arrow")
+  cache <- withr::local_tempdir()
+  .cache_append_partitioned(
+    tibble::tibble(year = 2010L, month = 2L, uf_source = "AC", N_AIH = "old"),
+    cache,
+    "sih_data",
+    c("uf_source", "year", "month")
+  )
+  keys <- .sih_cache_keys("AC", 2010, 2)
+  .cache_mark_preliminary(cache, "sih_data", keys, TRUE)
+  local_mocked_bindings(
+    .datasus_download = function(url, dest, ...) {
+      writeBin(as.raw(rep(1L, 200L)), dest)
+    },
+    .read_dbc = function(...) tibble::tibble(N_AIH = "new")
+  )
+  out <- suppressMessages(.sih_download_and_read(2010, 2, "AC", TRUE, cache))
+  expect_equal(out$N_AIH, "new")
+  expect_false(.cache_is_preliminary(cache, "sih_data", keys))
+  cached <- .cache_read_partition(cache, "sih_data", keys)
+  expect_equal(cached$N_AIH, "new")
+})
+
+test_that(".sih_download_loop reads an explicit list of files", {
+  local_mocked_bindings(
+    .sih_download_and_read = function(year, month, uf, ...) {
+      tibble::tibble(
+        year = as.integer(year),
+        month = as.integer(month),
+        uf_source = uf
+      )
+    }
+  )
+  combos <- data.frame(
+    year = c(2026L, 2025L),
+    month = c(9L, 1L),
+    uf = c("AC", "RR"),
+    stringsAsFactors = FALSE
+  )
+  res <- .sih_download_loop(
+    cache = FALSE,
+    cache_dir = tempdir(),
+    combinations = combos
+  )
+  expect_equal(nrow(res$data), 2)
+  expect_equal(sort(res$data$uf_source), c("AC", "RR"))
+})

@@ -74,6 +74,61 @@
 }
 
 
+# DATASUS rewrites every RD file once a month for about 13 months after its
+# competence: measured on the FTP listing of 2026-12-14, competence 2023-01
+# was last rewritten in 2024-02, 2024-12 in 2026-01 and 2025-10 in 2026-11.
+# A rewrite adds late AIHs and revises values (AM 2026-09: 19,722 rows on
+# 2026-12-01, 21,983 after the rewrite of 2026-12-12). One month of margin.
+sih_open_months <- 14L
+
+#' Is a SIH competence still being rewritten by DATASUS?
+#'
+#' @param year,month Integer competence.
+#' @param today Date used as "now" (injectable for tests).
+#' @return Logical, vectorised over `year` and `month`.
+#' @noRd
+.sih_competence_open <- function(year, month, today = Sys.Date()) {
+  now <- as.integer(format(today, "%Y")) * 12L + as.integer(format(today, "%m"))
+  competence <- as.integer(year) * 12L + as.integer(month)
+  now - competence <= sih_open_months
+}
+
+#' Partition keys of one SIH file in the cache (order of the partitioning)
+#' @noRd
+.sih_cache_keys <- function(uf, year, month) {
+  list(uf_source = uf, year = as.integer(year), month = as.integer(month))
+}
+
+#' Can a cached SIH partition be served?
+#'
+#' A partition written while its competence was open carries the
+#' `.preliminary` marker and is never served: it is read again from the
+#' source, and the copy written once the competence closes is unmarked.
+#' @noRd
+.sih_cache_servable <- function(cache_dir, dataset_name, uf, year, month) {
+  !.cache_is_preliminary(
+    cache_dir,
+    dataset_name,
+    .sih_cache_keys(uf, year, month)
+  )
+}
+
+#' Mark the cached partitions of the given files as open or closed
+#' @noRd
+.sih_cache_mark <- function(cache_dir, dataset_name, ufs, year, month) {
+  open <- .sih_competence_open(year, month)
+  for (uf in ufs) {
+    .cache_mark_preliminary(
+      cache_dir,
+      dataset_name,
+      .sih_cache_keys(uf, year, month),
+      open
+    )
+  }
+  invisible(NULL)
+}
+
+
 #' Download and read a SIH .dbc file for one UF/year/month
 #'
 #' Returns a tibble with `year`, `month`, and `uf_source` columns already added.
@@ -94,11 +149,19 @@
   target_month <- as.integer(month)
   target_uf <- uf
 
-  # 1. check partitioned cache first (preferred path)
+  # 1. check partitioned cache first (preferred path); a partition written
+  # while its competence was open is stale, so it is downloaded again
   if (
     isTRUE(cache) &&
       .has_arrow() &&
-      .has_partitioned_cache(cache_dir, dataset_name)
+      .has_partitioned_cache(cache_dir, dataset_name) &&
+      .sih_cache_servable(
+        cache_dir,
+        dataset_name,
+        target_uf,
+        target_year,
+        target_month
+      )
   ) {
     cached <- .cache_read_partition(
       cache_dir,
@@ -150,6 +213,13 @@
       cache_dir,
       dataset_name,
       c("uf_source", "year", "month")
+    )
+    .sih_cache_mark(
+      cache_dir,
+      dataset_name,
+      target_uf,
+      target_year,
+      target_month
     )
   }
 
@@ -334,14 +404,27 @@ sih_dictionary <- function(variable = NULL) {
 }
 
 
+#' @param combinations Optional data frame with columns `year`, `month` and
+#'   `uf`: the exact files to read, used when only part of a request is
+#'   missing (the mirror lacked some files). Default: every combination of
+#'   `year`, `month` and `target_ufs`.
 #' @noRd
-.sih_download_loop <- function(year, month, target_ufs, cache, cache_dir) {
-  combinations <- expand.grid(
-    year = year,
-    month = month,
-    uf = target_ufs,
-    stringsAsFactors = FALSE
-  )
+.sih_download_loop <- function(
+  year = NULL,
+  month = NULL,
+  target_ufs = NULL,
+  cache,
+  cache_dir,
+  combinations = NULL
+) {
+  if (is.null(combinations)) {
+    combinations <- expand.grid(
+      year = year,
+      month = month,
+      uf = target_ufs,
+      stringsAsFactors = FALSE
+    )
+  }
 
   n_combos <- nrow(combinations)
   if (n_combos > 1) {
@@ -395,13 +478,47 @@ sih_dictionary <- function(variable = NULL) {
 }
 
 
+#' Labels of SIH files ("AC 2023/01") from a combinations data frame
+#' @noRd
+.sih_combo_labels <- function(combos) {
+  if (nrow(combos) == 0) {
+    return(character(0))
+  }
+  paste(combos$uf, paste0(combos$year, "/", sprintf("%02d", combos$month)))
+}
+
+#' Combinations data frame from SIH file labels ("AC 2023/01")
+#' @noRd
+.sih_labels_to_combos <- function(labels) {
+  ym <- sub("^\\S+ ", "", labels)
+  data.frame(
+    year = as.integer(substr(ym, 1, 4)),
+    month = as.integer(substr(ym, 6, 7)),
+    uf = sub(" .*$", "", labels),
+    stringsAsFactors = FALSE
+  )
+}
+
+#' Which files can a source serve? The FTP folder starts in 2008.
+#' @noRd
+.sih_source_reaches <- function(source, combos) {
+  if (identical(source, "datasus")) {
+    combos$year >= 2008L
+  } else {
+    rep(TRUE, nrow(combos))
+  }
+}
+
 #' Fetch SIH data through the source priority chain
 #'
-#' Tries each source in order ("r2" = healthbr-data mirror, "datasus" = FTP)
-#' and returns the first that yields rows, warning about the fallback.
+#' Tries each source in order ("r2" = healthbr-data mirror, "datasus" = FTP).
+#' Each source is asked only for the files the previous ones did not serve,
+#' so a file missing from the mirror is read from the FTP instead of being
+#' dropped from the result.
 #'
-#' @return list(data = tibble, failed_labels = character, source = character
-#'   or NA if every source failed).
+#' @return list(data = tibble, failed_labels = character (files no source
+#'   served), source = character vector of the sources that served rows, in
+#'   order).
 #' @noRd
 .sih_fetch <- function(
   sources,
@@ -412,24 +529,43 @@ sih_dictionary <- function(variable = NULL) {
   cache_dir,
   creds
 ) {
-  empty <- list(
-    data = tibble::tibble(),
-    failed_labels = character(0),
-    source = NA_character_
+  todo <- expand.grid(
+    year = as.integer(year),
+    month = as.integer(month),
+    uf = target_ufs,
+    stringsAsFactors = FALSE
   )
-  last <- empty
+  served <- list()
+  used <- character(0)
+
   for (i in seq_along(sources)) {
     s <- sources[i]
+    reach <- .sih_source_reaches(s, todo)
+    if (!any(reach)) {
+      next
+    }
+    ask <- todo[reach, , drop = FALSE]
     res <- tryCatch(
       {
         if (s == "r2") {
-          r <- .sih_r2_fetch(year, month, target_ufs, cache, cache_dir, creds)
+          r <- .sih_r2_fetch(
+            unique(ask$year),
+            unique(ask$month),
+            unique(ask$uf),
+            cache,
+            cache_dir,
+            creds
+          )
           list(
             data = dplyr::bind_rows(r$results),
             failed_labels = r$failed_labels
           )
         } else {
-          .sih_download_loop(year, month, target_ufs, cache, cache_dir)
+          .sih_download_loop(
+            cache = cache,
+            cache_dir = cache_dir,
+            combinations = ask
+          )
         }
       },
       error = function(e) {
@@ -438,26 +574,62 @@ sih_dictionary <- function(variable = NULL) {
       }
     )
 
-    if (!is.null(res) && nrow(res$data) > 0) {
-      res$source <- s
-      return(res)
+    # keep only what was asked: a source asked for a grid may return more
+    asked <- .sih_combo_labels(ask)
+    got_rows <- !is.null(res) && nrow(res$data) > 0
+    if (got_rows) {
+      d <- res$data
+      d <- d[
+        .sih_combo_labels(data.frame(
+          year = d$year,
+          month = d$month,
+          uf = d$uf_source
+        )) %in%
+          asked,
+        ,
+        drop = FALSE
+      ]
+      if (nrow(d) > 0) {
+        served <- c(served, list(d))
+        used <- c(used, s)
+      }
     }
-    if (!is.null(res)) {
-      last <- res
+    missing <- if (is.null(res)) {
+      ask
+    } else {
+      .sih_labels_to_combos(intersect(res$failed_labels, asked))
     }
-    if (i < length(sources)) {
+    todo <- rbind(todo[!reach, , drop = FALSE], missing)
+    if (nrow(todo) == 0 || i == length(sources)) {
+      next
+    }
+
+    nxt <- sources[i + 1]
+    n_next <- sum(.sih_source_reaches(nxt, todo))
+    if (n_next == 0) {
+      next
+    }
+    if (got_rows) {
       cli::cli_warn(c(
-        "!" = "No data from source {.val {s}}; falling back to {.val {sources[i + 1]}}."
+        "!" = "{n_next} file{?s} missing from source {.val {s}}; reading {?it/them} from {.val {nxt}}."
+      ))
+    } else {
+      cli::cli_warn(c(
+        "!" = "No data from source {.val {s}}; falling back to {.val {nxt}}."
       ))
     }
   }
-  if (nrow(last$data) == 0) {
+
+  if (length(served) == 0) {
     cli::cli_abort(
       "No data could be downloaded for the requested year(s)/month(s)/UF(s)."
     )
   }
-  last$source <- NA_character_
-  last
+  list(
+    data = dplyr::bind_rows(served),
+    failed_labels = .sih_combo_labels(todo),
+    source = used
+  )
 }
 
 
@@ -526,10 +698,12 @@ sih_dictionary <- function(variable = NULL) {
 #'   not the admission date, which is `DT_INTER`; `uf_source` is the state
 #'   of the hospital, not of the patient's residence (`MUNIC_RES`).
 #'   Two attributes record where the data came from:
-#'   \code{attr(x, "healthbr_source")} (\code{"r2"} or \code{"datasus"}) and,
-#'   for the mirror, \code{attr(x, "healthbr_provenance")}, a tibble with one
-#'   row per source file read (competence, UF, DATASUS URL, MD5, size,
-#'   record count and processing timestamp) -- see [sih_status()].
+#'   \code{attr(x, "healthbr_source")} (\code{"r2"}, \code{"datasus"}, or
+#'   \code{c("r2", "datasus")} when the mirror lacked some files and they
+#'   were read from the FTP) and, when the mirror served rows,
+#'   \code{attr(x, "healthbr_provenance")}, a tibble with one row per mirror
+#'   file (competence, UF, DATASUS URL, MD5, size, record count and
+#'   processing timestamp) -- see [sih_status()].
 #'
 #' @details
 #' ## Sources
@@ -538,7 +712,29 @@ sih_dictionary <- function(variable = NULL) {
 #' publishes a manifest with the MD5 and size of every source file. Reading
 #' from it needs no decompression and transfers only the columns actually
 #' used. The FTP path downloads the `.dbc` (decompressed internally with
-#' vendored C code from the blast library; no external dependencies).
+#' vendored C code from the blast library; no external dependencies). A file
+#' the mirror does not have yet (it is updated weekly) is read from the FTP,
+#' from 2008 on.
+#'
+#' ## Recent competences change
+#' DATASUS rewrites each file every month for about 13 months after its
+#' competence, adding late AIHs and revising values (measured in December
+#' 2026: Amazonas 2026-09 went from 19,722 to 21,983 AIHs in one rewrite).
+#' Files of the last 14 competences are therefore never served from the
+#' local cache: they are read again from the source on every call, and the
+#' copy cached once the competence closes is kept. The mirror follows the
+#' FTP weekly, so for the newest competences `source = "datasus"` can be a
+#' few days ahead of it.
+#'
+#' ## Counting like TabNet
+#' Each row is one approved AIH ("AIH pagas" in TabNet). TabNet's
+#' "Internacoes" excludes long-stay continuation AIHs (`IDENT == "5"`):
+#' count `IDENT != "5"` to reproduce it. "Valor total" is the sum of
+#' `VAL_TOT`, in the currency of the competence (cruzeiros in 1992, not
+#' deflated). By state, TabNet's "local de internacao" tables match
+#' `uf_source`. Measured against TabNet for AC, AM and SE in 1992-01,
+#' 1995-06, 2000-12, 2007-07, 2008-01, 2012-06, 2019-03, 2023-07 and
+#' 2025-01: equal counts and values.
 #'
 #' ## Competence versus admission date
 #' A file of competence `2023-01` holds the admissions billed in January
@@ -719,7 +915,7 @@ sih_data <- function(
   # record the source that served the data + manifest provenance (mirror)
   if (is.data.frame(out)) {
     attr(out, "healthbr_source") <- dl$source
-    if (identical(dl$source, "r2")) {
+    if ("r2" %in% dl$source) {
       prov <- .sih_r2_provenance(year, month, target_ufs, cache_dir_resolved)
       if (!is.null(prov)) attr(out, "healthbr_provenance") <- prov
     }
