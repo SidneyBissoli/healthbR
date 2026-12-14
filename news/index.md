@@ -295,7 +295,7 @@ and after, compared with
   the whole file it reads ahead of the writers without bound) and each
   piece is streamed by arrow into the partitioned cache, one partition
   per UF, and the requested state is read back from there: no row of the
-  national file is materialised in R, whatever its size. The cache still
+  national file is materialized in R, whatever its size. The cache still
   ends up with all 27 UFs of the month (a later request for another
   state does not download the ~1.4 GB ZIP again), and the partitions are
   written to a staging directory first, so an interrupted read never
@@ -312,7 +312,7 @@ and after, compared with
   reader only knew `sigla_uf_estabelecimento` and `uf_estabelecimento`,
   so every row went to a pseudo-UF `"ALL"` and the call returned an
   empty tibble after reading the whole file (had it not run out of
-  memory first). The reader now recognises the three headers, matches
+  memory first). The reader now recognizes the three headers, matches
   the UF case-insensitively, and when none is present says so from the
   header alone, before reading the file.
 
@@ -336,7 +336,7 @@ and after, compared with
   year list was written for the DATASUS FTP folder (`SIHSUS/200801_`).
   The FTP fallback still covers 2008 on only and says so when asked for
   an earlier year. Two caveats for the early years, both properties of
-  the source files: `RACA_COR` (race/colour) only exists from 2008 on,
+  the source files: `RACA_COR` (race/color) only exists from 2008 on,
   and `DIAG_PRINC` is CID-10 only from 1998 (1992-1997 use the 6-digit
   CID-9 derived coding). Needed by the sih-br-mcp cubes for 1998-2007.
 
@@ -359,7 +359,7 @@ dictionary corrections), which were GitHub-only.*
   `.dbc` vs. the healthbr-data Parquet mirror with provenance), lazy
   evaluation, cache, and a measured run of the same three downloads (SIH
   RR 2023-01, SIM and SINASC AC 2022) in both packages. README and
-  DESCRIPTION now name DATASUS and the neighbouring packages
+  DESCRIPTION now name DATASUS and the neighboring packages
   (microdatasus, PySUS, basedosdados) so the comparison is findable.
 
 ### SIH: R2 backend

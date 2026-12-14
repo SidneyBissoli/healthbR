@@ -763,7 +763,7 @@ columns.</p>
 thing to know before relying on <code>process_sinasc()</code> in
 microdatasus 3.0.0: it returns <code>PESO</code> (birth weight) as
 <code>NA</code> on every row, while the raw column had 94 missing values
-out of 14,483. The behaviour reproduces offline with the package’s own
+out of 14,483. The behavior reproduces offline with the package’s own
 sample:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/rfsaldanha/microdatasus" class="external-link">microdatasus</a></span><span class="op">)</span>   <span class="co"># process_sinasc() looks up its tables on the search path</span></span>
@@ -997,8 +997,8 @@ module</td>
 </tr>
 </tbody>
 </table>
-<p>read.dbc has no catalogue: it reads any <code>.dbc</code> you point
-it at, from any system, including the ones neither package wraps.
+<p>read.dbc has no catalog: it reads any <code>.dbc</code> you point it
+at, from any system, including the ones neither package wraps.
 microdatasus goes deeper into SIM and SIH (the fetal, external-cause,
 infant and maternal SIM extracts; the RJ, SP and ER SIH files) and ships
 the SIGTAP procedure table. healthbR goes wider: more SINAN diseases,
