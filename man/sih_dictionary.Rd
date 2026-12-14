@@ -4,11 +4,15 @@
 \alias{sih_dictionary}
 \title{SIH Data Dictionary}
 \usage{
-sih_dictionary(variable = NULL)
+sih_dictionary(variable = NULL, type = "RD")
 }
 \arguments{
 \item{variable}{Character. If provided, returns dictionary for a specific
 variable only. Default: NULL (returns all variables).}
+
+\item{type}{Character. File type: \code{"RD"} (default), \code{"SP"} or
+\code{"RJ"}. RJ shares the RD codes; SP has its own (\code{IN_TP_VAL},
+\code{SP_U_AIH}).}
 }
 \value{
 A tibble with columns: variable, description, code, label.
@@ -21,6 +25,7 @@ including variable descriptions and category labels.
 sih_dictionary()
 sih_dictionary("SEXO")
 sih_dictionary("CAR_INT")
+sih_dictionary(type = "SP")
 }
 \seealso{
 Other sih:

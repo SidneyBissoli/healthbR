@@ -17,7 +17,8 @@ sih_data(
   lazy = FALSE,
   backend = c("arrow", "duckdb"),
   source = c("r2", "datasus"),
-  r2_credentials = NULL
+  r2_credentials = NULL,
+  type = "RD"
 )
 }
 \arguments{
@@ -35,7 +36,8 @@ If NULL (default), downloads all 27 states.
 Example: \code{"SP"}, \code{c("SP", "RJ")}.}
 
 \item{diagnosis}{Character. CID-10 code pattern(s) to filter by principal
-diagnosis (\code{DIAG_PRINC}). Supports partial matching (prefix).
+diagnosis (\code{DIAG_PRINC}; \code{SP_CIDPRI} in SP files). Supports partial
+matching (prefix).
 If NULL (default), returns all diagnoses.
 Example: \code{"I21"} (acute myocardial infarction), \code{"J"} (respiratory).}
 
@@ -76,6 +78,11 @@ DATASUS FTP if the mirror yields nothing; \code{"r2"} or
 (\code{access_key_id}, \code{secret_access_key}, optionally
 \code{endpoint} and \code{bucket}). NULL (default) uses the public
 read-only token of the healthbr-data mirror.}
+
+\item{type}{Character. Which SIH file to read: \code{"RD"} (default,
+approved AIHs, one row per AIH, 1992-), \code{"SP"} (professional
+services, one row per act billed inside an AIH, 1997-) or \code{"RJ"}
+(rejected AIHs, 2006-). See the section "File types".}
 }
 \value{
 A tibble with hospital admission microdata. Includes columns
@@ -93,9 +100,10 @@ file (competence, UF, DATASUS URL, MD5, size, record count and
 processing timestamp) -- see \code{\link[=sih_status]{sih_status()}}.
 }
 \description{
-Returns hospital admission microdata (SIH-RD, "AIH reduzida").
-Each row represents one hospital admission record (AIH).
-Data is organized monthly -- one file per state (UF) per billing
+Returns hospital admission microdata. By default the SIH-RD files
+("AIH reduzida"), one row per approved hospital admission record (AIH);
+\code{type} reads the professional-services (SP) or rejected-AIH (RJ) files
+instead. Data is organized monthly -- one file per state (UF) per billing
 competence (month).
 }
 \details{
@@ -105,6 +113,29 @@ provenance metadata for every file) and the package falls back to the
 DATASUS FTP if the mirror is unreachable -- see \code{source}. Both transports
 share the same local cache, because the content is the same by
 construction.
+\subsection{File types}{
+
+DATASUS publishes three files per state and competence, all read the same
+way (same sources, cache rules and \code{year}/\code{month}/\code{uf_source} columns):
+\itemize{
+\item \strong{RD} (default): approved AIHs, one row per AIH. Mirror
+1992-, FTP 2008-.
+\item \strong{SP}: professional services, one row per act (procedure,
+exam, ICU day, prosthesis...) billed inside an AIH -- about 11 rows
+per AIH, so a month of a large state has millions of rows. Joins to
+RD by \code{SP_NAIH == N_AIH}; \code{SP_U_AIH == "1"} marks one row per AIH
+(their count equals the RD rows of the same file, measured on Acre
+2025-01). Mirror 1997-, FTP 2008-.
+\item \strong{RJ}: AIHs rejected in processing. RD layout (without the
+federal/manager supplements, UCI and the nine secondary diagnoses)
+plus \code{ST_SITUAC}, \code{ST_BLOQ} and \code{ST_MOT_BLO}, whose codes DATASUS does
+not publish. Not on the mirror: always read from the FTP, 2006-.
+Some AIHs reappear in RD after correction (4.6\\% of Acre 2025-01).
+}
+A state without rejected AIHs in a month has no RJ file; it is reported
+as a failed download.
+}
+
 \subsection{Sources}{
 
 The mirror stores each DATASUS file \verb{RD\{UF\}\{yy\}\{mm\}.dbc} as one Parquet
@@ -181,6 +212,12 @@ ac_jan <- sih_data(year = 2022, month = 1, uf = "AC")
 # heart attacks in Sao Paulo, first semester 2022
 infarct_sp <- sih_data(year = 2022, month = 1:6, uf = "SP",
                         diagnosis = "I21")
+
+# professional services (acts) of the Acre AIHs of January 2022
+sp_ac <- sih_data(year = 2022, month = 1, uf = "AC", type = "SP")
+
+# rejected AIHs, Acre, January 2022 (FTP only)
+rj_ac <- sih_data(year = 2022, month = 1, uf = "AC", type = "RJ")
 
 # only key variables, Rio de Janeiro, March 2022
 sih_data(year = 2022, month = 3, uf = "RJ",

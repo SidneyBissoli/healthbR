@@ -571,3 +571,19 @@ test_that(".sih_r2_lazy opens only the requested years and prunes inside each", 
   expect_true(all(res$month == 1L & res$uf_source == "RR"))
   expect_identical(sum(res$MORTE == "1"), 2L)
 })
+
+test_that("the SP manifest and dataset come from the sih/sp prefix", {
+  paths <- character(0)
+  local_mocked_bindings(.r2_manifest = function(path, ...) {
+    paths <<- c(paths, path)
+    fake_manifest
+  })
+  s <- .sih_r2_manifest_summary(tempdir(), "SP")
+  expect_equal(paths, "sih/sp/manifest.json")
+  expect_equal(unique(s$dataset), "sih_sp")
+  expect_equal(.sih_r2_prefix("SP"), "sih/sp")
+})
+
+test_that("sih_status refuses RJ, which has no mirror", {
+  expect_error(sih_status(type = "RJ"), "not on the healthbr-data mirror")
+})

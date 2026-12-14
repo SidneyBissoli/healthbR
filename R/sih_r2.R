@@ -1,8 +1,11 @@
-# sih_r2.R -- SIH-RD access via the healthbr-data Cloudflare R2 mirror
+# sih_r2.R -- SIH-RD and SIH-SP access via the healthbr-data R2 mirror
 #
-# The healthbr-data project redistributes the SIH "AIH reduzida" (RD) files
-# exactly as published by the Ministry of Health, as hive-partitioned Parquet:
+# The healthbr-data project redistributes the SIH "AIH reduzida" (RD) and
+# professional-services (SP) files exactly as published by the Ministry of
+# Health, as hive-partitioned Parquet:
 #   sih/rd/   ano=YYYY/mes=MM/uf=XX/part-0.parquet   (1992-present)
+#   sih/sp/   ano=YYYY/mes=MM/uf=XX/part-0.parquet   (1997-present)
+# The rejected-AIH files (RJ) are not on the mirror.
 # `ano`/`mes` is the BILLING COMPETENCE (competencia) of the AIH -- the same
 # unit as the FTP file RD{UF}{yy}{mm}.dbc -- not the admission date. Every
 # column is a string, exactly as read from the .dbc; each Parquet carries a
@@ -17,12 +20,16 @@
 # only the transport differs.
 # ============================================================================
 
-#' R2 prefix and manifest path for the SIH-RD dataset
+#' R2 prefix and manifest path of a SIH file type on the mirror
 #' @noRd
-sih_r2_prefix <- "sih/rd"
+.sih_r2_prefix <- function(type = "RD") {
+  stringr::str_c("sih/", tolower(type))
+}
 
 #' @noRd
-sih_r2_manifest_path <- "sih/rd/manifest.json"
+.sih_r2_manifest_path <- function(type = "RD") {
+  stringr::str_c(.sih_r2_prefix(type), "/manifest.json")
+}
 
 
 # ============================================================================
@@ -62,8 +69,9 @@ sih_r2_status_cols <- c(
 #'   as attributes of the same names -- or NULL when the manifest is
 #'   unreachable and not cached. Never errors.
 #' @noRd
-.sih_r2_manifest_summary <- function(cache_dir) {
-  manifest <- .r2_manifest(sih_r2_manifest_path, cache_dir)
+.sih_r2_manifest_summary <- function(cache_dir, type = "RD") {
+  manifest_path <- .sih_r2_manifest_path(type)
+  manifest <- .r2_manifest(manifest_path, cache_dir)
   if (is.null(manifest) || is.null(manifest$partitions)) {
     return(NULL)
   }
@@ -74,7 +82,7 @@ sih_r2_status_cols <- c(
   # even with a warm cache. The parsed manifest is already memoised by
   # .r2_manifest(); the summary derived from it is memoised the same way.
   stamp <- rlang::hash(manifest)
-  memo_key <- paste0("summary:", sih_r2_manifest_path)
+  memo_key <- paste0("summary:", manifest_path)
   memo <- .r2_env[[memo_key]]
   if (!is.null(memo) && identical(memo$stamp, stamp)) {
     return(memo$summary)
@@ -138,7 +146,7 @@ sih_r2_status_cols <- c(
   }
 
   summ <- tibble::tibble(
-    dataset = "sih_rd",
+    dataset = stringr::str_c("sih_", tolower(type)),
     year = as.integer(substr(keys, 1, 4)),
     month = as.integer(substr(keys, 6, 7)),
     uf = substr(keys, 9, 10),
@@ -164,10 +172,10 @@ sih_r2_status_cols <- c(
 #' Provenance rows for the partitions a sih_data() call touched
 #' @return A tibble or NULL (never errors).
 #' @noRd
-.sih_r2_provenance <- function(years, months, ufs, cache_dir) {
+.sih_r2_provenance <- function(years, months, ufs, cache_dir, type = "RD") {
   tryCatch(
     {
-      s <- .sih_r2_manifest_summary(cache_dir)
+      s <- .sih_r2_manifest_summary(cache_dir, type)
       if (is.null(s)) {
         return(NULL)
       }
@@ -210,9 +218,17 @@ sih_r2_status_cols <- c(
 #'
 #' @return list(results = list of tibbles, failed_labels = character).
 #' @noRd
-.sih_r2_fetch <- function(years, months, ufs, cache, cache_dir, creds) {
+.sih_r2_fetch <- function(
+  years,
+  months,
+  ufs,
+  cache,
+  cache_dir,
+  creds,
+  type = "RD"
+) {
   cache_dir <- .sih_cache_dir(cache_dir)
-  dataset_name <- "sih_data"
+  dataset_name <- .sih_dataset_name(type)
   results <- list()
   failed <- character(0)
 
@@ -294,7 +310,7 @@ sih_r2_status_cols <- c(
     todo_y <- todo[todo$year == y, ]
     ds <- tryCatch(
       .r2_open_dataset(
-        paste0(sih_r2_prefix, "/ano=", y),
+        paste0(.sih_r2_prefix(type), "/ano=", y),
         creds,
         partition_cols = c("mes", "uf")
       ),
@@ -309,7 +325,7 @@ sih_r2_status_cols <- c(
       need_ufs <- todo_y$uf_source[todo_y$month == m]
       mes_chr <- sprintf("%02d", m)
       cli::cli_inform(c(
-        "i" = "Reading SIH data from R2: {y}/{mes_chr} ({length(need_ufs)} UF(s))..."
+        "i" = "Reading SIH-{type} data from R2: {y}/{mes_chr} ({length(need_ufs)} UF(s))..."
       ))
       df <- tryCatch(
         {
@@ -369,10 +385,11 @@ sih_r2_status_cols <- c(
 #' @return An arrow Dataset (or duckdb tbl) with `year`, `month`, `uf_source`
 #'   in front of the raw columns, or NULL if the mirror cannot be opened.
 #' @noRd
-.sih_r2_lazy <- function(years, months, ufs, backend, creds) {
+.sih_r2_lazy <- function(years, months, ufs, backend, creds, type = "RD") {
   years <- sort(as.integer(years))
+  prefix <- .sih_r2_prefix(type)
   newest <- .r2_open_dataset(
-    paste0(sih_r2_prefix, "/ano=", max(years)),
+    paste0(prefix, "/ano=", max(years)),
     creds,
     partition_cols = c("mes", "uf")
   )
@@ -387,7 +404,7 @@ sih_r2_status_cols <- c(
       newest
     } else {
       .r2_open_dataset(
-        paste0(sih_r2_prefix, "/ano=", y),
+        paste0(prefix, "/ano=", y),
         creds,
         partition_cols = c("mes", "uf"),
         schema = sch
@@ -426,7 +443,7 @@ sih_r2_status_cols <- c(
 # status (exported)
 # ============================================================================
 
-#' Status of the SIH-RD dataset on the healthbr-data R2 mirror
+#' Status of the SIH datasets on the healthbr-data R2 mirror
 #'
 #' Reads the mirror's `manifest.json` (revalidated by ETag, cached locally)
 #' and returns one row per published partition (billing competence x state
@@ -439,6 +456,8 @@ sih_r2_status_cols <- c(
 #'
 #' @param cache_dir Character. Cache directory for the local copy of the
 #'   manifest. Default: the SIH module cache.
+#' @param type Character. \code{"RD"} (default) or \code{"SP"}. The
+#'   rejected-AIH files (\code{"RJ"}) are not on the mirror.
 #'
 #' @return A tibble with one row per partition and columns `dataset`, `year`,
 #'   `month`, `uf`, `records`, `processing_timestamp` (UTC),
@@ -459,12 +478,21 @@ sih_r2_status_cols <- c(
 #' st[st$uf == "RR" & st$year == 2024, ]
 #' # when the mirror's manifest was last updated
 #' attr(st, "last_updated")
-sih_status <- function(cache_dir = NULL) {
+#' # professional-services files
+#' sih_status(type = "SP")
+sih_status <- function(cache_dir = NULL, type = "RD") {
+  type <- .sih_validate_type(type)
+  if (!isTRUE(sih_types[[type]]$r2)) {
+    cli::cli_abort(c(
+      "{type} files are not on the healthbr-data mirror.",
+      "i" = "{.fun sih_data} reads them from the DATASUS FTP."
+    ))
+  }
   cache_dir <- .sih_cache_dir(cache_dir)
-  s <- .sih_r2_manifest_summary(cache_dir)
+  s <- .sih_r2_manifest_summary(cache_dir, type)
   if (is.null(s)) {
     cli::cli_warn(c(
-      "!" = "Could not read the SIH-RD manifest from the healthbr-data mirror.",
+      "!" = "Could not read the SIH-{type} manifest from the healthbr-data mirror.",
       "i" = "The R2 mirror may be unreachable and no local copy was cached."
     ))
     return(tibble::tibble(
