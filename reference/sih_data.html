@@ -187,10 +187,12 @@ BILLING COMPETENCE of the AIH (the month the account was processed),
 not the admission date, which is <code>DT_INTER</code>; <code>uf_source</code> is the state
 of the hospital, not of the patient's residence (<code>MUNIC_RES</code>).
 Two attributes record where the data came from:
-<code>attr(x, "healthbr_source")</code> (<code>"r2"</code> or <code>"datasus"</code>) and,
-for the mirror, <code>attr(x, "healthbr_provenance")</code>, a tibble with one
-row per source file read (competence, UF, DATASUS URL, MD5, size,
-record count and processing timestamp) – see <code><a href="sih_status.html">sih_status()</a></code>.</p>
+<code>attr(x, "healthbr_source")</code> (<code>"r2"</code>, <code>"datasus"</code>, or
+<code>c("r2", "datasus")</code> when the mirror lacked some files and they
+were read from the FTP) and, when the mirror served rows,
+<code>attr(x, "healthbr_provenance")</code>, a tibble with one row per mirror
+file (competence, UF, DATASUS URL, MD5, size, record count and
+processing timestamp) – see <code><a href="sih_status.html">sih_status()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -208,7 +210,37 @@ partition <code>sih/rd/ano=YYYY/mes=MM/uf=XX/</code>, all columns as character, 
 publishes a manifest with the MD5 and size of every source file. Reading
 from it needs no decompression and transfers only the columns actually
 used. The FTP path downloads the <code>.dbc</code> (decompressed internally with
-vendored C code from the blast library; no external dependencies).</p>
+vendored C code from the blast library; no external dependencies). A file
+the mirror does not have yet (it is updated weekly) is read from the FTP,
+from 2008 on.</p>
+</div>
+
+<div class="section">
+<h3 id="recent-competences-change">Recent competences change<a class="anchor" aria-label="anchor" href="#recent-competences-change"></a></h3>
+
+
+<p>DATASUS rewrites each file every month for about 13 months after its
+competence, adding late AIHs and revising values (measured in December
+2026: Amazonas 2026-09 went from 19,722 to 21,983 AIHs in one rewrite).
+Files of the last 14 competences are therefore never served from the
+local cache: they are read again from the source on every call, and the
+copy cached once the competence closes is kept. The mirror follows the
+FTP weekly, so for the newest competences <code>source = "datasus"</code> can be a
+few days ahead of it.</p>
+</div>
+
+<div class="section">
+<h3 id="counting-like-tabnet">Counting like TabNet<a class="anchor" aria-label="anchor" href="#counting-like-tabnet"></a></h3>
+
+
+<p>Each row is one approved AIH ("AIH pagas" in TabNet). TabNet's
+"Internacoes" excludes long-stay continuation AIHs (<code>IDENT == "5"</code>):
+count <code>IDENT != "5"</code> to reproduce it. "Valor total" is the sum of
+<code>VAL_TOT</code>, in the currency of the competence (cruzeiros in 1992, not
+deflated). By state, TabNet's "local de internacao" tables match
+<code>uf_source</code>. Measured against TabNet for AC, AM and SE in 1992-01,
+1995-06, 2000-12, 2007-07, 2008-01, 2012-06, 2019-03, 2023-07 and
+2025-01: equal counts and values.</p>
 </div>
 
 <div class="section">

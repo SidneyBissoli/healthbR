@@ -116,10 +116,12 @@ years/months/states are combined: `year`/`month` are the BILLING
 COMPETENCE of the AIH (the month the account was processed), not the
 admission date, which is `DT_INTER`; `uf_source` is the state of the
 hospital, not of the patient's residence (`MUNIC_RES`). Two attributes
-record where the data came from: `attr(x, "healthbr_source")` (`"r2"` or
-`"datasus"`) and, for the mirror, `attr(x, "healthbr_provenance")`, a
-tibble with one row per source file read (competence, UF, DATASUS URL,
-MD5, size, record count and processing timestamp) – see
+record where the data came from: `attr(x, "healthbr_source")` (`"r2"`,
+`"datasus"`, or `c("r2", "datasus")` when the mirror lacked some files
+and they were read from the FTP) and, when the mirror served rows,
+`attr(x, "healthbr_provenance")`, a tibble with one row per mirror file
+(competence, UF, DATASUS URL, MD5, size, record count and processing
+timestamp) – see
 [`sih_status()`](https://sidneybissoli.github.io/healthbR/reference/sih_status.md).
 
 ## Details
@@ -138,7 +140,31 @@ partition `sih/rd/ano=YYYY/mes=MM/uf=XX/`, all columns as character, and
 publishes a manifest with the MD5 and size of every source file. Reading
 from it needs no decompression and transfers only the columns actually
 used. The FTP path downloads the `.dbc` (decompressed internally with
-vendored C code from the blast library; no external dependencies).
+vendored C code from the blast library; no external dependencies). A
+file the mirror does not have yet (it is updated weekly) is read from
+the FTP, from 2008 on.
+
+### Recent competences change
+
+DATASUS rewrites each file every month for about 13 months after its
+competence, adding late AIHs and revising values (measured in December
+2026: Amazonas 2026-09 went from 19,722 to 21,983 AIHs in one rewrite).
+Files of the last 14 competences are therefore never served from the
+local cache: they are read again from the source on every call, and the
+copy cached once the competence closes is kept. The mirror follows the
+FTP weekly, so for the newest competences `source = "datasus"` can be a
+few days ahead of it.
+
+### Counting like TabNet
+
+Each row is one approved AIH ("AIH pagas" in TabNet). TabNet's
+"Internacoes" excludes long-stay continuation AIHs (`IDENT == "5"`):
+count `IDENT != "5"` to reproduce it. "Valor total" is the sum of
+`VAL_TOT`, in the currency of the competence (cruzeiros in 1992, not
+deflated). By state, TabNet's "local de internacao" tables match
+`uf_source`. Measured against TabNet for AC, AM and SE in 1992-01,
+1995-06, 2000-12, 2007-07, 2008-01, 2012-06, 2019-03, 2023-07 and
+2025-01: equal counts and values.
 
 ### Competence versus admission date
 
