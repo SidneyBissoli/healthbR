@@ -61,6 +61,13 @@ sih_info()
 #>   RACA_COR (raça/cor) só existe no leiaute da AIH a partir de 2008.
 #>   Use `source` em `sih_data()` para fixar uma fonte.
 #> 
+#> ── Tipos de arquivo (`type` em `sih_data()`) ──
+#> 
+#> • RD (padrão): AIH aprovadas, uma linha por AIH, 1992–presente
+#> • SP: serviços profissionais, uma linha por ato da AIH, 1997–presente (espelho
+#>   + FTP)
+#> • RJ: AIH rejeitadas, leiaute do RD + campos ST_*, 2006–presente (só FTP)
+#> 
 #> ℹ Dados mensais: use `month` em `sih_data()` para selecionar meses.
 #> ℹ `sih_status()` lista as competências publicadas no espelho, com hash e data de cada arquivo.
 ```

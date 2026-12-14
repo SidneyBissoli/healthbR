@@ -6,7 +6,7 @@ including variable descriptions and category labels.
 ## Usage
 
 ``` r
-sih_dictionary(variable = NULL)
+sih_dictionary(variable = NULL, type = "RD")
 ```
 
 ## Arguments
@@ -15,6 +15,11 @@ sih_dictionary(variable = NULL)
 
   Character. If provided, returns dictionary for a specific variable
   only. Default: NULL (returns all variables).
+
+- type:
+
+  Character. File type: `"RD"` (default), `"SP"` or `"RJ"`. RJ shares
+  the RD codes; SP has its own (`IN_TP_VAL`, `SP_U_AIH`).
 
 ## Value
 
@@ -66,4 +71,12 @@ sih_dictionary("CAR_INT")
 #> 4 CAR_INT  Caráter da internação 4     Acidente no trajeto          
 #> 5 CAR_INT  Caráter da internação 5     Outros acidentes de trânsito 
 #> 6 CAR_INT  Caráter da internação 6     Outros tipos de lesões       
+sih_dictionary(type = "SP")
+#> # A tibble: 4 × 4
+#>   variable  description            code  label                      
+#>   <chr>     <chr>                  <chr> <chr>                      
+#> 1 IN_TP_VAL Tipo de valor          1     Serviços profissionais (SP)
+#> 2 IN_TP_VAL Tipo de valor          2     Serviços hospitalares (SH) 
+#> 3 SP_U_AIH  Indicador único da AIH 1     Linha que conta a AIH      
+#> 4 SP_U_AIH  Indicador único da AIH 0     Demais linhas da mesma AIH 
 ```

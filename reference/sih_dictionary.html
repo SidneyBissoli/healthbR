@@ -69,7 +69,7 @@ including variable descriptions and category labels.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sih_dictionary</span><span class="op">(</span>variable <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sih_dictionary</span><span class="op">(</span>variable <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"RD"</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -79,6 +79,12 @@ including variable descriptions and category labels.</p>
 <dl><dt id="arg-variable">variable<a class="anchor" aria-label="anchor" href="#arg-variable"></a></dt>
 <dd><p>Character. If provided, returns dictionary for a specific
 variable only. Default: NULL (returns all variables).</p></dd>
+
+
+<dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
+<dd><p>Character. File type: <code>"RD"</code> (default), <code>"SP"</code> or
+<code>"RJ"</code>. RJ shares the RD codes; SP has its own (<code>IN_TP_VAL</code>,
+<code>SP_U_AIH</code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -131,6 +137,14 @@ variable only. Default: NULL (returns all variables).</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> CAR_INT  Caráter da internação 4     Acidente no trajeto          </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> CAR_INT  Caráter da internação 5     Outros acidentes de trânsito </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> CAR_INT  Caráter da internação 6     Outros tipos de lesões       </span>
+<span class="r-in"><span><span class="fu">sih_dictionary</span><span class="op">(</span>type <span class="op">=</span> <span class="st">"SP"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   variable  description            code  label                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> IN_TP_VAL Tipo de valor          1     Serviços profissionais (SP)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> IN_TP_VAL Tipo de valor          2     Serviços hospitalares (SH) </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> SP_U_AIH  Indicador único da AIH 1     Linha que conta a AIH      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> SP_U_AIH  Indicador único da AIH 0     Demais linhas da mesma AIH </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

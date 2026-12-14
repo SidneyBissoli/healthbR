@@ -1,8 +1,10 @@
 # Download SIH Hospital Admission Microdata
 
-Returns hospital admission microdata (SIH-RD, "AIH reduzida"). Each row
-represents one hospital admission record (AIH). Data is organized
-monthly – one file per state (UF) per billing competence (month).
+Returns hospital admission microdata. By default the SIH-RD files ("AIH
+reduzida"), one row per approved hospital admission record (AIH); `type`
+reads the professional-services (SP) or rejected-AIH (RJ) files instead.
+Data is organized monthly – one file per state (UF) per billing
+competence (month).
 
 ## Usage
 
@@ -20,7 +22,8 @@ sih_data(
   lazy = FALSE,
   backend = c("arrow", "duckdb"),
   source = c("r2", "datasus"),
-  r2_credentials = NULL
+  r2_credentials = NULL,
+  type = "RD"
 )
 ```
 
@@ -50,9 +53,9 @@ sih_data(
 - diagnosis:
 
   Character. CID-10 code pattern(s) to filter by principal diagnosis
-  (`DIAG_PRINC`). Supports partial matching (prefix). If NULL (default),
-  returns all diagnoses. Example: `"I21"` (acute myocardial infarction),
-  `"J"` (respiratory).
+  (`DIAG_PRINC`; `SP_CIDPRI` in SP files). Supports partial matching
+  (prefix). If NULL (default), returns all diagnoses. Example: `"I21"`
+  (acute myocardial infarction), `"J"` (respiratory).
 
 - parse:
 
@@ -108,6 +111,13 @@ sih_data(
   `secret_access_key`, optionally `endpoint` and `bucket`). NULL
   (default) uses the public read-only token of the healthbr-data mirror.
 
+- type:
+
+  Character. Which SIH file to read: `"RD"` (default, approved AIHs, one
+  row per AIH, 1992-), `"SP"` (professional services, one row per act
+  billed inside an AIH, 1997-) or `"RJ"` (rejected AIHs, 2006-). See the
+  section "File types".
+
 ## Value
 
 A tibble with hospital admission microdata. Includes columns `year`,
@@ -132,6 +142,31 @@ with provenance metadata for every file) and the package falls back to
 the DATASUS FTP if the mirror is unreachable – see `source`. Both
 transports share the same local cache, because the content is the same
 by construction.
+
+### File types
+
+DATASUS publishes three files per state and competence, all read the
+same way (same sources, cache rules and `year`/`month`/`uf_source`
+columns):
+
+- **RD** (default): approved AIHs, one row per AIH. Mirror 1992-, FTP
+  2008-.
+
+- **SP**: professional services, one row per act (procedure, exam, ICU
+  day, prosthesis...) billed inside an AIH – about 11 rows per AIH, so a
+  month of a large state has millions of rows. Joins to RD by
+  `SP_NAIH == N_AIH`; `SP_U_AIH == "1"` marks one row per AIH (their
+  count equals the RD rows of the same file, measured on Acre 2025-01).
+  Mirror 1997-, FTP 2008-.
+
+- **RJ**: AIHs rejected in processing. RD layout (without the
+  federal/manager supplements, UCI and the nine secondary diagnoses)
+  plus `ST_SITUAC`, `ST_BLOQ` and `ST_MOT_BLO`, whose codes DATASUS does
+  not publish. Not on the mirror: always read from the FTP, 2006-. Some
+  AIHs reappear in RD after correction (4.6\\
+
+A state without rejected AIHs in a month has no RJ file; it is reported
+as a failed download.
 
 ### Sources
 
@@ -220,6 +255,12 @@ ac_jan <- sih_data(year = 2022, month = 1, uf = "AC")
 # heart attacks in Sao Paulo, first semester 2022
 infarct_sp <- sih_data(year = 2022, month = 1:6, uf = "SP",
                         diagnosis = "I21")
+
+# professional services (acts) of the Acre AIHs of January 2022
+sp_ac <- sih_data(year = 2022, month = 1, uf = "AC", type = "SP")
+
+# rejected AIHs, Acre, January 2022 (FTP only)
+rj_ac <- sih_data(year = 2022, month = 1, uf = "AC", type = "RJ")
 
 # only key variables, Rio de Janeiro, March 2022
 sih_data(year = 2022, month = 3, uf = "RJ",

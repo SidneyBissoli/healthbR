@@ -270,9 +270,9 @@ vignette (0.4 s for RR, 1.1 s for SP, 1.4 s for the year). What healthbR
 adds on top: the paths and the manifest handled for you, types, the
 local cache, `year`/`month`/`uf_source` columns, the provenance attached
 to the result, years whose schemas differ, and the FTP fallback when the
-mirror does not answer. The mirror covers SIH-RD (1992–present) and
-SI-PNI; for SIM, SINASC, SIA, SINAN and CNES all three packages read the
-FTP.
+mirror does not answer. The mirror covers SIH-RD (1992–present), SIH-SP
+(1997–present) and SI-PNI; for SIM, SINASC, SIA, SINAN and CNES all
+three packages read the FTP.
 
 ## The same reader, three philosophies
 
@@ -327,7 +327,7 @@ Roraima is the smallest SIH file; January 2023 has 4,734 admissions.
 \
 `# healthbR ---------------------------------------------------------------`\
 `rr_h`` ``<-`` `[`sih_data`](https://sidneybissoli.github.io/healthbR/reference/sih_data.md)`(``year ``=`` ``2023``, month ``=`` ``1``, uf ``=`` ``"RR"``)`\
-`#> ℹ Reading SIH data from R2: 2023/01 (1 UF(s))...`\
+`#> ℹ Reading SIH-RD data from R2: 2023/01 (1 UF(s))...`\
 \
 [`dim`](https://rdrr.io/r/base/dim.html)`(``rr_h``)`\
 `#> [1] 4734  116`\
@@ -605,9 +605,9 @@ tables and accept the BigQuery account, basedosdados.
   cache, lazy arrow/duckdb queries over the mirror, provenance you can
   cite – or the mirror’s Parquet directly, with arrow or duckdb, if you
   know the files you want.
-- **You need the SIM fetal/infant/maternal extracts, the RJ/SP/ER SIH
-  files, or SIGTAP**: microdatasus, which has them and healthbR does not
-  (yet).
+- **You need the SIM fetal/infant/maternal extracts, the ER SIH files
+  (rejection errors), or SIGTAP**: microdatasus, which has them and
+  healthbR does not (yet).
 - **You need SI-PNI, SISAB, the household surveys, ANS or ANVISA**:
   healthbR; the other two stop at DATASUS.
 
@@ -626,7 +626,7 @@ read with one and label with the other:
 |----|----|----|
 | SIM (mortality) | [`sim_data()`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md): DO and DOFET, 1979–2024 | `"SIM-DO"`, `"SIM-DOFET"`, `"SIM-DOEXT"`, `"SIM-DOINF"`, `"SIM-DOMAT"` |
 | SINASC (live births) | [`sinasc_data()`](https://sidneybissoli.github.io/healthbR/reference/sinasc_data.md): 1994–2024, mothers abroad from 2014 | `"SINASC"` |
-| SIH (admissions) | [`sih_data()`](https://sidneybissoli.github.io/healthbR/reference/sih_data.md): RD (reduced AIH), 1992–2026 | `"SIH-RD"`, `"SIH-RJ"`, `"SIH-SP"`, `"SIH-ER"` |
+| SIH (admissions) | [`sih_data()`](https://sidneybissoli.github.io/healthbR/reference/sih_data.md): RD (reduced AIH), 1992–2026; SP (professional services), 1997–2026; RJ (rejected AIH), 2006–2026 | `"SIH-RD"`, `"SIH-RJ"`, `"SIH-SP"`, `"SIH-ER"` |
 | SIA (outpatient) | [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md): 13 file types, 2008–2026 | 12 file types |
 | CNES (facilities) | [`cnes_data()`](https://sidneybissoli.github.io/healthbR/reference/cnes_data.md): 13 file types, 2005–2026 | 13 file types |
 | SINAN (notifiable diseases) | [`sinan_data()`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md): 31 diseases, 2007–2026 | 8 diseases (dengue, chikungunya, zika, malaria, Chagas, visceral and cutaneous leishmaniasis, leptospirosis) |
@@ -639,10 +639,10 @@ read with one and label with the other:
 read.dbc has no catalog: it reads any `.dbc` you point it at, from any
 system, including the ones neither package wraps. microdatasus goes
 deeper into SIM and SIH (the fetal, external-cause, infant and maternal
-SIM extracts; the RJ, SP and ER SIH files) and ships the SIGTAP
-procedure table. healthbR goes wider: more SINAN diseases, SI-PNI,
-SISAB, the household surveys and the regulatory agencies, all under one
-`*_years()` / `*_data()` / `*_dictionary()` API.
+SIM extracts; the ER SIH files) and ships the SIGTAP procedure table.
+healthbR goes wider: more SINAN diseases, SI-PNI, SISAB, the household
+surveys and the regulatory agencies, all under one `*_years()` /
+`*_data()` / `*_dictionary()` API.
 
 ## Reproducing this vignette
 

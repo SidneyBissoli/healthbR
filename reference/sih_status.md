@@ -1,4 +1,4 @@
-# Status of the SIH-RD dataset on the healthbr-data R2 mirror
+# Status of the SIH datasets on the healthbr-data R2 mirror
 
 Reads the mirror's `manifest.json` (revalidated by ETag, cached locally)
 and returns one row per published partition (billing competence x state
@@ -14,7 +14,7 @@ behind a derived product.
 ## Usage
 
 ``` r
-sih_status(cache_dir = NULL)
+sih_status(cache_dir = NULL, type = "RD")
 ```
 
 ## Arguments
@@ -23,6 +23,11 @@ sih_status(cache_dir = NULL)
 
   Character. Cache directory for the local copy of the manifest.
   Default: the SIH module cache.
+
+- type:
+
+  Character. `"RD"` (default) or `"SP"`. The rejected-AIH files (`"RJ"`)
+  are not on the mirror.
 
 ## Value
 
@@ -56,5 +61,7 @@ st <- sih_status()
 st[st$uf == "RR" & st$year == 2024, ]
 # when the mirror's manifest was last updated
 attr(st, "last_updated")
+# professional-services files
+sih_status(type = "SP")
 }
 ```

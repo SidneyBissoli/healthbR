@@ -3,11 +3,11 @@
 are available. Since 0.4.0.9000 the range starts in 1992: years before 2008
 exist only on the healthbr-data R2 mirror (the DATASUS FTP fallback starts
 in 2008) and have no RACA_COR column (race/color was added to the
-AIH layout in 2008)."><meta property="og:description" content="Returns an integer vector with years for which hospital admission microdata
+AIH layout in 2008). SP files start in 1997 and RJ files in 2006."><meta property="og:description" content="Returns an integer vector with years for which hospital admission microdata
 are available. Since 0.4.0.9000 the range starts in 1992: years before 2008
 exist only on the healthbr-data R2 mirror (the DATASUS FTP fallback starts
 in 2008) and have no RACA_COR column (race/color was added to the
-AIH layout in 2008)."></head><body>
+AIH layout in 2008). SP files start in 1997 and RJ files in 2006."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -73,12 +73,12 @@ AIH layout in 2008)."></head><body>
 are available. Since 0.4.0.9000 the range starts in 1992: years before 2008
 exist only on the healthbr-data R2 mirror (the DATASUS FTP fallback starts
 in 2008) and have no <code>RACA_COR</code> column (race/color was added to the
-AIH layout in 2008).</p>
+AIH layout in 2008). SP files start in 1997 and RJ files in 2006.</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sih_years</span><span class="op">(</span>status <span class="op">=</span> <span class="st">"final"</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sih_years</span><span class="op">(</span>status <span class="op">=</span> <span class="st">"final"</span>, type <span class="op">=</span> <span class="st">"RD"</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -90,6 +90,11 @@ AIH layout in 2008).</p>
 <li><p><code>"preliminary"</code>: Preliminary data only.</p></li>
 <li><p><code>"all"</code>: All available data (definitive + preliminary).</p></li>
 </ul></dd>
+
+
+<dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
+<dd><p>Character. File type: <code>"RD"</code> (default), <code>"SP"</code> or
+<code>"RJ"</code>. See <code><a href="sih_data.html">sih_data()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -118,6 +123,9 @@ AIH layout in 2008).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 1992 1993 1994 1995 1996 1997 1998 1999 2000 2001 2002 2003 2004 2005 2006</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [16] 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019 2020 2021</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [31] 2022 2023 2024 2025 2026</span>
+<span class="r-in"><span><span class="fu">sih_years</span><span class="op">(</span>status <span class="op">=</span> <span class="st">"all"</span>, type <span class="op">=</span> <span class="st">"RJ"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019 2020</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16] 2021 2022 2023 2024 2025 2026</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -2,6 +2,31 @@
 
 ## healthbR 0.4.0.9000
 
+### SIH: professional services (SP) and rejected AIH (RJ) files
+
+- [`sih_data()`](https://sidneybissoli.github.io/healthbR/reference/sih_data.md)
+  gains `type`: `"RD"` (default, approved AIHs, as before), `"SP"`
+  (professional services, one row per act billed inside an AIH, 1997-)
+  and `"RJ"` (AIHs rejected in processing, 2006-). SP is read from the
+  healthbr-data mirror with the FTP as fallback (2008-); RJ is not on
+  the mirror and is read from the FTP, 2006-2007 from the older
+  `SIHSUS/199201_200712` folder. Each type has its own cache and the
+  same rules as RD (recent competences read again, provenance from the
+  mirror). `diagnosis` filters `SP_CIDPRI` in SP files. Measured on Acre
+  2025-01: 64,306 SP rows from the mirror and from the FTP, with equal
+  sums of `SP_VALATO`; the 4,541 rows with `SP_U_AIH == "1"` equal the
+  RD rows.
+- [`sih_years()`](https://sidneybissoli.github.io/healthbR/reference/sih_years.md),
+  [`sih_variables()`](https://sidneybissoli.github.io/healthbR/reference/sih_variables.md),
+  [`sih_dictionary()`](https://sidneybissoli.github.io/healthbR/reference/sih_dictionary.md)
+  and
+  [`sih_status()`](https://sidneybissoli.github.io/healthbR/reference/sih_status.md)
+  gain `type` too. The SP variables follow the DATASUS technical note
+  IT_SIHSUS_1603, corrected where the files disagree with it: `SP_AA`
+  and `SP_MM` are the billing competence, not the admission month, and
+  the note swaps `SP_PF_DOC` (the professional’s CNS) and `SP_PJ_DOC` (a
+  CNPJ).
+
 ### SIH: recent competences no longer served stale from the cache (important)
 
 - DATASUS rewrites each SIH file every month for about 13 months after

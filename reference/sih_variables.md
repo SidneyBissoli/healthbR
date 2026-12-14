@@ -6,7 +6,7 @@ including descriptions and value types.
 ## Usage
 
 ``` r
-sih_variables(year = NULL, search = NULL)
+sih_variables(year = NULL, search = NULL, type = "RD")
 ```
 
 ## Arguments
@@ -20,6 +20,12 @@ sih_variables(year = NULL, search = NULL)
 
   Character. Optional search term to filter variables by name or
   description. Case-insensitive.
+
+- type:
+
+  Character. File type: `"RD"` (default), `"SP"` or `"RJ"`. SP lists all
+  36 columns of the professional-services file; RJ lists the RD
+  variables the rejected-AIH file carries plus its three `ST_*` columns.
 
 ## Value
 
@@ -71,4 +77,19 @@ sih_variables(search = "valor")
 #> 4 VAL_TOT  Valor total da AIH                        double  financeiro
 #> 5 VAL_UTI  Valor de UTI                              double  financeiro
 #> 6 US_TOT   Valor total dos procedimentos (US$)       double  financeiro
+sih_variables(type = "SP")
+#> # A tibble: 36 × 4
+#>    variable  description                                           type  section
+#>    <chr>     <chr>                                                 <chr> <chr>  
+#>  1 SP_NAIH   Número da AIH (liga ao N_AIH do RD)                   char… identi…
+#>  2 SP_U_AIH  Indicador único da AIH (1 = conta a AIH uma vez)      char… identi…
+#>  3 SP_AA     Ano de processamento (competência) da AIH             char… identi…
+#>  4 SP_MM     Mês de processamento (competência) da AIH             char… identi…
+#>  5 SEQUENCIA Código sequencial                                     char… identi…
+#>  6 REMESSA   Nome da remessa                                       char… identi…
+#>  7 SP_GESTOR UF + município de gestão (UF0000 se gestão estadual)  char… estabe…
+#>  8 SP_UF     Unidade da Federação                                  char… estabe…
+#>  9 SP_CNES   Código CNES do estabelecimento executante             char… estabe…
+#> 10 SP_M_HOSP Município do estabelecimento executante (IBGE 6 dígi… char… estabe…
+#> # ℹ 26 more rows
 ```
