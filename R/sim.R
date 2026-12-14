@@ -328,7 +328,9 @@ sim_info <- function() {
   ))
 
   cli::cli_h2("Vari\u00e1veis-chave")
-  cli::cli_text("  CAUSABAS    Causa b\u00e1sica do \u00f3bito (CID-9 ou CID-10)")
+  cli::cli_text(
+    "  CAUSABAS    Causa b\u00e1sica do \u00f3bito (CID-9 ou CID-10)"
+  )
   cli::cli_text("  DTOBITO     Data do \u00f3bito")
   cli::cli_text("  CODMUNRES   Munic\u00edpio de resid\u00eancia (IBGE)")
   cli::cli_text("  SEXO        Sexo")

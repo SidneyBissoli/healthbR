@@ -551,7 +551,7 @@ sum(is.na(ac_nm$PESO)); sum(is.na(ac_nmp$PESO))
 Same 14,483 births (3.1 s healthbR; 3.3 s + 3.5 s microdatasus). One
 thing to know before relying on `process_sinasc()` in microdatasus 3.0.0:
 it returns `PESO` (birth weight) as `NA` on every row, while the raw
-column had 94 missing values out of 14,483. The behaviour reproduces
+column had 94 missing values out of 14,483. The behavior reproduces
 offline with the package's own sample:
 
 ```{r}
@@ -645,7 +645,7 @@ sih_data(year = 2023, month = 1, uf = "RR", parse = FALSE) |>
 | Regulatory agencies | ANS, ANVISA | -- |
 | Auxiliary tables | `*_dictionary()`, `*_variables()` per module | SIGTAP (`fetch_sigtab()`), CADGER (`fetch_cadger()`), `tabMun`, `tabCBO`, `tabOcupacao`, `tabNaturalidade` |
 
-read.dbc has no catalogue: it reads any `.dbc` you point it at, from any
+read.dbc has no catalog: it reads any `.dbc` you point it at, from any
 system, including the ones neither package wraps. microdatasus goes deeper
 into SIM and SIH (the fetal, external-cause, infant and maternal SIM
 extracts; the RJ, SP and ER SIH files) and ships the SIGTAP procedure
