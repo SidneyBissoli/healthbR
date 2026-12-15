@@ -58,9 +58,11 @@ Suggests:
     survey,
     srvyr,
     withr,
-    writexl
+    writexl,
+    spelling
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 URL: https://github.com/SidneyBissoli/healthbR, https://sidneybissoli.github.io/healthbR/
 BugReports: https://github.com/SidneyBissoli/healthbR/issues
 Config/roxygen2/version: 8.1.1
+Language: en-US
