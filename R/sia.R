@@ -890,7 +890,7 @@ sia_dictionary <- function(variable = NULL, type = "PA", year = NULL) {
 #' }
 #' A few rows have codes or dates with typing errors, kept as they are in the
 #' files. In July 1994 \code{PA_INDICA} also has codes 1, 2 and 3, without a
-#' table. Every value is in reais, the currency introduced in the first month of
+#' table, in rows with nothing approved. Every value is in reais, the currency introduced in the first month of
 #' the series.
 #' The APAC files of 2001 to 2007, with one row per patient, are in another
 #' folder of the FTP and are not read.

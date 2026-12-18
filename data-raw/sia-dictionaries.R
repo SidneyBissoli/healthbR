@@ -852,6 +852,21 @@ add(
     "6" = "Aprovada parcialmente"
   ))
 )
+# the digit is the first one of the codes since 2008 (codoco.cnv), which have
+# the reason in a second character. Checked against the quantities and
+# PA_INDICA in 51 million rows
+add(
+  old,
+  "PA_CODOCO",
+  "Ocorrência na aprovação (rótulos da tabela usada desde 2008)",
+  codes(c(
+    S01 = "Aprovada totalmente, ou sem quantidade produzida",
+    S02 = "Aprovada em parte: ultrapassou o teto físico",
+    S03 = "Aprovada em parte: ultrapassou o teto financeiro",
+    S04 = "Não aprovada: sem orçamento, sem valor unitário ou teto físico",
+    S05 = "Não aprovada: ultrapassou o teto financeiro"
+  ))
+)
 add(
   old,
   "PA_TIPPRE",

@@ -421,9 +421,9 @@ PA_DATPR | Mês de processamento, o do arquivo (AAAAMM) | date_ym | temporal
 PA_VALPRO | Valor apresentado (R$) | double | financeiro
 PA_VALAPR | Valor aprovado (R$) | double | financeiro
 PA_UFMUN | Município do estabelecimento (IBGE 6 dígitos) | character | localizacao
-PA_MUNAT | Município do atendimento (IBGE 6 dígitos) | character | localizacao
+PA_MUNAT | Município (IBGE 6 dígitos), sem descrição oficial: igual a PA_UFMUN em quase todas as linhas | character | localizacao
 PA_NUMAPA | Número da APAC, ou zeros no BPA (11 dígitos até 2005, 13 desde 2006) | character | procedimento
-PA_CODOCO | Código de ocorrência na aprovação (S01 a S05; sem tabela oficial) | character | procedimento
+PA_CODOCO | Ocorrência na aprovação (S01 a S05) | character | procedimento
 PA_CIDPRI | Diagnóstico principal (CID-10; só APAC, em todas as UFs desde 1999-11) | character | diagnostico
 PA_CIDSEC | Diagnóstico secundário (CID-10; só APAC, em todas as UFs desde 1999-11) | character | diagnostico
 PA_MORFOL | Morfologia da neoplasia (só APAC, até 2006-12); desde 2007-07, alguns códigos CID-10 | character | diagnostico
