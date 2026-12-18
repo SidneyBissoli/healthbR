@@ -41,22 +41,10 @@
 }
 
 
-#' Rows of a CNES metadata table that apply to a file type
-#' @noRd
-.cnes_type_rows <- function(table, type = "ST") {
-  keep <- vapply(
-    strsplit(table$types, " ", fixed = TRUE),
-    function(x) identical(x, "all") || type %in% x,
-    logical(1)
-  )
-  table[keep, names(table) != "types"]
-}
-
-
 #' Variables metadata of a CNES file type
 #' @noRd
 .cnes_type_metadata <- function(type = "ST") {
-  .cnes_type_rows(cnes_all_variables_metadata, type)
+  .type_rows(cnes_all_variables_metadata, type)
 }
 
 
@@ -377,7 +365,7 @@ cnes_variables <- function(type = "ST", search = NULL) {
 #' cnes_dictionary("CODLEITO", type = "LT")
 cnes_dictionary <- function(variable = NULL, type = "ST") {
   type <- .cnes_validate_type(type)
-  result <- .cnes_type_rows(cnes_dictionary_data, type)
+  result <- .type_rows(cnes_dictionary_data, type)
 
   if (!is.null(variable)) {
     variable <- toupper(variable)
@@ -387,7 +375,7 @@ cnes_dictionary <- function(variable = NULL, type = "ST") {
       # the variable may be labeled in another file type
       others <- Filter(
         function(x) {
-          any(variable %in% .cnes_type_rows(cnes_dictionary_data, x)$variable)
+          any(variable %in% .type_rows(cnes_dictionary_data, x)$variable)
         },
         cnes_valid_types$code
       )

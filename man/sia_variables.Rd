@@ -7,8 +7,8 @@
 sia_variables(type = "PA", search = NULL)
 }
 \arguments{
-\item{type}{Character. File type to show variables for. Currently only
-\code{"PA"} is fully documented. Default: \code{"PA"}.}
+\item{type}{Character. File type, one of the 14 types listed by
+\code{\link{sia_info}()}. Default: \code{"PA"}.}
 
 \item{search}{Character. Optional search term to filter variables by
 name or description. Case-insensitive and accent-insensitive.}
@@ -17,13 +17,14 @@ name or description. Case-insensitive and accent-insensitive.}
 A tibble with columns: variable, description, type, section.
 }
 \description{
-Returns a tibble with available variables in the SIA microdata (PA type),
-including descriptions and value types.
+Returns a tibble with the columns of a SIA file type, including
+descriptions and value types.
 }
 \examples{
 sia_variables()
 sia_variables(search = "sexo")
-sia_variables(search = "procedimento")
+sia_variables(type = "AQ")
+sia_variables(type = "BI", search = "valor")
 }
 \seealso{
 Other sia:

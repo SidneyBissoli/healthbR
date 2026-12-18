@@ -119,12 +119,20 @@
 #' @param destfile Character. Path to save the downloaded file.
 #' @param retries Integer. Number of retry attempts. Default: 3.
 #' @param timeout Integer. Download timeout in seconds. Default: 120.
+#' @param dirlistonly Logical. TRUE to save the file names of a folder
+#'   (`url` ending in `/`) instead of a file.
 #'
 #' @return The destfile path (invisibly) on success.
 #'   Throws an error on failure.
 #'
 #' @noRd
-.datasus_download <- function(url, destfile, retries = 3L, timeout = 120L) {
+.datasus_download <- function(
+  url,
+  destfile,
+  retries = 3L,
+  timeout = 120L,
+  dirlistonly = FALSE
+) {
   .retry_download_loop(
     url = url,
     destfile = destfile,
@@ -136,7 +144,8 @@
         handle = curl::new_handle(
           connecttimeout = 30,
           timeout = timeout,
-          ftp_use_epsv = FALSE
+          ftp_use_epsv = FALSE,
+          dirlistonly = dirlistonly
         ),
         quiet = TRUE
       )
