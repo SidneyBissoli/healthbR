@@ -9,7 +9,7 @@ PA_REGCT | Regra contratual | character | gestao
 PA_INCOUT | Incremento: outros | character | financeiro
 PA_INCURG | Incremento: urgência | character | financeiro
 PA_TPUPS | Tipo de estabelecimento | character | estabelecimento
-PA_TIPPRE | Tipo de prestador (preenchido até 2015; depois, 00) | character | estabelecimento
+PA_TIPPRE | Tipo de prestador (preenchido até 2015; depois, 00: use a natureza jurídica) | character | estabelecimento
 PA_MN_IND | Estabelecimento mantido ou individual (M/I) | character | estabelecimento
 PA_CNPJCPF | CNPJ do estabelecimento executante | character | estabelecimento
 PA_CNPJMNT | CNPJ da mantenedora, ou zeros | character | estabelecimento
@@ -54,7 +54,7 @@ PA_INDICA | Situação da produção (0=Não aprovada, 5=Aprovada total, 6=Aprov
 PA_CODOCO | Código de ocorrência na aprovação | character | procedimento
 PA_FLQT | Indicador de erro de quantidade apresentada | character | procedimento
 PA_FLER | Indicador de erro de corpo da APAC | character | procedimento
-PA_ETNIA | Etnia do paciente indígena | character | paciente
+PA_ETNIA | Etnia do paciente indígena (há códigos novos sem rótulo oficial) | character | paciente
 PA_VL_CF | Valor do complemento federal (R$) | double | financeiro
 PA_VL_CL | Valor do complemento local (R$) | double | financeiro
 PA_VL_INC | Valor do incremento (R$) | double | financeiro
@@ -62,7 +62,7 @@ PA_SRV_C | Serviço especializado + classificação (CNES) | character | procedi
 PA_INE | Identificação nacional da equipe (INE) | character | estabelecimento
 PA_NAT_JUR | Natureza jurídica do estabelecimento | character | estabelecimento
 PA_FNTORC | Fonte orçamentária (desde 2025) | character | financeiro
-PA_VL_CRD | Valor em R$, coluna de 2026 ainda sem descrição oficial | double | financeiro
+PA_VL_CRD | Crédito financeiro (R$), a partir de 2026 | double | financeiro
 [BI]
 CODUNI | Código CNES do estabelecimento | character | estabelecimento
 [SAD PS]
@@ -73,7 +73,7 @@ CONDIC | Tipo de gestão em que o estado ou município está habilitado | charac
 UFMUN | Município do estabelecimento (IBGE 6 dígitos) | character | localizacao
 TPUPS | Tipo de estabelecimento | character | estabelecimento
 [BI PS]
-TIPPRE | Tipo de prestador (preenchido até 2015; depois, 00) | character | estabelecimento
+TIPPRE | Tipo de prestador (preenchido até 2015; depois, 00: use a natureza jurídica) | character | estabelecimento
 [BI SAD PS]
 MN_IND | Estabelecimento mantido (M) ou individual (I) | character | estabelecimento
 CNPJCPF | CNPJ do estabelecimento executante | character | estabelecimento
@@ -101,7 +101,7 @@ IDADEPAC | Idade do paciente, na unidade de TPIDADEPAC | character | paciente
 SEXOPAC | Sexo do paciente (M/F) | character | paciente
 RACACOR | Raça/cor (01=Branca, 02=Preta, 03=Parda, 04=Amarela, 05=Indígena, 99=Sem informação) | character | paciente
 MUNPAC | Município de residência do paciente (IBGE 6 dígitos) | character | localizacao
-ETNIA | Etnia do paciente indígena | character | paciente
+ETNIA | Etnia do paciente indígena (há códigos novos sem rótulo oficial) | character | paciente
 [BI]
 QT_APRES | Quantidade apresentada | integer | financeiro
 QT_APROV | Quantidade aprovada | integer | financeiro
@@ -155,9 +155,9 @@ AP_VL_AP | Valor total aprovado da APAC (R$) | double | financeiro
 AP_UFMUN | Município do estabelecimento (IBGE 6 dígitos) | character | localizacao
 AP_TPUPS | Tipo de estabelecimento | character | estabelecimento
 [APAC]
-AP_TIPPRE | Tipo de prestador (preenchido até 2015; depois, 00) | character | estabelecimento
+AP_TIPPRE | Tipo de prestador (preenchido até 2015; depois, 00: use a natureza jurídica) | character | estabelecimento
 [ABO]
-AP_TPPRE | Tipo de prestador (preenchido até 2015; depois, 00) | character | estabelecimento
+AP_TPPRE | Tipo de prestador (preenchido até 2015; depois, 00: use a natureza jurídica) | character | estabelecimento
 [APAC ABO]
 AP_MN_IND | Estabelecimento mantido ou individual (M/I) | character | estabelecimento
 AP_CNPJCPF | CNPJ do estabelecimento executante | character | estabelecimento
@@ -203,13 +203,13 @@ AP_DTSOLIC | Data da solicitação | date_ymd | temporal
 AP_DTAUT | Data da autorização | date_ymd | temporal
 AP_CIDCAS | Causas associadas (CID-10) | character | diagnostico
 [APAC]
-AP_CIDPRI | Diagnóstico principal (CID-10; 0000 = sem informação) | character | diagnostico
+AP_CIDPRI | Diagnóstico principal (CID-10; 0000 = sem informação; sempre 0000 em AB, ACF, AMP e ATD) | character | diagnostico
 AP_CIDSEC | Diagnóstico secundário (CID-10) | character | diagnostico
 [ABO]
 CO_CIDPRIM | Diagnóstico principal (CID-10; só 0000 nos arquivos conferidos) | character | diagnostico
 CO_CIDSEC | Diagnóstico secundário (CID-10; só 0000 nos arquivos conferidos) | character | diagnostico
 [APAC ABO]
-AP_ETNIA | Etnia do paciente indígena | character | paciente
+AP_ETNIA | Etnia do paciente indígena (há códigos novos sem rótulo oficial) | character | paciente
 AP_NATJUR | Natureza jurídica do estabelecimento | character | estabelecimento
 [AM]
 AM_PESO | Peso do paciente (kg) | character | clinico
@@ -237,9 +237,9 @@ AN_HB | Hemoglobina (g%) | character | clinico
 AQ_CID10 | Topografia (CID-10) | character | diagnostico
 AQ_LINFIN | Linfonodos regionais invadidos (S/N, 3=não avaliáveis) | character | clinico
 AQ_ESTADI | Estádio (UICC) | character | clinico
-AQ_GRAHIS | Grau histopatológico | character | clinico
+AQ_GRAHIS | Grau histopatológico (GX, G1 a G4; digitação livre, com muitos valores fora da tabela) | character | clinico
 AQ_DTIDEN | Data da identificação patológica do caso | date_ymd | clinico
-AQ_TRANTE | Tratamento anterior (S/N) | character | clinico
+AQ_TRANTE | Tratamento anterior (S/N; 0 não tem rótulo oficial) | character | clinico
 AQ_CIDINI1 | CID do 1º tratamento anterior | character | clinico
 AQ_DTINI1 | Início do 1º tratamento anterior | date_ymd | clinico
 AQ_CIDINI2 | CID do 2º tratamento anterior | character | clinico
@@ -293,40 +293,48 @@ AR_NUMC2 | Número de campos/inserções 2 | integer | clinico
 AR_NUMC3 | Número de campos/inserções 3 | integer | clinico
 # since 2013-04 DATASUS publishes most AB_* values of type AB out of place:
 # they stay as text, as they come
-[AB]
-AB_IMC | Índice de massa corporal | character | clinico
-AB_PROCAIH | Procedimento da AIH (fora do lugar na fonte desde 2013-04: use o tipo ABO) | character | clinico
-AB_DTCIRUR | Data da cirurgia (AAAAMMDD) | character | clinico
-AB_NUMAIH | Número da AIH | character | clinico
-AB_PRCAIH2 | Procedimento da AIH 2 (fora do lugar desde 2013-04) | character | clinico
-AB_PRCAIH3 | Procedimento da AIH 3 (fora do lugar desde 2013-04) | character | clinico
-AB_NUMAIH2 | Número da AIH 2 (fora do lugar desde 2013-04) | character | clinico
-AB_DTCIRG2 | Data da cirurgia 2 (fora do lugar desde 2013-04) | character | clinico
-AB_MESACOM | Meses de acompanhamento | character | clinico
-AB_ANOACOM | Ano de acompanhamento | character | clinico
-AB_PONTBAR | Pontuação de BAROS (fora do lugar desde 2013-04) | character | clinico
-AB_TABBARR | Tabela de BAROS (fora do lugar desde 2013-04) | character | clinico
-[ABO]
-AB_IMC | Índice de massa corporal | character | clinico
-AB_PROCAIH | Procedimento da AIH (SIGTAP) | character | clinico
+[AB ABO]
+AB_IMC | Índice de massa corporal, como digitado (vazio no ABO) | character | clinico
+AB_PROCAIH | Cirurgia bariátrica realizada (SIGTAP) | character | clinico
 AB_DTCIRUR | Data da cirurgia | date_ymd | clinico
 AB_NUMAIH | Número da AIH | character | clinico
-AB_PRCAIH2 | Procedimento da AIH 2 (SIGTAP) | character | clinico
-AB_T_PRC2 | Tempo do procedimento 2, sem unidade documentada | character | clinico
-AB_PRCAIH3 | Procedimento da AIH 3 (SIGTAP) | character | clinico
-AB_T_PRC3 | Tempo do procedimento 3, sem unidade documentada | character | clinico
-AB_PRCAIH4 | Procedimento da AIH 4 (SIGTAP) | character | clinico
-AB_T_PRC4 | Tempo do procedimento 4, sem unidade documentada | character | clinico
-AB_PRCAIH5 | Procedimento da AIH 5 (SIGTAP) | character | clinico
-AB_T_PRC5 | Tempo do procedimento 5, sem unidade documentada | character | clinico
-AB_PRCAIH6 | Procedimento da AIH 6 (SIGTAP) | character | clinico
-AB_T_PRC6 | Tempo do procedimento 6, sem unidade documentada | character | clinico
+[AB]
+AB_PESOPER | Excesso de peso perdido (%), como digitado (desde 2013-04) | character | clinico
+AB_KGPERD | Quilogramas perdidos, como digitado (desde 2013-04) | character | clinico
+AB_PRCAIH2 | Dermolipectomia abdominal pós-bariátrica (SIGTAP); até 2013-03, procedimento da AIH 2 | character | clinico
+[ABO]
+AB_PRCAIH2 | Dermolipectomia abdominal pós-bariátrica (SIGTAP) | character | clinico
+[AB ABO]
+AB_T_PRC2 | Meses entre a cirurgia bariátrica e a cirurgia de AB_PRCAIH2 | character | clinico
+[AB]
+AB_PRCAIH3 | Mamoplastia pós-bariátrica (SIGTAP); até 2013-03, procedimento da AIH 3 | character | clinico
+[ABO]
+AB_PRCAIH3 | Mamoplastia pós-bariátrica (SIGTAP) | character | clinico
+[AB ABO]
+AB_T_PRC3 | Meses entre a cirurgia bariátrica e a cirurgia de AB_PRCAIH3 | character | clinico
+AB_PRCAIH4 | Dermolipectomia braquial pós-bariátrica (SIGTAP) | character | clinico
+AB_T_PRC4 | Meses entre a cirurgia bariátrica e a cirurgia de AB_PRCAIH4 | character | clinico
+AB_PRCAIH5 | Dermolipectomia crural pós-bariátrica (SIGTAP) | character | clinico
+AB_T_PRC5 | Meses entre a cirurgia bariátrica e a cirurgia de AB_PRCAIH5 | character | clinico
+AB_PRCAIH6 | Dermolipectomia abdominal circunferencial pós-bariátrica (SIGTAP) | character | clinico
+AB_T_PRC6 | Meses entre a cirurgia bariátrica e a cirurgia de AB_PRCAIH6 | character | clinico
+[AB]
+AB_NUMAIH2 | Número da AIH 2 (até 2013-03) | character | clinico
+AB_DTCIRG2 | Data da cirurgia 2 (até 2013-03) | date_ymd | clinico
+[ABO]
 AB_NUMAIH2 | Número da AIH 2 (vazio nos arquivos conferidos) | character | clinico
 AB_DTCIRG2 | Data da cirurgia 2 (vazio nos arquivos conferidos) | character | clinico
+[AB ABO]
 AB_MESACOM | Meses de acompanhamento | character | clinico
-AB_ANOACOM | Ano de acompanhamento | character | clinico
+[AB]
+AB_ANOACOM | Ano de acompanhamento, como digitado | character | clinico
+AB_PONTBAR | Pontuação de BAROS (até 2013-03) | character | clinico
+AB_TABBARR | Tabela de BAROS (até 2013-03) | character | clinico
+[ABO]
+AB_ANOACOM | Ano de acompanhamento, só o primeiro dígito (inteiro no tipo AB) | character | clinico
 AB_PONTBAR | Pontuação de BAROS (vazio nos arquivos conferidos) | character | clinico
 AB_TABBARR | Tabela de BAROS (vazio nos arquivos conferidos) | character | clinico
+[AB ABO]
 AP_COMORB | Tem comorbidade (S/N) | character | clinico
 AP_CID_C1 | Comorbidade: hipertensão arterial (I10) | character | clinico
 AP_CID_C2 | Comorbidade: diabetes mellitus (O243) | character | clinico
@@ -373,22 +381,21 @@ ATD_SEPERI | Peritonite no mês, se em diálise peritoneal | character | clinico
 # no published layout, and the values do not match the names (S/N in a date
 # column), so these are described as such and stay as text
 [AMP]
-AMP_CARACT | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_DTINI | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_DTCLI | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_ACEVAS | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_MAISNE | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_SITINI | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_SITTRA | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_SEAPTO | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_HB | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_FOSFOR | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_KTVSEM | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_TRU | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_ALBUMI | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_PTH | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_HIV | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_HCV | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_HBSAG | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_INTERC | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
-AMP_SEPERI | Campo clínico sem leiaute publicado; o valor pode não corresponder ao nome | character | clinico
+AMP_CARACT | Característica do tratamento | character | clinico
+AMP_ENCFAV | Encaminhado para fístula arteriovenosa (S/N) | character | clinico
+AMP_ENCCAT | Encaminhado para implante de cateter (S/N) | character | clinico
+AMP_ALTURA | Altura (cm), como digitado | character | clinico
+AMP_PESO | Peso (kg), como digitado | character | clinico
+AMP_SITVAC | Situação vacinal (R=regular, N=não regular) | character | clinico
+AMP_ANTHBS | Anti-HBs (R=reativo, N=não reativo) | character | clinico
+AMP_INFLUE | Vacina contra influenza (S/N/I) | character | clinico
+AMP_DIFTET | Vacina dupla adulto, difteria e tétano (S/N/I) | character | clinico
+AMP_PNEUMO | Vacina pneumocócica (S/N/I) | character | clinico
+AMP_FOSFOR | Fósforo, como digitado | character | clinico
+AMP_ALBUMI | Albumina, como digitado | character | clinico
+AMP_PTH | Paratormônio (PTH), como digitado | character | clinico
+AMP_HIV | Anticorpos de HIV (P/N) | character | clinico
+AMP_HCV | Anticorpos de HCV (P/N) | character | clinico
+AMP_HBSAG | HBsAg (P/N) | character | clinico
+AMP_IECA | Uso de inibidor da ECA (S/N/I) | character | clinico
+AMP_BRA | Uso de bloqueador do receptor de angiotensina (S/N/I) | character | clinico

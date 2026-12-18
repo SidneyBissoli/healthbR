@@ -142,3 +142,23 @@ jobs:
             echo "::error::$FAIL of $TOTAL endpoints failed"
             exit 1
           fi
+
+  # fails when DATASUS corrects (or changes again) the misplaced columns that
+  # R/sia_layout.R repairs
+  check-sia-layout:
+    runs-on: ubuntu-latest
+    container: ghcr.io/sidneybissoli/r-ci:latest
+    timeout-minutes: 30
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        timeout-minutes: 15
+        with:
+          cache: false
+          extra-packages: any::pkgload
+
+      - name: Read the newest AMP file
+        run: Rscript .github/scripts/check-sia-layout.R

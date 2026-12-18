@@ -27,8 +27,8 @@ lists them joined: \code{PA_SUBFIN} as \code{PA_TPFIN} followed by
 \code{PA_CODOCO} as \code{PA_CODOCO} followed by \code{PA_FLQT}, and
 \code{PA_CLASS_S} (types \code{"SAD"} and \code{"PS"}) as \code{PA_SRV}
 followed by \code{PA_CLASS_S}. Procedures (SIGTAP), diagnoses (CID-10),
-occupations (CBO), municipalities and indigenous ethnic groups are not
-included.
+occupations (CBO) and municipalities are not included. The table of
+indigenous ethnic groups stops at code 0264; newer codes have no label.
 }
 \examples{
 sia_dictionary()

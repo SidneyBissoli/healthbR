@@ -385,6 +385,18 @@ add_fields(
   AP_COIDADE = apac_all,
   TPIDADEPAC = bi_raas
 )
+# idadedet.cnv lists 999 as invalid: unit 9 with age 99
+add(bi_raas, "TPIDADEPAC", "Unidade da idade", codes(c("9" = "Idade inválida")))
+ethnic <- read_cnv("etnia.cnv")
+# soft hyphens left from the hyphenation of the source
+ethnic$label <- gsub("\u00ad", "", ethnic$label)
+add_fields(
+  "Etnia do paciente indígena",
+  ethnic,
+  PA_ETNIA = "PA",
+  AP_ETNIA = apac_all,
+  ETNIA = bi_raas
+)
 invasao <- relabel(read_cnv("invasao.cnv"), um_zero)
 add(
   "PA",
@@ -444,19 +456,22 @@ add_fields(
   "HBsAg",
   relabel(read_cnv("hbsag.cnv"), pos_neg),
   AN_HBSAG = "AN",
-  ATD_HBSAG = "ATD"
+  ATD_HBSAG = "ATD",
+  AMP_HBSAG = "AMP"
 )
 add_fields(
   "Anticorpos de HCV",
   relabel(read_cnv("hcv.cnv"), pos_neg),
   AN_HCV = "AN",
-  ATD_HCV = "ATD"
+  ATD_HCV = "ATD",
+  AMP_HCV = "AMP"
 )
 add_fields(
   "Anticorpos de HIV",
   relabel(read_cnv("hiv.cnv"), pos_neg),
   AN_HIV = "AN",
-  ATD_HIV = "ATD"
+  ATD_HIV = "ATD",
+  AMP_HIV = "AMP"
 )
 add_fields(
   "Linfonodos regionais invadidos",
@@ -608,7 +623,32 @@ for (x in dialysis) {
   table <- read_cnv(paste0(tolower(x[[1]]), ".cnv"))
   add("ATD", x[[1]], x[[2]], relabel(table, x[[3]]))
 }
-add("ABO", "AP_COMORB", "Tem comorbidade", codes(sim_nao))
+# the AMP files have no TabWin definition: codes of the DATASUS layout (see
+# R/sia_layout.R)
+add(
+  "AMP",
+  "AMP_CARACT",
+  "Característica do tratamento",
+  codes(dialysis[[1]][[3]])
+)
+kidney <- list(
+  AMP_ENCFAV = list("Encaminhado para fístula arteriovenosa", sim_nao),
+  AMP_ENCCAT = list("Encaminhado para implante de cateter", sim_nao),
+  AMP_SITVAC = list(
+    "Situação vacinal",
+    c("R" = "Regular", "N" = "Não regular")
+  ),
+  AMP_ANTHBS = list("Anti-HBs", c("R" = "Reativo", "N" = "Não reativo")),
+  AMP_INFLUE = list("Vacina contra influenza", sim_nao_ign),
+  AMP_DIFTET = list("Vacina dupla adulto (difteria e tétano)", sim_nao_ign),
+  AMP_PNEUMO = list("Vacina pneumocócica", sim_nao_ign),
+  AMP_IECA = list("Uso de inibidor da ECA", sim_nao_ign),
+  AMP_BRA = list("Uso de bloqueador do receptor de angiotensina", sim_nao_ign)
+)
+for (x in names(kidney)) {
+  add("AMP", x, kidney[[x]][[1]], codes(kidney[[x]][[2]]))
+}
+add("AB ABO", "AP_COMORB", "Tem comorbidade", codes(sim_nao))
 bariatric <- c(
   AP_MEDICAM = "Uso de medicamento",
   AP_POLIVIT = "Uso de polivitamínico",
@@ -617,7 +657,7 @@ bariatric <- c(
   AP_ADESAO = "Adesão à alimentação saudável"
 )
 for (x in names(bariatric)) {
-  add("ABO", x, bariatric[[x]], relabel(read_cnv("simnao2.cnv"), um_zero))
+  add("AB ABO", x, bariatric[[x]], relabel(read_cnv("simnao2.cnv"), um_zero))
 }
 
 # RAAS --------------------------------------------------------------------
