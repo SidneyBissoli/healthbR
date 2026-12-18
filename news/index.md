@@ -2,6 +2,55 @@
 
 ## healthbR 0.4.0.9000
 
+### SIA: large states were missing, wrong labels, 14 file types described (important)
+
+- [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)
+  could not read the files that DATASUS splits in parts
+  (`PASP2401a.dbc`, `PASP2401b.dbc`…). It returned nothing for PA of SP
+  since December 2011, of MG and RJ since January 2021, of RS since
+  September 2025 and of PR from March to May 2026, with only a “failed
+  to download” warning when other states were asked too: national totals
+  made with it lack these states. For BI of MG, RJ and SP from May 2023
+  to February 2024 it returned an older edition with fewer rows (MG
+  2024-02: 4,749,284 instead of 5,517,819), and from March 2024 on,
+  nothing. The parts are now read together, and a month is never
+  returned with a part missing.
+- `sia_dictionary("PA_RACACOR")` had Parda and Amarela swapped: `"03"`
+  is Parda and `"04"` is Amarela. Tables labeled with it should be
+  redone. Also wrong: `PA_SEXO` (the files have `M` and `F`, not 1 and
+  2), `PA_TPFIN` (`"01"` is primary care, not FAEC; `"07"` is health
+  surveillance) and `PA_CONDIC`. The dictionary now comes from the code
+  tables DATASUS publishes for TabWin.
+- [`sia_dictionary()`](https://sidneybissoli.github.io/healthbR/reference/sia_dictionary.md)
+  gains `type` and covers the 14 file types.
+- [`sia_variables()`](https://sidneybissoli.github.io/healthbR/reference/sia_variables.md)
+  ignored `type` and described only 28 columns of the PA files, 4 of
+  which do not exist (`PA_CODESP`, `PA_TIPATE`, `PA_TIPPRO`,
+  `PA_MUNRES`). It now describes every column of every type, checked
+  against files from 2008 to 2026, and
+  [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)
+  converts the dates, quantities and values of every type; outside PA
+  most of them came back as text.
+- New `type = "ABO"`, follow-up after bariatric surgery (2014 onwards).
+- `procedure` and `diagnosis` work in every file type. Outside PA they
+  warned about a missing column and returned all the rows (in PS and
+  SAD, only `diagnosis` did).
+- DATASUS rewrites the SIA files for 13 to 14 months. Months inside this
+  window are downloaded again instead of served from the cache. Copies
+  cached by earlier versions carry no mark of their age: run
+  [`sia_clear_cache()`](https://sidneybissoli.github.io/healthbR/reference/sia_clear_cache.md)
+  once.
+- Months that DATASUS did not publish are reported as “not published”,
+  at once, instead of after three download attempts.
+- [`sia_info()`](https://sidneybissoli.github.io/healthbR/reference/sia_info.md)
+  and the vignettes described several file types wrongly (AM is
+  medicines, AQ chemotherapy, AR radiotherapy, ATD dialysis).
+- [`?sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)
+  documents how to count like TabNet and the known problems of the
+  source (misplaced columns in AB since April 2013 and in AMP). Approved
+  and presented quantities and values are equal to TabNet in all 13
+  state-months compared (AC, SE, SP, MG and RJ, 2008 to 2026).
+
 ### CNES: wrong labels and variables corrected, all 13 file types described (important)
 
 - `cnes_dictionary("TP_UNID")` gave the wrong label for 6 of its 22

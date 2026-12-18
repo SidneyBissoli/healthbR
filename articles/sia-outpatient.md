@@ -10,8 +10,8 @@ It is managed by the Ministry of Health through DATASUS.
 | Feature     | Details                                 |
 |-------------|-----------------------------------------|
 | Coverage    | Per state (UF), all 27 states           |
-| Years       | 2008–2024                               |
-| Granularity | Monthly (one file per type/UF/month)    |
+| Years       | 2008–2026                               |
+| Granularity | Monthly, by type and UF                 |
 | Unit        | One row per outpatient procedure record |
 | Format      | .dbc files from DATASUS FTP             |
 
@@ -34,24 +34,28 @@ It is managed by the Ministry of Health through DATASUS.
 
 ## File types
 
-SIA organizes data into 13 file types. The default is PA (outpatient
-production):
+SIA organizes data into 14 file types. The default, PA, has the whole
+outpatient production; the others detail part of it:
 
-| Type | Description                           |
-|------|---------------------------------------|
-| PA   | Outpatient production (BPA, default)  |
-| BI   | Individualized BPA                    |
-| AD   | APAC - Dialysis                       |
-| AM   | APAC - Chemotherapy/Radiotherapy      |
-| AN   | APAC - Nephrology                     |
-| AQ   | APAC - Other procedures               |
-| AR   | APAC - Orthopedic Surgery             |
-| AB   | APAC - Bariatric Surgery              |
-| ACF  | APAC - Cleft Lip/Palate               |
-| ATD  | APAC - TFD (Treatment Away from Home) |
-| AMP  | APAC - Specialized Medicines          |
-| SAD  | RAAS - Home Care                      |
-| PS   | RAAS - Psychosocial Care              |
+| Type | Description |
+|----|----|
+| PA | Outpatient production, from every instrument (default) |
+| BI | Individualized bulletin (BPA-I) |
+| AD | APAC - Miscellaneous reports |
+| AM | APAC - Medicines |
+| AN | APAC - Nephrology (until October 2014, then ATD) |
+| AQ | APAC - Chemotherapy |
+| AR | APAC - Radiotherapy |
+| AB | APAC - Bariatric surgery (old layout) |
+| ABO | APAC - Follow-up after bariatric surgery (January 2014 onwards) |
+| ACF | APAC - Arteriovenous fistula (August 2014 onwards) |
+| ATD | APAC - Dialysis (August 2014 onwards) |
+| AMP | APAC - Multiprofessional follow-up of kidney disease (March 2016 onwards) |
+| SAD | RAAS - Home care (April 2012 to October 2018) |
+| PS | RAAS - Psychosocial care (November 2012 onwards) |
+
+Not every type has a file for every state and month. The months that
+DATASUS did not publish are listed in a warning as “not published”.
 
 ## Downloading data
 
@@ -63,13 +67,28 @@ production):
 ### Specific type
 
 \
-`# chemotherapy/radiotherapy APAC records`\
-`chemo`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2022``, uf ``=`` ``"SP"``, type ``=`` ``"AM"``)`
+`# chemotherapy APAC records`\
+`chemo`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2022``, uf ``=`` ``"SP"``, type ``=`` ``"AQ"``)`
 
 ### Specific months
 
 \
-`outpatient`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2022``, uf ``=`` ``"SP"``, month ``=`` ``1``:``3``)`
+`outpatient`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2022``, uf ``=`` ``"SE"``, month ``=`` ``1``:``3``)`
+
+### Large states
+
+DATASUS splits the PA files of Sao Paulo (since December 2011), Minas
+Gerais and Rio de Janeiro (since 2021) and, in some recent months, Rio
+Grande do Sul and Parana. The BPA-I files of MG, RJ and SP are split
+since May 2023. The parts are put together for you, but one month has
+millions of rows. Query the cache instead of loading it:
+
+\
+`sp`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2024``, month ``=`` ``1``, uf ``=`` ``"SP"``, lazy ``=`` ``TRUE``)`\
+`sp`` ``|>`\
+`  `[`group_by`](https://dplyr.tidyverse.org/reference/group_by.html)`(``PA_NIVCPL``)`` ``|>`\
+`  `[`summarise`](https://dplyr.tidyverse.org/reference/summarise.html)`(``approved ``=`` `[`sum`](https://rdrr.io/r/base/sum.html)`(`[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(``PA_QTDAPR``)``, na.rm ``=`` ``TRUE``)``)`` ``|>`\
+`  `[`collect`](https://dplyr.tidyverse.org/reference/compute.html)`(``)`
 
 ### Filter by procedure
 
@@ -101,24 +120,27 @@ Use SIGTAP procedure code prefixes:
 
 ## Key variables (PA type)
 
-| Variable   | Description                         |
-|------------|-------------------------------------|
-| PA_PROC_ID | Procedure code (SIGTAP)             |
-| PA_CIDPRI  | Principal diagnosis (CID-10)        |
-| PA_SEXO    | Sex (1=Male, 2=Female)              |
-| PA_IDADE   | Patient age                         |
-| PA_MUNPCN  | Municipality of patient’s residence |
-| PA_VALAPR  | Approved value (R\$)                |
-| PA_QTDAPR  | Approved quantity                   |
-| PA_CODUNI  | Health facility (CNES code)         |
-| PA_GESTAO  | Management level                    |
-| PA_CONDIC  | Processing condition                |
+| Variable   | Description                                       |
+|------------|---------------------------------------------------|
+| PA_PROC_ID | Procedure code (SIGTAP)                           |
+| PA_CIDPRI  | Principal diagnosis (CID-10; 0000 = not informed) |
+| PA_SEXO    | Sex (M=Male, F=Female, 0=not required)            |
+| PA_IDADE   | Patient age in years (999 = not informed)         |
+| PA_MUNPCN  | Municipality of patient’s residence               |
+| PA_VALAPR  | Approved value (R\$)                              |
+| PA_QTDAPR  | Approved quantity                                 |
+| PA_CODUNI  | Health facility (CNES code)                       |
+| PA_GESTAO  | Managing state or municipality                    |
+| PA_CONDIC  | Type of management                                |
 
 ### Data dictionary
 
 \
 [`sia_dictionary`](https://sidneybissoli.github.io/healthbR/reference/sia_dictionary.md)`(``)`\
-[`sia_dictionary`](https://sidneybissoli.github.io/healthbR/reference/sia_dictionary.md)`(``"PA_SEXO"``)`
+[`sia_dictionary`](https://sidneybissoli.github.io/healthbR/reference/sia_dictionary.md)`(``"PA_SEXO"``)`\
+\
+`# each file type has its own columns and codes`\
+[`sia_dictionary`](https://sidneybissoli.github.io/healthbR/reference/sia_dictionary.md)`(``"AR_FINALI"``, type ``=`` ``"AR"``)`
 
 ### Explore variables
 
@@ -129,13 +151,24 @@ Use SIGTAP procedure code prefixes:
 `# variables for a specific type`\
 [`sia_variables`](https://sidneybissoli.github.io/healthbR/reference/sia_variables.md)`(``type ``=`` ``"AM"``)`
 
+## Counting like TabNet
+
+One row is not one procedure: add up `PA_QTDAPR` (approved quantity) or
+`PA_QTDPRO` (presented), and `PA_VALAPR` or `PA_VALPRO` for the values.
+The month of the file is the one of processing, not the one of care
+(`PA_CMP`). Totals made this way are the ones of the DATASUS TabNet.
+
+DATASUS rewrites each file for about 14 months after its competence, so
+recent months still change. healthbR downloads them again instead of
+using the cached copy.
+
 ## Example: Top procedures by volume
 
 \
 `outpatient`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2022``, uf ``=`` ``"SP"``, month ``=`` ``1``)`\
 \
 `top_procedures`` ``<-`` ``outpatient`` ``|>`\
-`  `[`count`](https://dplyr.tidyverse.org/reference/count.html)`(``PA_PROC_ID``, sort ``=`` ``TRUE``)`` ``|>`\
+`  `[`count`](https://dplyr.tidyverse.org/reference/count.html)`(``PA_PROC_ID``, wt ``=`` ``PA_QTDAPR``, sort ``=`` ``TRUE``)`` ``|>`\
 `  `[`head`](https://rdrr.io/r/utils/head.html)`(``20``)`
 
 ## Example: Outpatient spending by diagnosis
@@ -144,22 +177,20 @@ Use SIGTAP procedure code prefixes:
 `outpatient`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2022``, uf ``=`` ``"SP"``, month ``=`` ``1``)`\
 \
 `spending`` ``<-`` ``outpatient`` ``|>`\
-`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``!`[`is.na`](https://rdrr.io/r/base/NA.html)`(``PA_CIDPRI``)``, ``PA_CIDPRI`` ``!=`` ``""``)`` ``|>`\
-`  `[`mutate`](https://dplyr.tidyverse.org/reference/mutate.html)`(`\
-`    chapter ``=`` `[`substr`](https://rdrr.io/r/base/substr.html)`(``PA_CIDPRI``, ``1``, ``1``)``,`\
-`    value ``=`` `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(``PA_VALAPR``)`\
-`  ``)`` ``|>`\
-`  `[`group_by`](https://dplyr.tidyverse.org/reference/group_by.html)`(``chapter``)`` ``|>`\
+`  ``# 0000: no diagnosis (the consolidated bulletin does not record it)`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``PA_CIDPRI`` ``!=`` ``"0000"``)`` ``|>`\
+`  `[`mutate`](https://dplyr.tidyverse.org/reference/mutate.html)`(``letter ``=`` `[`substr`](https://rdrr.io/r/base/substr.html)`(``PA_CIDPRI``, ``1``, ``1``)``)`` ``|>`\
+`  `[`group_by`](https://dplyr.tidyverse.org/reference/group_by.html)`(``letter``)`` ``|>`\
 `  `[`summarise`](https://dplyr.tidyverse.org/reference/summarise.html)`(`\
-`    records ``=`` `[`n`](https://dplyr.tidyverse.org/reference/context.html)`(``)``,`\
-`    total_value ``=`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``value``, na.rm ``=`` ``TRUE``)`\
+`    procedures ``=`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``PA_QTDAPR``, na.rm ``=`` ``TRUE``)``,`\
+`    total_value ``=`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``PA_VALAPR``, na.rm ``=`` ``TRUE``)`\
 `  ``)`` ``|>`\
 `  `[`arrange`](https://dplyr.tidyverse.org/reference/arrange.html)`(`[`desc`](https://dplyr.tidyverse.org/reference/desc.html)`(``total_value``)``)`
 
 ## Example: Chemotherapy APAC records
 
 \
-`chemo`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2022``, uf ``=`` ``"SP"``, type ``=`` ``"AM"``, month ``=`` ``1``:``6``)`\
+`chemo`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2022``, uf ``=`` ``"SP"``, type ``=`` ``"AQ"``, month ``=`` ``1``:``6``)`\
 \
 `chemo`` ``|>`\
 `  `[`count`](https://dplyr.tidyverse.org/reference/count.html)`(``month``, name ``=`` ``"records"``)`` ``|>`\
@@ -182,9 +213,9 @@ Use SIGTAP procedure code prefixes:
 [`sia_clear_cache`](https://sidneybissoli.github.io/healthbR/reference/sia_clear_cache.md)`(``)`\
 \
 `# lazy query`\
-`lazy`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2022``, uf ``=`` ``"SP"``, lazy ``=`` ``TRUE``)`\
+`lazy`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2022``, uf ``=`` ``"AC"``, lazy ``=`` ``TRUE``)`\
 `lazy`` ``|>`\
-`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``PA_CIDPRI`` ``>=`` ``"E10"``, ``PA_CIDPRI`` ``<=`` ``"E14"``)`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``PA_CIDPRI`` ``>=`` ``"E10"``, ``PA_CIDPRI`` ``<`` ``"E15"``)`` ``|>`\
 `  `[`collect`](https://dplyr.tidyverse.org/reference/compute.html)`(``)`
 
 ## Further reading

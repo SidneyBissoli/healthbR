@@ -32,7 +32,7 @@ sia_info()
 #> 
 #> Fonte: Ministério da Saúde / DATASUS
 #> Acesso: FTP DATASUS
-#> Documento base: Boletim de Produção Ambulatorial (BPA) / APAC
+#> Documento base: Boletim de Produção Ambulatorial (BPA), APAC e RAAS
 #> Granularidade: Mensal (um arquivo por tipo/UF/mês)
 #> 
 #> ── Dados disponíveis ──
@@ -45,25 +45,27 @@ sia_info()
 #> 
 #> ── Tipos de arquivo ──
 #> 
-#> PA Produção Ambulatorial — BPA consolidado
-#> BI Boletim Individualizado — BPA individualizado
-#> AD APAC Laudos Diversos — Autorização de alta complexidade
-#> AM APAC Medicamentos — Medicamentos de alto custo
-#> AN APAC Nefrologia — Procedimentos nefrológicos
-#> AQ APAC Quimioterapia — Quimioterapia oncológica
-#> AR APAC Radioterapia — Radioterapia oncológica
-#> AB APAC Cirurgia Bariátrica — Cirurgia bariátrica
-#> ACF APAC Confecção de Fístula — Confecção de fístula arteriovenosa
-#> ATD APAC Tratamento Dialítico — Diálise
-#> AMP APAC Acompanhamento Multiprofissional — Acompanhamento multiprofissional
-#> SAD RAAS Atenção Domiciliar — Serviços de atenção domiciliar
-#> PS RAAS Psicossocial — CAPS e serviços psicossociais
+#> PA Produção Ambulatorial — toda a produção (BPA, APAC e RAAS), por procedimento
+#> BI BPA Individualizado — BPA-I, um registro por paciente e procedimento
+#> AD APAC Laudos Diversos — APAC sem tipo próprio de arquivo
+#> AM APAC Medicamentos — medicamentos do componente especializado
+#> AN APAC Nefrologia — diálise até outubro de 2014 (depois, ATD)
+#> AQ APAC Quimioterapia — quimioterapia
+#> AR APAC Radioterapia — radioterapia
+#> AB APAC Cirurgia Bariátrica — leiaute antigo; desde 2014, prefira ABO
+#> ABO APAC Pós-Cirurgia Bariátrica — acompanhamento, desde janeiro de 2014
+#> ACF APAC Confecção de Fístula — fístula arteriovenosa, desde agosto de 2014
+#> ATD APAC Tratamento Dialítico — diálise, desde agosto de 2014
+#> AMP APAC Acompanhamento Multiprofissional — doença renal crônica, desde março
+#> de 2016
+#> SAD RAAS Atenção Domiciliar — de abril de 2012 a outubro de 2018
+#> PS RAAS Psicossocial — CAPS, desde novembro de 2012
 #> 
 #> ── Variáveis-chave (PA) ──
 #> 
 #> PA_PROC_ID Procedimento (código SIGTAP)
 #> PA_CIDPRI Diagnóstico principal (CID-10)
-#> PA_SEXO Sexo (1=Masc, 2=Fem)
+#> PA_SEXO Sexo (M=Masc, F=Fem)
 #> PA_IDADE Idade do paciente
 #> PA_VALAPR Valor aprovado (R$)
 #> 

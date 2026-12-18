@@ -95,7 +95,7 @@ including data sources, available years, file types, and usage guidance.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Fonte: Ministério da Saúde / DATASUS</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Acesso: FTP DATASUS</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Documento base: Boletim de Produção Ambulatorial (BPA) / APAC</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Documento base: Boletim de Produção Ambulatorial (BPA), APAC e RAAS</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Granularidade: Mensal (um arquivo por tipo/UF/mês)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Dados disponíveis</span> ──</span>
@@ -108,25 +108,27 @@ including data sources, available years, file types, and usage guidance.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Tipos de arquivo</span> ──</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> PA Produção Ambulatorial — BPA consolidado</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> BI Boletim Individualizado — BPA individualizado</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> AD APAC Laudos Diversos — Autorização de alta complexidade</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> AM APAC Medicamentos — Medicamentos de alto custo</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> AN APAC Nefrologia — Procedimentos nefrológicos</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> AQ APAC Quimioterapia — Quimioterapia oncológica</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> AR APAC Radioterapia — Radioterapia oncológica</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> AB APAC Cirurgia Bariátrica — Cirurgia bariátrica</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ACF APAC Confecção de Fístula — Confecção de fístula arteriovenosa</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ATD APAC Tratamento Dialítico — Diálise</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> AMP APAC Acompanhamento Multiprofissional — Acompanhamento multiprofissional</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> SAD RAAS Atenção Domiciliar — Serviços de atenção domiciliar</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> PS RAAS Psicossocial — CAPS e serviços psicossociais</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> PA Produção Ambulatorial — toda a produção (BPA, APAC e RAAS), por procedimento</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> BI BPA Individualizado — BPA-I, um registro por paciente e procedimento</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> AD APAC Laudos Diversos — APAC sem tipo próprio de arquivo</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> AM APAC Medicamentos — medicamentos do componente especializado</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> AN APAC Nefrologia — diálise até outubro de 2014 (depois, ATD)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> AQ APAC Quimioterapia — quimioterapia</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> AR APAC Radioterapia — radioterapia</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> AB APAC Cirurgia Bariátrica — leiaute antigo; desde 2014, prefira ABO</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> ABO APAC Pós-Cirurgia Bariátrica — acompanhamento, desde janeiro de 2014</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> ACF APAC Confecção de Fístula — fístula arteriovenosa, desde agosto de 2014</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> ATD APAC Tratamento Dialítico — diálise, desde agosto de 2014</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> AMP APAC Acompanhamento Multiprofissional — doença renal crônica, desde março</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> de 2016</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> SAD RAAS Atenção Domiciliar — de abril de 2012 a outubro de 2018</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> PS RAAS Psicossocial — CAPS, desde novembro de 2012</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Variáveis-chave (PA)</span> ──</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> PA_PROC_ID Procedimento (código SIGTAP)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> PA_CIDPRI Diagnóstico principal (CID-10)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> PA_SEXO Sexo (1=Masc, 2=Fem)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> PA_SEXO Sexo (M=Masc, F=Fem)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> PA_IDADE Idade do paciente</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> PA_VALAPR Valor aprovado (R$)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>

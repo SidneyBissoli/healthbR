@@ -44,7 +44,7 @@ read with no package at all.
 | **SIM** | Mortality Information System (deaths, fetal deaths) | Annual/UF | 1979–2024 |
 | **SINASC** | Live Birth Information System | Annual/UF | 1994–2024 |
 | **SIH** | Hospital Information System (admissions) | Monthly/UF | 1992–2026 |
-| **SIA** | Outpatient Information System (13 file types) | Monthly/UF | 2008–2026 |
+| **SIA** | Outpatient Information System (14 file types) | Monthly/UF | 2008–2026 |
 | **SINAN** | Notifiable Diseases Surveillance (31 diseases) | Annual/UF | 2007–2026 |
 | **CNES** | National Health Facility Registry (13 file types) | Monthly/UF | 2005–2026 |
 | **SI-PNI** | National Immunization Program (aggregates 1994–2019, microdata 2020+; served from the healthbr-data R2 mirror with automatic DATASUS fallback) | Annual or Monthly/UF | 1994–2026 |

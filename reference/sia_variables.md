@@ -1,7 +1,7 @@
 # List SIA Variables
 
-Returns a tibble with available variables in the SIA microdata (PA
-type), including descriptions and value types.
+Returns a tibble with the columns of a SIA file type, including
+descriptions and value types.
 
 ## Usage
 
@@ -13,8 +13,9 @@ sia_variables(type = "PA", search = NULL)
 
 - type:
 
-  Character. File type to show variables for. Currently only `"PA"` is
-  fully documented. Default: `"PA"`.
+  Character. File type, one of the 14 types listed by
+  [`sia_info()`](https://sidneybissoli.github.io/healthbR/reference/sia_info.md).
+  Default: `"PA"`.
 
 - search:
 
@@ -39,28 +40,44 @@ Other sia:
 
 ``` r
 sia_variables()
-#> # A tibble: 28 × 4
-#>    variable   description                       type      section     
-#>    <chr>      <chr>                             <chr>     <chr>       
-#>  1 PA_CODUNI  Código CNES do estabelecimento    character gestao      
-#>  2 PA_GESTAO  Código de gestão (UF + município) character gestao      
-#>  3 PA_CONDIC  Condição de gestão (EP, EC, etc.) character gestao      
-#>  4 PA_PROC_ID Código do procedimento (SIGTAP)   character procedimento
-#>  5 PA_TPFIN   Tipo de financiamento             character procedimento
-#>  6 PA_SUBFIN  Subtipo de financiamento          character procedimento
-#>  7 PA_CODOCO  Código de ocorrência              character procedimento
-#>  8 PA_DOCORIG Documento de origem               character procedimento
-#>  9 PA_CODESP  Código da especialidade           character procedimento
-#> 10 PA_TIPATE  Tipo de atendimento               character procedimento
-#> # ℹ 18 more rows
+#> # A tibble: 62 × 4
+#>    variable  description                                           type  section
+#>    <chr>     <chr>                                                 <chr> <chr>  
+#>  1 PA_CODUNI Código CNES do estabelecimento                        char… estabe…
+#>  2 PA_GESTAO Gestor: UF + município (IBGE 6 dígitos), ou UF0000 s… char… gestao 
+#>  3 PA_CONDIC Tipo de gestão em que o estado ou município está hab… char… gestao 
+#>  4 PA_UFMUN  Município do estabelecimento (IBGE 6 dígitos)         char… locali…
+#>  5 PA_REGCT  Regra contratual                                      char… gestao 
+#>  6 PA_INCOUT Incremento: outros                                    char… financ…
+#>  7 PA_INCURG Incremento: urgência                                  char… financ…
+#>  8 PA_TPUPS  Tipo de estabelecimento                               char… estabe…
+#>  9 PA_TIPPRE Tipo de prestador (preenchido até 2015; depois, 00)   char… estabe…
+#> 10 PA_MN_IND Estabelecimento mantido ou individual (M/I)           char… estabe…
+#> # ℹ 52 more rows
 sia_variables(search = "sexo")
 #> # A tibble: 1 × 4
-#>   variable description                    type      section 
-#>   <chr>    <chr>                          <chr>     <chr>   
-#> 1 PA_SEXO  Sexo (1=Masculino, 2=Feminino) character paciente
-sia_variables(search = "procedimento")
-#> # A tibble: 1 × 4
-#>   variable   description                     type      section     
-#>   <chr>      <chr>                           <chr>     <chr>       
-#> 1 PA_PROC_ID Código do procedimento (SIGTAP) character procedimento
+#>   variable description                                             type  section
+#>   <chr>    <chr>                                                   <chr> <chr>  
+#> 1 PA_SEXO  Sexo do paciente (M=Masculino, F=Feminino, 0=Não exigi… char… pacien…
+sia_variables(type = "AQ")
+#> # A tibble: 74 × 4
+#>    variable   description                                          type  section
+#>    <chr>      <chr>                                                <chr> <chr>  
+#>  1 AP_MVM     Mês de processamento, o do arquivo (AAAAMM)          date… tempor…
+#>  2 AP_CONDIC  Tipo de gestão em que o estado ou município está ha… char… gestao 
+#>  3 AP_GESTAO  Gestor: UF + município (IBGE 6 dígitos), ou UF0000 … char… gestao 
+#>  4 AP_CODUNI  Código CNES do estabelecimento                       char… estabe…
+#>  5 AP_AUTORIZ Número da APAC                                       char… proced…
+#>  6 AP_CMP     Mês do atendimento (AAAAMM)                          date… tempor…
+#>  7 AP_PRIPAL  Procedimento principal da APAC (SIGTAP)              char… proced…
+#>  8 AP_VL_AP   Valor total aprovado da APAC (R$)                    doub… financ…
+#>  9 AP_UFMUN   Município do estabelecimento (IBGE 6 dígitos)        char… locali…
+#> 10 AP_TPUPS   Tipo de estabelecimento                              char… estabe…
+#> # ℹ 64 more rows
+sia_variables(type = "BI", search = "valor")
+#> # A tibble: 2 × 4
+#>   variable description            type   section   
+#>   <chr>    <chr>                  <chr>  <chr>     
+#> 1 VL_APRES Valor apresentado (R$) double financeiro
+#> 2 VL_APROV Valor aprovado (R$)    double financeiro
 ```

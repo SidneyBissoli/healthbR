@@ -27,7 +27,7 @@ groups:
 | SIM | Mortality (death certificates, fetal and non-fetal) | Annual/UF | 1979–2024 |
 | SINASC | Live births | Annual/UF | 1994–2024 |
 | SIH | Hospital admissions (AIH) | Monthly/UF | 1992–2024 |
-| SIA | Outpatient procedures (13 file types) | Monthly/UF | 2008–2024 |
+| SIA | Outpatient procedures (14 file types) | Monthly/UF | 2008–2026 |
 | SINAN | Notifiable diseases (31 diseases) | Annual/National | 2007–2024 |
 | CNES | Health facility registry (13 file types) | Monthly/UF | 2005–2024 |
 | SI-PNI | Vaccination (aggregated FTP + microdata API) | Annual/UF | 1994–2025 |
@@ -223,7 +223,7 @@ procedures, length of stay, and costs. Data is organized monthly.
 
 ## SIA – Outpatient procedures
 
-SIA covers outpatient production data with 13 file types (BPA, APAC,
+SIA covers outpatient production data with 14 file types (BPA, APAC,
 RAAS).
 
 \

@@ -62,6 +62,26 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0.9000" id="healthbr-0409000">healthbR 0.4.0.9000<a class="anchor" aria-label="anchor" href="#healthbr-0409000"></a></h2>
 <div class="section level3">
+<h3 id="sia-large-states-were-missing-wrong-labels-file-types-described-important-0-4-0-9000">SIA: large states were missing, wrong labels, 14 file types described (important)<a class="anchor" aria-label="anchor" href="#sia-large-states-were-missing-wrong-labels-file-types-described-important-0-4-0-9000"></a></h3>
+<ul><li>
+<code><a href="../reference/sia_data.html">sia_data()</a></code> could not read the files that DATASUS splits in parts (<code>PASP2401a.dbc</code>, <code>PASP2401b.dbc</code>…). It returned nothing for PA of SP since December 2011, of MG and RJ since January 2021, of RS since September 2025 and of PR from March to May 2026, with only a “failed to download” warning when other states were asked too: national totals made with it lack these states. For BI of MG, RJ and SP from May 2023 to February 2024 it returned an older edition with fewer rows (MG 2024-02: 4,749,284 instead of 5,517,819), and from March 2024 on, nothing. The parts are now read together, and a month is never returned with a part missing.</li>
+<li>
+<code>sia_dictionary("PA_RACACOR")</code> had Parda and Amarela swapped: <code>"03"</code> is Parda and <code>"04"</code> is Amarela. Tables labeled with it should be redone. Also wrong: <code>PA_SEXO</code> (the files have <code>M</code> and <code>F</code>, not 1 and 2), <code>PA_TPFIN</code> (<code>"01"</code> is primary care, not FAEC; <code>"07"</code> is health surveillance) and <code>PA_CONDIC</code>. The dictionary now comes from the code tables DATASUS publishes for TabWin.</li>
+<li>
+<code><a href="../reference/sia_dictionary.html">sia_dictionary()</a></code> gains <code>type</code> and covers the 14 file types.</li>
+<li>
+<code><a href="../reference/sia_variables.html">sia_variables()</a></code> ignored <code>type</code> and described only 28 columns of the PA files, 4 of which do not exist (<code>PA_CODESP</code>, <code>PA_TIPATE</code>, <code>PA_TIPPRO</code>, <code>PA_MUNRES</code>). It now describes every column of every type, checked against files from 2008 to 2026, and <code><a href="../reference/sia_data.html">sia_data()</a></code> converts the dates, quantities and values of every type; outside PA most of them came back as text.</li>
+<li>New <code>type = "ABO"</code>, follow-up after bariatric surgery (2014 onwards).</li>
+<li>
+<code>procedure</code> and <code>diagnosis</code> work in every file type. Outside PA they warned about a missing column and returned all the rows (in PS and SAD, only <code>diagnosis</code> did).</li>
+<li>DATASUS rewrites the SIA files for 13 to 14 months. Months inside this window are downloaded again instead of served from the cache. Copies cached by earlier versions carry no mark of their age: run <code><a href="../reference/sia_clear_cache.html">sia_clear_cache()</a></code> once.</li>
+<li>Months that DATASUS did not publish are reported as “not published”, at once, instead of after three download attempts.</li>
+<li>
+<code><a href="../reference/sia_info.html">sia_info()</a></code> and the vignettes described several file types wrongly (AM is medicines, AQ chemotherapy, AR radiotherapy, ATD dialysis).</li>
+<li>
+<code><a href="../reference/sia_data.html">?sia_data</a></code> documents how to count like TabNet and the known problems of the source (misplaced columns in AB since April 2013 and in AMP). Approved and presented quantities and values are equal to TabNet in all 13 state-months compared (AC, SE, SP, MG and RJ, 2008 to 2026).</li>
+</ul></div>
+<div class="section level3">
 <h3 id="cnes-wrong-labels-and-variables-corrected-all-file-types-described-important-0-4-0-9000">CNES: wrong labels and variables corrected, all 13 file types described (important)<a class="anchor" aria-label="anchor" href="#cnes-wrong-labels-and-variables-corrected-all-file-types-described-important-0-4-0-9000"></a></h3>
 <ul><li>
 <code>cnes_dictionary("TP_UNID")</code> gave the wrong label for 6 of its 22 codes: <code>"70"</code> was “blood center” and is CAPS (psychosocial care), <code>"39"</code> was “family health unit” and is an isolated diagnosis and therapy unit (SADT), <code>"22"</code> was “diagnostic support” and is an isolated practice, <code>"21"</code> was “medical consultancy” and is a specialized emergency room, <code>"20"</code> and <code>"09"</code> had their emergency room types wrong. Tables labeled with it should be redone. The dictionary now comes from the code tables DATASUS publishes for TabWin, with all 45 types, and <code>ESFERA_A</code> has the codes that are in the files (<code>"01"</code>, not <code>"1"</code>).</li>

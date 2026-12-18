@@ -35,7 +35,7 @@ sia_data(
   Character. File type to download. Default: `"PA"` (outpatient
   production). See
   [`sia_info()`](https://sidneybissoli.github.io/healthbR/reference/sia_info.md)
-  for all 13 types.
+  for all 14 types.
 
 - month:
 
@@ -47,7 +47,7 @@ sia_data(
   Character vector. Variables to keep. If NULL (default), returns all
   available variables. Use
   [`sia_variables()`](https://sidneybissoli.github.io/healthbR/reference/sia_variables.md)
-  to see available variables.
+  with the same `type` to see available variables.
 
 - uf:
 
@@ -56,15 +56,19 @@ sia_data(
 
 - procedure:
 
-  Character. SIGTAP procedure code pattern(s) to filter by
-  (`PA_PROC_ID`). Supports partial matching (prefix). If NULL (default),
-  returns all procedures. Example: `"0301"` (consultations).
+  Character. SIGTAP procedure code pattern(s) to filter by: `PA_PROC_ID`
+  in types PA, PS and SAD, `PROC_ID` in BI and the main procedure
+  `AP_PRIPAL` in the APAC types. Supports partial matching (prefix). If
+  NULL (default), returns all procedures. Example: `"0301"`
+  (consultations).
 
 - diagnosis:
 
-  Character. CID-10 code pattern(s) to filter by principal diagnosis
-  (`PA_CIDPRI`). Supports partial matching (prefix). If NULL (default),
-  returns all diagnoses. Example: `"J"` (respiratory diseases).
+  Character. CID-10 code pattern(s) to filter by principal diagnosis:
+  `PA_CIDPRI` in type PA, `CIDPRI` in BI, PS and SAD, `AP_CIDPRI` in the
+  APAC types and `CO_CIDPRIM` in ABO. Supports partial matching
+  (prefix). If NULL (default), returns all diagnoses. Example: `"J"`
+  (respiratory diseases).
 
 - parse:
 
@@ -124,10 +128,42 @@ SIA data is monthly, so downloading an entire year for all states
 requires 324 files (27 UFs x 12 months) per type. Use `uf` and `month`
 to limit downloads.
 
-The SIA has 13 file types. The default `"PA"` (outpatient production) is
-the most commonly used. Use
+The SIA has 14 file types. The default `"PA"` (outpatient production)
+has the whole production; the others detail part of it. Not every type
+exists for every state and month. Use
 [`sia_info()`](https://sidneybissoli.github.io/healthbR/reference/sia_info.md)
 to see all types.
+
+### Files split in parts
+
+DATASUS splits the largest files: PA of SP since December 2011, of MG
+and RJ since 2021 and of RS and PR in some months of 2025 and 2026, and
+BI of MG, RJ and SP since May 2023. The parts are downloaded and
+returned together, and if one of them fails the month is reported as
+failed. These months have millions of rows: use `lazy = TRUE` or few
+months at a time.
+
+### Recent months
+
+DATASUS rewrites each file for about 14 months after its competence. The
+cached copy of a month inside this window is downloaded again on the
+next call; after it, the cache is used.
+
+### Counting like TabNet
+
+Sum `PA_QTDAPR` (approved) or `PA_QTDPRO` (presented) for quantities and
+`PA_VALAPR` or `PA_VALPRO` for values: rows are not procedures. The
+month is the one of processing (`PA_MVM`), not the one of care
+(`PA_CMP`).
+
+### Known problems of the source
+
+In the AB files from April 2013 on, most `AB_*` values are in the wrong
+column; type ABO has the same records in order since January 2014. In
+the AMP files the values of the `AMP_*` columns do not match their
+names. Both are returned as they come, as text. The diagnoses of ABO are
+not filled (`0000`). The provider type (`PA_TIPPRE` and equivalents) is
+`00` in recent years (last filled in 2015).
 
 ### Parallel downloads
 
@@ -174,5 +210,8 @@ sia_data(year = 2022, month = 1, uf = "AC",
 
 # different file type (APAC Medicamentos)
 med <- sia_data(year = 2022, month = 1, uf = "AC", type = "AM")
+
+# a large state: query the cached parquet instead of loading it
+sp <- sia_data(year = 2024, month = 1, uf = "SP", lazy = TRUE)
 }
 ```

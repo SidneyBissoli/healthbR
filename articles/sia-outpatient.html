@@ -106,11 +106,11 @@ procedures. It is managed by the Ministry of Health through DATASUS.</p>
 </tr>
 <tr class="even">
 <td>Years</td>
-<td>2008–2024</td>
+<td>2008–2026</td>
 </tr>
 <tr class="odd">
 <td>Granularity</td>
-<td>Monthly (one file per type/UF/month)</td>
+<td>Monthly, by type and UF</td>
 </tr>
 <tr class="even">
 <td>Unit</td>
@@ -146,9 +146,13 @@ procedures. It is managed by the Ministry of Health through DATASUS.</p>
 <div class="section level2">
 <h2 id="file-types">File types<a class="anchor" aria-label="anchor" href="#file-types"></a>
 </h2>
-<p>SIA organizes data into 13 file types. The default is PA (outpatient
-production):</p>
+<p>SIA organizes data into 14 file types. The default, PA, has the whole
+outpatient production; the others detail part of it:</p>
 <table class="table">
+<colgroup>
+<col width="31%">
+<col width="68%">
+</colgroup>
 <thead><tr class="header">
 <th>Type</th>
 <th>Description</th>
@@ -156,58 +160,65 @@ production):</p>
 <tbody>
 <tr class="odd">
 <td>PA</td>
-<td>Outpatient production (BPA, default)</td>
+<td>Outpatient production, from every instrument (default)</td>
 </tr>
 <tr class="even">
 <td>BI</td>
-<td>Individualized BPA</td>
+<td>Individualized bulletin (BPA-I)</td>
 </tr>
 <tr class="odd">
 <td>AD</td>
-<td>APAC - Dialysis</td>
+<td>APAC - Miscellaneous reports</td>
 </tr>
 <tr class="even">
 <td>AM</td>
-<td>APAC - Chemotherapy/Radiotherapy</td>
+<td>APAC - Medicines</td>
 </tr>
 <tr class="odd">
 <td>AN</td>
-<td>APAC - Nephrology</td>
+<td>APAC - Nephrology (until October 2014, then ATD)</td>
 </tr>
 <tr class="even">
 <td>AQ</td>
-<td>APAC - Other procedures</td>
+<td>APAC - Chemotherapy</td>
 </tr>
 <tr class="odd">
 <td>AR</td>
-<td>APAC - Orthopedic Surgery</td>
+<td>APAC - Radiotherapy</td>
 </tr>
 <tr class="even">
 <td>AB</td>
-<td>APAC - Bariatric Surgery</td>
+<td>APAC - Bariatric surgery (old layout)</td>
 </tr>
 <tr class="odd">
+<td>ABO</td>
+<td>APAC - Follow-up after bariatric surgery (January 2014 onwards)</td>
+</tr>
+<tr class="even">
 <td>ACF</td>
-<td>APAC - Cleft Lip/Palate</td>
+<td>APAC - Arteriovenous fistula (August 2014 onwards)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>ATD</td>
-<td>APAC - TFD (Treatment Away from Home)</td>
-</tr>
-<tr class="odd">
-<td>AMP</td>
-<td>APAC - Specialized Medicines</td>
+<td>APAC - Dialysis (August 2014 onwards)</td>
 </tr>
 <tr class="even">
-<td>SAD</td>
-<td>RAAS - Home Care</td>
+<td>AMP</td>
+<td>APAC - Multiprofessional follow-up of kidney disease (March 2016
+onwards)</td>
 </tr>
 <tr class="odd">
+<td>SAD</td>
+<td>RAAS - Home care (April 2012 to October 2018)</td>
+</tr>
+<tr class="even">
 <td>PS</td>
-<td>RAAS - Psychosocial Care</td>
+<td>RAAS - Psychosocial care (November 2012 onwards)</td>
 </tr>
 </tbody>
 </table>
+<p>Not every type has a file for every state and month. The months that
+DATASUS did not publish are listed in a warning as “not published”.</p>
 </div>
 <div class="section level2">
 <h2 id="downloading-data">Downloading data<a class="anchor" aria-label="anchor" href="#downloading-data"></a>
@@ -222,20 +233,35 @@ production):</p>
 <h3 id="specific-type">Specific type<a class="anchor" aria-label="anchor" href="#specific-type"></a>
 </h3>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># chemotherapy/radiotherapy APAC records</span></span>
-<span><span class="va">chemo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, type <span class="op">=</span> <span class="st">"AM"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="co"># chemotherapy APAC records</span></span>
+<span><span class="va">chemo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, type <span class="op">=</span> <span class="st">"AQ"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="specific-months">Specific months<a class="anchor" aria-label="anchor" href="#specific-months"></a>
 </h3>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">outpatient</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">outpatient</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SE"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="large-states">Large states<a class="anchor" aria-label="anchor" href="#large-states"></a>
+</h3>
+<p>DATASUS splits the PA files of Sao Paulo (since December 2011), Minas
+Gerais and Rio de Janeiro (since 2021) and, in some recent months, Rio
+Grande do Sul and Parana. The BPA-I files of MG, RJ and SP are split
+since May 2023. The parts are put together for you, but one month has
+millions of rows. Query the cache instead of loading it:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, month <span class="op">=</span> <span class="fl">1</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, lazy <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">sp</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">PA_NIVCPL</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>approved <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">PA_QTDAPR</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">collect</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="filter-by-procedure">Filter by procedure<a class="anchor" aria-label="anchor" href="#filter-by-procedure"></a>
 </h3>
 <p>Use SIGTAP procedure code prefixes:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Medical consultations (group 03.01)</span></span>
 <span><span class="va">consults</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, month <span class="op">=</span> <span class="fl">1</span>, procedure <span class="op">=</span> <span class="st">"0301"</span><span class="op">)</span></span>
 <span></span>
@@ -245,14 +271,14 @@ production):</p>
 <div class="section level3">
 <h3 id="filter-by-diagnosis">Filter by diagnosis<a class="anchor" aria-label="anchor" href="#filter-by-diagnosis"></a>
 </h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Diabetes-related outpatient care (E10-E14)</span></span>
 <span><span class="va">diabetes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, month <span class="op">=</span> <span class="fl">1</span>, diagnosis <span class="op">=</span> <span class="st">"E1"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="select-variables">Select variables<a class="anchor" aria-label="anchor" href="#select-variables"></a>
 </h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">outpatient</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span></span>
 <span>  year <span class="op">=</span> <span class="fl">2022</span>,</span>
 <span>  uf <span class="op">=</span> <span class="st">"SP"</span>,</span>
@@ -277,15 +303,15 @@ production):</p>
 </tr>
 <tr class="even">
 <td>PA_CIDPRI</td>
-<td>Principal diagnosis (CID-10)</td>
+<td>Principal diagnosis (CID-10; 0000 = not informed)</td>
 </tr>
 <tr class="odd">
 <td>PA_SEXO</td>
-<td>Sex (1=Male, 2=Female)</td>
+<td>Sex (M=Male, F=Female, 0=not required)</td>
 </tr>
 <tr class="even">
 <td>PA_IDADE</td>
-<td>Patient age</td>
+<td>Patient age in years (999 = not informed)</td>
 </tr>
 <tr class="odd">
 <td>PA_MUNPCN</td>
@@ -305,25 +331,28 @@ production):</p>
 </tr>
 <tr class="odd">
 <td>PA_GESTAO</td>
-<td>Management level</td>
+<td>Managing state or municipality</td>
 </tr>
 <tr class="even">
 <td>PA_CONDIC</td>
-<td>Processing condition</td>
+<td>Type of management</td>
 </tr>
 </tbody>
 </table>
 <div class="section level3">
 <h3 id="data-dictionary">Data dictionary<a class="anchor" aria-label="anchor" href="#data-dictionary"></a>
 </h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sia_dictionary.html">sia_dictionary</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/sia_dictionary.html">sia_dictionary</a></span><span class="op">(</span><span class="st">"PA_SEXO"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/sia_dictionary.html">sia_dictionary</a></span><span class="op">(</span><span class="st">"PA_SEXO"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># each file type has its own columns and codes</span></span>
+<span><span class="fu"><a href="../reference/sia_dictionary.html">sia_dictionary</a></span><span class="op">(</span><span class="st">"AR_FINALI"</span>, type <span class="op">=</span> <span class="st">"AR"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="explore-variables">Explore variables<a class="anchor" aria-label="anchor" href="#explore-variables"></a>
 </h3>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sia_variables.html">sia_variables</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sia_variables.html">sia_variables</a></span><span class="op">(</span>search <span class="op">=</span> <span class="st">"valor"</span><span class="op">)</span></span>
 <span></span>
@@ -332,39 +361,50 @@ production):</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="counting-like-tabnet">Counting like TabNet<a class="anchor" aria-label="anchor" href="#counting-like-tabnet"></a>
+</h2>
+<p>One row is not one procedure: add up <code>PA_QTDAPR</code> (approved
+quantity) or <code>PA_QTDPRO</code> (presented), and
+<code>PA_VALAPR</code> or <code>PA_VALPRO</code> for the values. The
+month of the file is the one of processing, not the one of care
+(<code>PA_CMP</code>). Totals made this way are the ones of the DATASUS
+TabNet.</p>
+<p>DATASUS rewrites each file for about 14 months after its competence,
+so recent months still change. healthbR downloads them again instead of
+using the cached copy.</p>
+</div>
+<div class="section level2">
 <h2 id="example-top-procedures-by-volume">Example: Top procedures by volume<a class="anchor" aria-label="anchor" href="#example-top-procedures-by-volume"></a>
 </h2>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">outpatient</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">top_procedures</span> <span class="op">&lt;-</span> <span class="va">outpatient</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">PA_PROC_ID</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">PA_PROC_ID</span>, wt <span class="op">=</span> <span class="va">PA_QTDAPR</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="example-outpatient-spending-by-diagnosis">Example: Outpatient spending by diagnosis<a class="anchor" aria-label="anchor" href="#example-outpatient-spending-by-diagnosis"></a>
 </h2>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">outpatient</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">spending</span> <span class="op">&lt;-</span> <span class="va">outpatient</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">PA_CIDPRI</span><span class="op">)</span>, <span class="va">PA_CIDPRI</span> <span class="op">!=</span> <span class="st">""</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
-<span>    chapter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">PA_CIDPRI</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>    value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">PA_VALAPR</span><span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">chapter</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="co"># 0000: no diagnosis (the consolidated bulletin does not record it)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">PA_CIDPRI</span> <span class="op">!=</span> <span class="st">"0000"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>letter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">PA_CIDPRI</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">letter</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    records <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    total_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">value</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>    procedures <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">PA_QTDAPR</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    total_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">PA_VALAPR</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">total_value</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="example-chemotherapy-apac-records">Example: Chemotherapy APAC records<a class="anchor" aria-label="anchor" href="#example-chemotherapy-apac-records"></a>
 </h2>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">chemo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, type <span class="op">=</span> <span class="st">"AM"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">chemo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, type <span class="op">=</span> <span class="st">"AQ"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">chemo</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">month</span>, name <span class="op">=</span> <span class="st">"records"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -373,7 +413,7 @@ production):</p>
 <div class="section level2">
 <h2 id="smart-type-parsing">Smart type parsing<a class="anchor" aria-label="anchor" href="#smart-type-parsing"></a>
 </h2>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># parsed types (default)</span></span>
 <span><span class="va">outpatient</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"AC"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">outpatient</span><span class="op">$</span><span class="va">PA_VALAPR</span><span class="op">)</span>  <span class="co"># double</span></span>
@@ -384,14 +424,14 @@ production):</p>
 <div class="section level2">
 <h2 id="cache-and-lazy-evaluation">Cache and lazy evaluation<a class="anchor" aria-label="anchor" href="#cache-and-lazy-evaluation"></a>
 </h2>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sia_cache_status.html">sia_cache_status</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sia_clear_cache.html">sia_clear_cache</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># lazy query</span></span>
-<span><span class="va">lazy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, lazy <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">lazy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"AC"</span>, lazy <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">lazy</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">PA_CIDPRI</span> <span class="op">&gt;=</span> <span class="st">"E10"</span>, <span class="va">PA_CIDPRI</span> <span class="op">&lt;=</span> <span class="st">"E14"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">PA_CIDPRI</span> <span class="op">&gt;=</span> <span class="st">"E10"</span>, <span class="va">PA_CIDPRI</span> <span class="op">&lt;</span> <span class="st">"E15"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">collect</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

@@ -12,7 +12,7 @@ registry, vaccination data, and primary care coverage:
 | SIM | [`sim_data()`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md) | Declaracao de Obito (DO), fetal and non-fetal | Annual/UF | 1979–2024 (+ preliminary) |
 | SINASC | [`sinasc_data()`](https://sidneybissoli.github.io/healthbR/reference/sinasc_data.md) | Declaracao de Nascido Vivo (DN) | Annual/UF | 1994–2024 (+ preliminary) |
 | SIH | [`sih_data()`](https://sidneybissoli.github.io/healthbR/reference/sih_data.md) | AIH (Autorizacao de Internacao Hospitalar) | Monthly/UF | 1992–2024 (R2 mirror; FTP from 2008) |
-| SIA | [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md) | BPA / APAC | Monthly/type/UF | 2008–2024 |
+| SIA | [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md) | BPA / APAC / RAAS | Monthly/type/UF | 2008–2026 |
 | SINAN | [`sinan_data()`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md) | Ficha de Notificacao | Annual/National | 2007–2024 |
 | CNES | [`cnes_data()`](https://sidneybissoli.github.io/healthbR/reference/cnes_data.md) | Cadastro de Estabelecimentos | Monthly/type/UF | 2005–2026 |
 | SI-PNI | [`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md) | PNI (doses, cobertura, microdados) | Annual/UF | 1994–2025 |
@@ -215,7 +215,7 @@ The `diagnosis` parameter filters by the principal diagnosis
 ## SIA – Outpatient production
 
 The SIA (Sistema de Informacoes Ambulatoriais) contains outpatient
-production records. Like SIH, data is monthly, but SIA also has **13
+production records. Like SIH, data is monthly, but SIA also has **14
 file types** covering different categories of outpatient care.
 
 ### File types
@@ -249,22 +249,22 @@ file types** covering different categories of outpatient care.
 ### Filter by procedure and diagnosis
 
 \
-`# filter by SIGTAP procedure code (prefix match on PA_PROC_ID)`\
+`# filter by SIGTAP procedure code (prefix match)`\
 `consult`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2022``, month ``=`` ``1``, uf ``=`` ``"AC"``, procedure ``=`` ``"0301"``)`\
 \
-`# filter by CID-10 diagnosis (prefix match on PA_CIDPRI)`\
+`# filter by CID-10 diagnosis (prefix match)`\
 `resp`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2022``, month ``=`` ``1``, uf ``=`` ``"AC"``, diagnosis ``=`` ``"J"``)`
 
 ### Key variables (PA type)
 
-| Variable     | Description                  |
-|--------------|------------------------------|
-| `PA_PROC_ID` | Procedure code (SIGTAP)      |
-| `PA_CIDPRI`  | Principal diagnosis (CID-10) |
-| `PA_SEXO`    | Sex (1 = Male, 2 = Female)   |
-| `PA_IDADE`   | Patient age                  |
-| `PA_VALAPR`  | Approved value (R\$)         |
-| `PA_QTDAPR`  | Approved quantity            |
+| Variable     | Description                                  |
+|--------------|----------------------------------------------|
+| `PA_PROC_ID` | Procedure code (SIGTAP)                      |
+| `PA_CIDPRI`  | Principal diagnosis (CID-10)                 |
+| `PA_SEXO`    | Sex (M = Male, F = Female, 0 = not required) |
+| `PA_IDADE`   | Patient age                                  |
+| `PA_VALAPR`  | Approved value (R\$)                         |
+| `PA_QTDAPR`  | Approved quantity                            |
 
 ### Example: production by procedure group
 
@@ -586,8 +586,8 @@ Each module provides `*_cache_status()` and `*_clear_cache()`:
 - SINAN files are national (one file per disease per year), so downloads
   are fast but files can be large.
 - SIH, SIA, and CNES are monthly, so a full-year download is 324 files
-  per type. SIA and CNES each have 13 file types – always filter by
-  `type`, `uf`, and `month`.
+  per type. SIA has 14 file types and CNES 13 – always filter by `type`,
+  `uf`, and `month`.
 - SI-PNI FTP is annual with plain .DBF files (one per type/UF/year,
   1994–2019). API data (2020+) is per-UF/year; use `month` to limit
   months.
