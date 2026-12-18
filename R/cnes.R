@@ -41,16 +41,35 @@
 }
 
 
+#' Rows of a CNES metadata table that apply to a file type
+#' @noRd
+.cnes_type_rows <- function(table, type = "ST") {
+  keep <- vapply(
+    strsplit(table$types, " ", fixed = TRUE),
+    function(x) identical(x, "all") || type %in% x,
+    logical(1)
+  )
+  table[keep, names(table) != "types"]
+}
+
+
+#' Variables metadata of a CNES file type
+#' @noRd
+.cnes_type_metadata <- function(type = "ST") {
+  .cnes_type_rows(cnes_all_variables_metadata, type)
+}
+
+
 #' Validate CNES vars parameter (warning only)
 #' @noRd
-.cnes_validate_vars <- function(vars) {
-  known_vars <- cnes_variables_metadata$variable
+.cnes_validate_vars <- function(vars, type = "ST") {
+  known_vars <- .cnes_type_metadata(type)$variable
   invalid <- vars[!vars %in% known_vars]
 
   if (length(invalid) > 0) {
     cli::cli_warn(c(
-      "Variable(s) {.val {invalid}} not in known CNES variables.",
-      "i" = "Use {.code cnes_variables()} to see available variables.",
+      "Variable(s) {.val {invalid}} not in known CNES variables of type {type}.",
+      "i" = "Use {.code cnes_variables(type = \"{type}\")} to see available variables.",
       "i" = "Proceeding anyway (variables will be dropped if not found)."
     ))
   }
@@ -189,10 +208,17 @@
 #'
 #' @param status Character. Filter by data status. One of:
 #'   \itemize{
-#'     \item \code{"final"}: Definitive data only (default).
-#'     \item \code{"preliminary"}: Preliminary data only.
-#'     \item \code{"all"}: All available data (definitive + preliminary).
+#'     \item \code{"final"}: Definitive data (default), which is every year.
+#'     \item \code{"preliminary"}: No year. DATASUS publishes each CNES month
+#'       once, usually 1 to 4 months later, and has no preliminary files.
+#'     \item \code{"all"}: The same as \code{"final"}.
 #'   }
+#'
+#' @details
+#' The series starts in August 2005 for most file types, in October 2005 for
+#' beds and in 2007 for teams, accreditations, contractual rules, incentives,
+#' teaching and philanthropic facilities and targets. The current year only
+#' has the months already published.
 #'
 #' @return An integer vector of available years.
 #'
@@ -231,7 +257,6 @@ cnes_years <- function(status = "final") {
 #' cnes_info()
 cnes_info <- function() {
   final_range <- range(cnes_available_years$final)
-  prelim_range <- cnes_available_years$preliminary
 
   cli::cli_h1("CNES \u2014 Cadastro Nacional de Estabelecimentos de Sa\u00fade")
 
@@ -246,8 +271,7 @@ cnes_info <- function() {
   cli::cli_h2("Dados dispon\u00edveis")
   cli::cli_bullets(c(
     "*" = "{.fun cnes_data}: Dados cadastrais de estabelecimentos de sa\u00fade",
-    " " = "  Anos definitivos:   {final_range[1]}\u2013{final_range[2]}",
-    " " = "  Anos preliminares:  {prelim_range}",
+    " " = "  Anos: {final_range[1]}\u2013{final_range[2]} (desde agosto de 2005)",
     "*" = "{.fun cnes_variables}: Lista de vari\u00e1veis dispon\u00edveis",
     "*" = "{.fun cnes_dictionary}: Dicion\u00e1rio completo com categorias"
   ))
@@ -264,7 +288,8 @@ cnes_info <- function() {
   cli::cli_text("  CODUFMUN   Munic\u00edpio (UF + IBGE 6 d\u00edgitos)")
   cli::cli_text("  TP_UNID    Tipo de unidade")
   cli::cli_text("  VINC_SUS   V\u00ednculo SUS (0=N\u00e3o, 1=Sim)")
-  cli::cli_text("  TP_GESTAO  Tipo de gest\u00e3o (M/E/D/S)")
+  cli::cli_text("  TPGESTAO   Tipo de gest\u00e3o (M/E/D/S)")
+  cli::cli_text("  NAT_JUR    Natureza jur\u00eddica (desde 2012)")
 
   cli::cli_text("")
   cli::cli_alert_info(
@@ -279,7 +304,7 @@ cnes_info <- function() {
     source = "DATASUS FTP",
     final_years = cnes_available_years$final,
     preliminary_years = cnes_available_years$preliminary,
-    n_variables = nrow(cnes_variables_metadata),
+    n_variables = length(unique(cnes_all_variables_metadata$variable)),
     n_types = nrow(cnes_valid_types),
     url = "ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/"
   ))
@@ -288,13 +313,20 @@ cnes_info <- function() {
 
 #' List CNES Variables
 #'
-#' Returns a tibble with available variables in the CNES data (ST type),
-#' including descriptions and value types.
+#' Returns a tibble with the variables of a CNES file type, including
+#' descriptions and value types.
 #'
-#' @param type Character. File type to show variables for. Currently only
-#'   \code{"ST"} is fully documented. Default: \code{"ST"}.
+#' @param type Character. File type to show variables for, one of the 13 types
+#'   listed by \code{\link{cnes_info}()}. Default: \code{"ST"}.
 #' @param search Character. Optional search term to filter variables by
 #'   name or description. Case-insensitive and accent-insensitive.
+#'
+#' @details
+#' Since November 2015 DATASUS no longer fills \code{ESFERA_A},
+#' \code{NATUREZA}, \code{RETENCAO}, \code{NIV_HIER} and \code{COD_IR}, and
+#' \code{TP_PREST} is always \code{"99"}. Since August 2025 \code{ESFERA_A}
+#' holds a copy of \code{TPGESTAO}, not the administrative sphere. Use
+#' \code{NAT_JUR} (in the files since 2012) instead.
 #'
 #' @return A tibble with columns: variable, description, type, section.
 #'
@@ -304,9 +336,11 @@ cnes_info <- function() {
 #' @examples
 #' cnes_variables()
 #' cnes_variables(search = "tipo")
-#' cnes_variables(search = "gestao")
+#' cnes_variables(type = "LT")
+#' cnes_variables(type = "PF", search = "sus")
 cnes_variables <- function(type = "ST", search = NULL) {
-  result <- cnes_variables_metadata
+  type <- .cnes_validate_type(type)
+  result <- .cnes_type_metadata(type)
 
   result <- .search_metadata(result, search, c("variable", "description"))
 
@@ -316,11 +350,21 @@ cnes_variables <- function(type = "ST", search = NULL) {
 
 #' CNES Data Dictionary
 #'
-#' Returns a tibble with the complete data dictionary for the CNES,
-#' including variable descriptions and category labels.
+#' Returns a tibble with the codes and labels of the categorical variables of
+#' a CNES file type, from the code tables DATASUS publishes for TabWin.
 #'
 #' @param variable Character. If provided, returns dictionary for a specific
 #'   variable only. Default: NULL (returns all variables).
+#' @param type Character. File type, one of the 13 types listed by
+#'   \code{\link{cnes_info}()}. Default: \code{"ST"}.
+#'
+#' @details
+#' Two codes are only unique together with another column, and the dictionary
+#' lists them joined: \code{CODEQUIP} (type \code{"EQ"}) as \code{TIPEQUIP}
+#' followed by \code{CODEQUIP}, and \code{CLASS_SR} (type \code{"SR"}) as
+#' \code{SERV_ESP} followed by \code{CLASS_SR}. The occupations (\code{CBO})
+#' are not included. DATASUS adds codes to the files before it adds them to the
+#' tables, so recent files may have codes without a label.
 #'
 #' @return A tibble with columns: variable, description, code, label.
 #'
@@ -330,18 +374,31 @@ cnes_variables <- function(type = "ST", search = NULL) {
 #' @examples
 #' cnes_dictionary()
 #' cnes_dictionary("TP_UNID")
-#' cnes_dictionary("ESFERA_A")
-cnes_dictionary <- function(variable = NULL) {
-  result <- cnes_dictionary_data
+#' cnes_dictionary("CODLEITO", type = "LT")
+cnes_dictionary <- function(variable = NULL, type = "ST") {
+  type <- .cnes_validate_type(type)
+  result <- .cnes_type_rows(cnes_dictionary_data, type)
 
   if (!is.null(variable)) {
     variable <- toupper(variable)
     result <- result[result$variable %in% variable, ]
 
     if (nrow(result) == 0) {
+      # the variable may be labeled in another file type
+      others <- Filter(
+        function(x) {
+          any(variable %in% .cnes_type_rows(cnes_dictionary_data, x)$variable)
+        },
+        cnes_valid_types$code
+      )
+      hint <- if (length(others) > 0) {
+        "It is in the dictionary of {.val {others}}: use {.arg type}."
+      } else {
+        "Use {.code cnes_dictionary(type = \"{type}\")} to see all available variables."
+      }
       cli::cli_warn(c(
-        "Variable {.val {variable}} not found in CNES dictionary.",
-        "i" = "Use {.code cnes_dictionary()} to see all available variables."
+        "Variable {.val {variable}} not found in CNES dictionary of type {type}.",
+        "i" = hint
       ))
     }
   }
@@ -405,6 +462,26 @@ cnes_dictionary <- function(variable = NULL) {
 #'
 #' The CNES has 13 file types. The default \code{"ST"} (establishments) is
 #' the most commonly used. Use \code{\link{cnes_info}()} to see all types.
+#' Teaching facilities (\code{"EE"}) stopped being published regularly after
+#' December 2018, and \code{"EF"} and \code{"GM"} do not cover every state.
+#'
+#' ## Counting like TabNet
+#' Each file is a snapshot of one month: do not add months. Compared with
+#' TabNet for Acre and Sergipe in eight months from 2005 to 2026, the results
+#' are equal when counted like this:
+#' \itemize{
+#'   \item Establishments: rows of \code{"ST"}.
+#'   \item Hospital beds: the sum of \code{QT_EXIST} (or \code{QT_SUS}) in
+#'     \code{"LT"} where \code{TP_LEITO != "3"}. Type 3 holds the
+#'     complementary beds (intensive and intermediate care), which that table
+#'     leaves out. Rows of \code{"LT"} are not beds.
+#'   \item Equipment: the sum of \code{QT_EXIST} (or \code{QT_USO}) in
+#'     \code{"EQ"}.
+#'   \item Professionals as persons: rows of \code{"PF"} where
+#'     \code{CPFUNICO == "1"}. The other rows are further jobs of the same
+#'     persons.
+#'   \item Teams: rows of \code{"EP"}.
+#' }
 #'
 #' ## Parallel downloads
 #' When downloading multiple files (e.g., several months or states), install
@@ -426,8 +503,9 @@ cnes_dictionary <- function(variable = NULL) {
 #' cnes_data(year = 2023, month = 1, uf = "AC",
 #'           vars = c("CNES", "CODUFMUN", "TP_UNID", "VINC_SUS"))
 #'
-#' # hospital beds
+#' # hospital beds, counted like TabNet
 #' leitos <- cnes_data(year = 2023, month = 1, uf = "AC", type = "LT")
+#' sum(leitos$QT_EXIST[leitos$TP_LEITO != "3"])
 #'
 #' # health professionals
 #' prof <- cnes_data(year = 2023, month = 1, uf = "AC", type = "PF")
@@ -452,7 +530,7 @@ cnes_data <- function(
     uf <- .cnes_validate_uf(uf)
   }
   if (!is.null(vars)) {
-    .cnes_validate_vars(vars)
+    .cnes_validate_vars(vars, type)
   }
 
   # determine UFs to download
@@ -548,7 +626,7 @@ cnes_data <- function(
 
   # parse column types
   if (isTRUE(parse) && !isTRUE(lazy)) {
-    type_spec <- .build_type_spec(cnes_variables_metadata)
+    type_spec <- .build_type_spec(.cnes_type_metadata(type))
     results <- .parse_columns(results, type_spec, col_types = col_types)
   }
 

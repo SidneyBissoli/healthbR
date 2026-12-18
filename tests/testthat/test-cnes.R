@@ -12,15 +12,11 @@ test_that("cnes_years returns integer vector", {
   expect_true(2005L %in% years)
 })
 
-test_that("cnes_years filters by status", {
-  final <- cnes_years("final")
-  prelim <- cnes_years("preliminary")
-  all_years <- cnes_years("all")
-
-  expect_true(length(all_years) > length(final))
-  expect_true(length(all_years) == length(final) + length(prelim))
-  expect_true(all(final %in% all_years))
-  expect_true(all(prelim %in% all_years))
+test_that("cnes_years has no preliminary years", {
+  # DATASUS publishes each competence once, in a single folder
+  expect_identical(cnes_years("preliminary"), integer(0))
+  expect_identical(cnes_years("all"), cnes_years("final"))
+  expect_true(2026L %in% cnes_years())
 })
 
 test_that("cnes_years errors on invalid status", {
@@ -62,7 +58,7 @@ test_that("cnes_variables returns tibble with expected columns", {
   expect_true("CNES" %in% vars$variable)
   expect_true("TP_UNID" %in% vars$variable)
   expect_true("VINC_SUS" %in% vars$variable)
-  expect_true("TP_GESTAO" %in% vars$variable)
+  expect_true("TPGESTAO" %in% vars$variable)
 })
 
 test_that("cnes_variables has key variables present", {
@@ -72,7 +68,7 @@ test_that("cnes_variables has key variables present", {
     "CODUFMUN",
     "TP_UNID",
     "VINC_SUS",
-    "TP_GESTAO",
+    "TPGESTAO",
     "ESFERA_A",
     "PF_PJ",
     "COMPETEN"
@@ -150,13 +146,13 @@ test_that("cnes_dictionary has key variables", {
   expect_true("TP_UNID" %in% dict_vars)
   expect_true("ESFERA_A" %in% dict_vars)
   expect_true("VINC_SUS" %in% dict_vars)
-  expect_true("TP_GESTAO" %in% dict_vars)
+  expect_true("TPGESTAO" %in% dict_vars)
   expect_true("PF_PJ" %in% dict_vars)
 })
 
 test_that("cnes_dictionary TP_UNID has correct codes", {
   tp_unid <- cnes_dictionary("TP_UNID")
-  expect_equal(nrow(tp_unid), 22)
+  expect_equal(nrow(tp_unid), 45)
   expect_true("05" %in% tp_unid$code)
   expect_true("Hospital geral" %in% tp_unid$label)
 })
@@ -346,18 +342,114 @@ test_that("cnes_valid_types has 13 types with correct structure", {
 })
 
 # ============================================================================
-# cnes_label_maps
+# metadata and dictionary of every file type
 # ============================================================================
 
-test_that("cnes_label_maps are consistent with dictionary", {
-  for (var_name in names(cnes_label_maps)) {
-    dict_rows <- cnes_dictionary(var_name)
-    map_codes <- names(cnes_label_maps[[var_name]])
+test_that("cnes_variables lists the columns of each file type", {
+  # number of columns in the files of the DATASUS FTP, 2005-08 to 2026-10
+  n <- c(
+    ST = 208,
+    LT = 28,
+    PF = 40,
+    DC = 171,
+    EQ = 28,
+    SR = 32,
+    HB = 32,
+    EP = 108,
+    RC = 31,
+    IN = 31,
+    EE = 31,
+    EF = 31,
+    GM = 31
+  )
+  expect_setequal(names(n), cnes_valid_types$code)
+  for (type in names(n)) {
+    vars <- cnes_variables(type)
+    expect_equal(nrow(vars), n[[type]], info = type)
+    expect_false(anyDuplicated(vars$variable) > 0, info = type)
+    expect_named(vars, c("variable", "description", "type", "section"))
+  }
+  expect_identical(cnes_variables("lt"), cnes_variables("LT"))
+  expect_error(cnes_variables("XX"), "Invalid CNES type")
+})
+
+test_that("cnes_variables no longer lists columns that do not exist", {
+  ghosts <- c("TP_GESTAO", "RETESSION", "ATV_AMBUL", "ATV_HOSP", "DTCARGA")
+  for (type in cnes_valid_types$code) {
+    expect_false(any(ghosts %in% cnes_variables(type)$variable), info = type)
+  }
+})
+
+test_that("cnes quantities are integer and codes stay character", {
+  lt <- cnes_variables("LT")
+  expect_equal(
+    lt$variable[lt$type == "integer"],
+    c("QT_EXIST", "QT_CONTR", "QT_SUS", "QT_NSUS")
+  )
+  eq <- cnes_variables("EQ")
+  expect_equal(eq$type[eq$variable == "QT_USO"], "integer")
+  expect_equal(eq$type[eq$variable == "CODEQUIP"], "character")
+})
+
+test_that("cnes_dictionary labels TP_UNID with the official table", {
+  label <- function(code) {
+    dict <- cnes_dictionary("TP_UNID")
+    dict$label[dict$code == code]
+  }
+  expect_equal(nrow(cnes_dictionary("TP_UNID")), 45)
+  # codes mislabeled up to 0.4.0
+  expect_match(label("09"), "hospital geral")
+  expect_equal(label("20"), "Pronto socorro geral")
+  expect_equal(label("21"), "Pronto socorro especializado")
+  expect_match(label("22"), "isolado")
+  expect_match(label("39"), "SADT")
+  expect_match(label("70"), "CAPS")
+})
+
+test_that("cnes_dictionary respects the file type", {
+  expect_true("CODLEITO" %in% cnes_dictionary(type = "LT")$variable)
+  expect_false("CODLEITO" %in% cnes_dictionary()$variable)
+  expect_match(cnes_dictionary("SGRUPHAB", type = "EF")$label, "FILANTR")
+  expect_gt(nrow(cnes_dictionary("SGRUPHAB", type = "HB")), 300)
+  expect_warning(cnes_dictionary("CODLEITO"), "use .*type")
+  expect_warning(cnes_dictionary("NOPE", type = "LT"), "cnes_dictionary")
+})
+
+test_that("every cnes_dictionary variable is a column of its file type", {
+  for (type in cnes_valid_types$code) {
+    dict <- cnes_dictionary(type = type)
     expect_true(
-      all(map_codes %in% dict_rows$code),
-      info = paste(var_name, "label_maps codes not in dictionary")
+      all(dict$variable %in% cnes_variables(type)$variable),
+      info = type
+    )
+    expect_false(
+      anyDuplicated(dict[c("variable", "code")]) > 0,
+      info = type
     )
   }
+})
+
+test_that("cnes_data parses and validates with the metadata of the type", {
+  local_mocked_bindings(
+    .cnes_download_and_read = function(year, month, uf, ...) {
+      tibble::tibble(
+        year = as.integer(year),
+        month = as.integer(month),
+        uf_source = uf,
+        CNES = "1234567",
+        TP_LEITO = "1",
+        QT_EXIST = "012"
+      )
+    }
+  )
+  get <- function(...) {
+    cnes_data(2023, month = 1, uf = "AC", cache_dir = tempfile(), ...)
+  }
+  beds <- get(type = "LT")
+  expect_identical(beds$QT_EXIST, 12L)
+  expect_identical(beds$TP_LEITO, "1")
+  expect_no_warning(get(type = "LT", vars = c("CNES", "QT_EXIST")))
+  expect_warning(get(type = "LT", vars = c("CNES", "CBO")), "of type LT")
 })
 
 # ============================================================================
@@ -524,7 +616,7 @@ test_that("cnes parse converts mock data correctly", {
     CNES = "1234567",
     TP_UNID = "05"
   )
-  spec <- .build_type_spec(cnes_variables_metadata)
+  spec <- .build_type_spec(.cnes_type_metadata())
   parsed <- .parse_columns(mock_data, spec)
 
   expect_s3_class(parsed$COMPETEN, "Date")
