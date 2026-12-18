@@ -341,7 +341,10 @@ pof_cache_dir <- function(cache_dir = NULL) {
   folder <- stringr::str_c(dirname(url), "/")
   page <- tryCatch(
     {
-      response <- curl::curl_fetch_memory(folder)
+      response <- curl::curl_fetch_memory(
+        folder,
+        handle = curl::new_handle(timeout = 30)
+      )
       if (response$status_code == 200) rawToChar(response$content) else ""
     },
     error = function(e) ""

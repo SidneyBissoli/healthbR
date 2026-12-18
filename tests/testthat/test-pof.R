@@ -1448,6 +1448,7 @@ test_that(".pof_download_data aborts on download failure", {
     curl_download = function(url, destfile, ...) {
       stop("Connection refused")
     },
+    curl_fetch_memory = function(url, ...) stop("offline"),
     .package = "curl"
   )
 
@@ -1470,6 +1471,7 @@ test_that(".pof_download_data cleans up partial file on error", {
       writeLines("partial", destfile)
       stop("Network timeout")
     },
+    curl_fetch_memory = function(url, ...) stop("offline"),
     .package = "curl"
   )
 
@@ -1506,6 +1508,7 @@ test_that(".pof_download_documentation aborts on download failure", {
     curl_download = function(url, destfile, ...) {
       stop("Connection refused")
     },
+    curl_fetch_memory = function(url, ...) stop("offline"),
     .package = "curl"
   )
 
@@ -1523,6 +1526,7 @@ test_that(".pof_download_documentation cleans up partial file on error", {
       writeLines("partial doc", destfile)
       stop("timeout")
     },
+    curl_fetch_memory = function(url, ...) stop("offline"),
     .package = "curl"
   )
 
