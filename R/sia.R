@@ -57,6 +57,23 @@
 }
 
 
+# types whose main diagnosis is never filled: 0000 in every record of the files
+# checked from 2008 to 2026, and no CID-10 for the same APACs in type PA either
+sia_no_diagnosis <- c("AB", "ABO", "ACF", "AMP", "ATD")
+
+#' Validate the diagnosis filter against the file type
+#' @noRd
+.sia_validate_diagnosis <- function(diagnosis, type) {
+  if (!is.null(diagnosis) && type %in% sia_no_diagnosis) {
+    cli::cli_abort(c(
+      "SIA type {type} cannot be filtered by {.arg diagnosis}.",
+      "x" = "DATASUS does not fill the main diagnosis in {.val {sia_no_diagnosis}}.",
+      "i" = "Filter by {.arg procedure}, or use another {.arg type}."
+    ))
+  }
+}
+
+
 #' Columns that hold the procedure and the main diagnosis in a file type
 #' @noRd
 .sia_filter_columns <- function(type) {
@@ -226,6 +243,14 @@ sia_ftp_dir <- "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Dados/
 # as the SIH.
 sia_open_months <- 14L
 
+#' Name of the cached dataset of a file type
+#'
+#' Change the suffix when the columns or the meaning of the cached data change:
+#' what earlier versions wrote is then ignored and downloaded again.
+#' @noRd
+.sia_dataset <- function(type) stringr::str_c("sia_", type, "_v2")
+
+
 #' Partition keys of one SIA file in the cache (order of the partitioning)
 #' @noRd
 .sia_cache_keys <- function(uf, year, month) {
@@ -250,7 +275,7 @@ sia_open_months <- 14L
 ) {
   cache_dir <- .sia_cache_dir(cache_dir)
   # one dataset per file type: the types share UF, year and month
-  dataset_name <- stringr::str_c("sia_", type, "_data")
+  dataset_name <- .sia_dataset(type)
   target_year <- as.integer(year)
   target_month <- as.integer(month)
   target_uf <- uf
@@ -281,6 +306,7 @@ sia_open_months <- 14L
     )
   ))
   data <- dplyr::bind_rows(lapply(urls, .sia_read_url))
+  data <- .sia_restore_layout(data, type)
 
   # add partition columns
   data$year <- target_year
@@ -466,8 +492,8 @@ sia_variables <- function(type = "PA", search = NULL) {
 #' \code{PA_CODOCO} as \code{PA_CODOCO} followed by \code{PA_FLQT}, and
 #' \code{PA_CLASS_S} (types \code{"SAD"} and \code{"PS"}) as \code{PA_SRV}
 #' followed by \code{PA_CLASS_S}. Procedures (SIGTAP), diagnoses (CID-10),
-#' occupations (CBO), municipalities and indigenous ethnic groups are not
-#' included.
+#' occupations (CBO) and municipalities are not included. The table of
+#' indigenous ethnic groups stops at code 0264; newer codes have no label.
 #'
 #' @return A tibble with columns: variable, description, code, label.
 #'
@@ -633,7 +659,8 @@ sia_dictionary <- function(variable = NULL, type = "PA") {
 #'   Example: \code{"0301"} (consultations).
 #' @param diagnosis Character. CID-10 code pattern(s) to filter by principal
 #'   diagnosis: \code{PA_CIDPRI} in type PA, \code{CIDPRI} in BI, PS and SAD,
-#'   \code{AP_CIDPRI} in the APAC types and \code{CO_CIDPRIM} in ABO.
+#'   \code{AP_CIDPRI} in types AD, AM, AN, AQ and AR. An error in types AB, ABO,
+#'   ACF, AMP and ATD, in which DATASUS does not fill the diagnosis.
 #'   Supports partial matching (prefix).
 #'   If NULL (default), returns all diagnoses.
 #'   Example: \code{"J"} (respiratory diseases).
@@ -696,13 +723,32 @@ sia_dictionary <- function(variable = NULL, type = "PA") {
 #' not procedures. The month is the one of processing (\code{PA_MVM}), not the
 #' one of care (\code{PA_CMP}).
 #'
+#' ## Columns put back in place
+#' DATASUS writes two file types with the values in the wrong columns, and
+#' \code{sia_data()} puts them back, following the layout of the APAC records:
+#' \itemize{
+#'   \item \strong{AB}, since April 2013: the records are the follow-up after
+#'     bariatric surgery, under the columns of the older report. The result has
+#'     the columns of type ABO, plus the weight loss (\code{AB_PESOPER},
+#'     \code{AB_KGPERD}). From January 2014 to July 2025, the last month of AB,
+#'     both types have the same records and AB is more complete: ABO has no
+#'     body mass index and only the first digit of \code{AB_ANOACOM}. After
+#'     it, only ABO is published.
+#'   \item \strong{AMP}: the records are the multiprofessional follow-up of
+#'     kidney disease, under the columns of the dialysis report. The start date
+#'     of the treatment and the hemoglobin are not in the files (of the latter,
+#'     only the first digit) and are not returned.
+#' }
+#' A warning tells when a file does not have the layout expected.
+#'
 #' ## Known problems of the source
-#' In the AB files from April 2013 on, most \code{AB_*} values are in the wrong
-#' column; type ABO has the same records in order since January 2014. In the
-#' AMP files the values of the \code{AMP_*} columns do not match their names.
-#' Both are returned as they come, as text. The diagnoses of ABO are not filled
-#' (\code{0000}). The provider type (\code{PA_TIPPRE} and equivalents) is
-#' \code{00} in recent years (last filled in 2015).
+#' The main diagnosis is not filled in types AB, ABO, ACF, AMP and ATD. The
+#' provider type (\code{PA_TIPPRE} and equivalents) was last filled in 2015: use
+#' the legal nature (\code{PA_NAT_JUR}). Measures typed by the facilities (body
+#' mass index, weight, laboratory results) come as text, without a consistent
+#' unit or decimal separator. The DATASUS layout gives \code{AP_POLIVIT} and
+#' \code{AP_ATV_FIS} (multivitamin and physical activity) in the opposite order
+#' to the ABO files; healthbR follows the ABO files.
 #'
 #' ## Parallel downloads
 #' When downloading multiple files (e.g., several months or states), install
@@ -764,6 +810,8 @@ sia_data <- function(
     .sia_validate_vars(vars, type)
   }
 
+  .sia_validate_diagnosis(diagnosis, type)
+
   # determine UFs to download
   target_ufs <- if (!is.null(uf)) toupper(uf) else sia_uf_list
 
@@ -789,7 +837,7 @@ sia_data <- function(
     lazy,
     backend,
     cache_dir_resolved,
-    stringr::str_c("sia_", type, "_data"),
+    .sia_dataset(type),
     lazy_filters,
     lazy_select,
     parse = parse,
@@ -818,7 +866,7 @@ sia_data <- function(
     lazy,
     backend,
     cache_dir_resolved,
-    stringr::str_c("sia_", type, "_data"),
+    .sia_dataset(type),
     lazy_filters,
     lazy_select,
     failed_labels,

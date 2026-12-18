@@ -64,7 +64,7 @@ test_that("sia_data(lazy = TRUE) keeps only the requested codes", {
   base <- withr::local_tempdir()
   local_code_cache(
     .sia_cache_dir(base),
-    "sia_PA_data",
+    "sia_PA_v2",
     c("uf_source", "year", "month"),
     data.frame(
       uf_source = "AC",

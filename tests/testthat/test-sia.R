@@ -419,7 +419,7 @@ test_that("the code filters use the columns of each file type", {
       AP_CIDPRI = c("G20", "M810", "G20")
     ),
     .sia_cache_dir(base),
-    "sia_AM_data",
+    "sia_AM_v2",
     c("uf_source", "year", "month")
   )
   for (be in if (.has_duckdb()) c("arrow", "duckdb") else "arrow") {

@@ -951,7 +951,7 @@ test_that("each module returns all columns of a cached partition", {
       }
     ),
     list(
-      "sia_PA_data",
+      "sia_PA_v2",
       list(uf_source = "AC", month = 1L),
       function() ns$.sia_download_and_read(2020, 1, "AC", "PA", TRUE, cache_dir)
     ),
