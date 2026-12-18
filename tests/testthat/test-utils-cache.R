@@ -1018,7 +1018,7 @@ test_that("CNES and SIA cache each file type apart", {
       writeBin(raw(200), destfile)
     },
     .read_dbc = function(...) data.frame(n = length(downloaded)),
-    .sia_ftp_listing = function() c("PAAC2001.dbc", "AQAC2001.dbc")
+    .sia_ftp_listing = function(dir) c("PAAC2001.dbc", "AQAC2001.dbc")
   )
   read <- function(fun, type) {
     suppressMessages(fun(2020, 1, "AC", type, TRUE, cache_dir))

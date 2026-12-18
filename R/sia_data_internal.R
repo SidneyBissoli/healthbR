@@ -8,7 +8,8 @@
 #' SIA available years by status
 #' @noRd
 sia_available_years <- list(
-  final = 2008L:2024L,
+  # the series starts in 1994-07
+  final = 1994L:2024L,
   preliminary = 2025L:2026L
 )
 

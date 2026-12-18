@@ -10,25 +10,37 @@
 # (2008-01 to 2026-09) described with the technical note of 2019-07 (in the
 # same zip), corrected where the files disagree with it.
 #
-# Run from the package root:
-#   Rscript data-raw/sia-dictionaries.R [path/to/TAB_SIA.zip]
+# The PA files from 1994-07 to 2007-12 have their own packages in the same
+# folder, one per period (TAB_SIA_199407-199910.zip, TAB_SIA_199911-200307.zip
+# and TAB_SIA_200308-200712.zip).
+#
+# Run from the package root, with a folder that has the four zips to avoid the
+# download:
+#   Rscript data-raw/sia-dictionaries.R [folder]
 #
 # History: the hand-written 0.4.0 dictionary swapped race codes 03 and 04,
 # gave sex codes that are not in the files and wrong financing labels, and
 # the variable list described 4 columns that do not exist.
 
 args <- commandArgs(TRUE)
-zip <- if (length(args)) args[1] else tempfile(fileext = ".zip")
-if (!length(args)) {
-  curl::curl_download(
-    "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Auxiliar/TAB_SIA.zip",
-    zip,
-    handle = curl::new_handle(ftp_use_epsv = FALSE)
-  )
+unpack <- function(name) {
+  zip <- file.path(if (length(args)) args[1] else tempdir(), name)
+  if (!file.exists(zip)) {
+    curl::curl_download(
+      paste0(
+        "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Auxiliar/",
+        name
+      ),
+      zip,
+      handle = curl::new_handle(ftp_use_epsv = FALSE)
+    )
+  }
+  dir <- tempfile("tab_sia")
+  utils::unzip(zip, exdir = dir)
+  list.files(dir, recursive = TRUE, full.names = TRUE)
 }
-dir <- tempfile("tab_sia")
-utils::unzip(zip, exdir = dir)
-files <- list.files(dir, recursive = TRUE, full.names = TRUE)
+# files of the TabWin package in use, replaced by the older ones further down
+files <- unpack("TAB_SIA.zip")
 
 find_table <- function(name) {
   path <- files[tolower(basename(files)) == name]
@@ -53,11 +65,10 @@ read_cnv <- function(name) {
   )
   start <- as.integer(names(which.max(table(last))))
   codes <- strsplit(trimws(substring(lines, start)), ",")
-  label <- squish(sub(
-    "^([[:space:]]*[0-9]+){1,2}[[:space:]]+",
-    "",
-    substring(lines, 1, start - 1)
-  ))
+  # group and order take the first 9 columns: a pattern would also take the
+  # number of a label like "1 A 2 ANOS"
+  stopifnot(grepl("^[[:space:]0-9]*$", substring(lines, 1, 9)))
+  label <- squish(substring(lines, 10, start - 1))
   out <- data.frame(
     code = trimws(unlist(codes)),
     label = rep(label, lengths(codes))
@@ -772,6 +783,171 @@ add(
   "LOC_REALIZ",
   "Local de realização",
   relabel(read_cnv("loc_realiz.cnv"), c(C = "CAPS", T = "Território"))
+)
+
+# PA until 2007 --------------------------------------------------------------
+# the tables are the same in the three packages, except the ones read twice
+old_packages <- lapply(
+  c(
+    "TAB_SIA_199407-199910.zip",
+    "TAB_SIA_199911-200307.zip",
+    "TAB_SIA_200308-200712.zip"
+  ),
+  unpack
+)
+in_package <- function(i, name) {
+  files <<- old_packages[[i]]
+  read_cnv(name)
+}
+for (name in c("tipopres.cnv", "ativprof.cnv", "tipatend.cnv")) {
+  stopifnot(
+    identical(in_package(1, name), in_package(2, name)),
+    identical(in_package(2, name), in_package(3, name))
+  )
+}
+old <- "PA_1994"
+add(
+  old,
+  "PA_CONDIC",
+  "Tipo de gestão do estado ou município",
+  relabel(
+    in_package(3, "tpgestao.cnv"),
+    c(
+      PB = "Município, piso da atenção básica",
+      PA = "Município, piso da atenção básica ampliado",
+      MP = "Município, gestão plena do sistema (NOB)",
+      MN = "Município, gestão plena do sistema (NOAS)",
+      MS = "Município, gestão semiplena",
+      EC = "Estado, gestão convencional",
+      EP = "Estado, gestão plena",
+      EA = "Estado, gestão avançada (NOB)",
+      EN = "Estado, gestão avançada (NOAS)",
+      PG = "Pacto de gestão municipal"
+    )
+  )
+)
+add(
+  old,
+  "PA_DOCORIG",
+  "Instrumento de registro",
+  relabel(
+    in_package(3, "docorig.cnv"),
+    c(
+      B = "BPA",
+      C = "BPA-C (consolidado)",
+      I = "BPA-I (individualizado)",
+      A = "APAC"
+    )
+  )
+)
+# no table in the old packages: same codes as in 2008, checked against the
+# quantities (0 has none approved, 5 all of them, 6 a part)
+add(
+  old,
+  "PA_INDICA",
+  "Situação da produção",
+  codes(c(
+    "0" = "Não aprovada",
+    "5" = "Aprovada totalmente",
+    "6" = "Aprovada parcialmente"
+  ))
+)
+# the digit is the first one of the codes since 2008 (codoco.cnv), which have
+# the reason in a second character. Checked against the quantities and
+# PA_INDICA in 51 million rows
+add(
+  old,
+  "PA_CODOCO",
+  "Ocorrência na aprovação (rótulos da tabela usada desde 2008)",
+  codes(c(
+    S01 = "Aprovada totalmente, ou sem quantidade produzida",
+    S02 = "Aprovada em parte: ultrapassou o teto físico",
+    S03 = "Aprovada em parte: ultrapassou o teto financeiro",
+    S04 = "Não aprovada: sem orçamento, sem valor unitário ou teto físico",
+    S05 = "Não aprovada: ultrapassou o teto financeiro"
+  ))
+)
+add(
+  old,
+  "PA_TIPPRE",
+  "Tipo de prestador (01 a 19 até 2002; 20 a 80 depois)",
+  rbind(
+    in_package(3, "tipopres.cnv"),
+    codes(c("00" = "TIPO DE PRESTADOR NAO ESPECIFICADO"))
+  )
+)
+strip_code <- function(table) {
+  table$label <- sub("^[0-9]+ ?- ?", "", table$label)
+  table
+}
+add(
+  old,
+  "PA_CODESP",
+  "Atividade profissional",
+  strip_code(in_package(3, "ativprof.cnv"))
+)
+add(
+  old,
+  "PA_TIPPRO",
+  "Tipo de atendimento",
+  relabel(
+    rbind(in_package(3, "tipatend.cnv"), codes(c("00" = ""))),
+    c(
+      "00" = "Não exigido",
+      "01" = "Urgência ou emergência (consulta ou procedimento)",
+      "02" = "Primeira consulta",
+      "03" = "Consulta subsequente",
+      "04" = "Urgência ou emergência com referência para outra unidade",
+      "05" = "Consulta com referência para outra unidade",
+      "06" = "Vacinação de rotina",
+      "07" = "Vacinação de bloqueio (surto)",
+      "08" = "Vacinação de campanha",
+      "09" = "Primeira consulta anual com referência para outra unidade",
+      "10" = "Consulta subsequente anual com referência para outra unidade"
+    )
+  )
+)
+# code 18 changed: first grade pupils until 1999-10, hemophilia after it
+groups_94 <- in_package(1, "grupo_at.cnv")
+groups_99 <- strip_code(in_package(2, "grup1199.cnv"))
+groups_94$label[groups_94$code == "18"] <- paste(
+  groups_94$label[groups_94$code == "18"],
+  "(ate 1999-10);",
+  groups_99$label[groups_99$code == "18"],
+  "(desde 1999-11)"
+)
+pregnant <- groups_94$code %in% c("01", "27", "28", "29")
+groups_94 <- rbind(
+  groups_94[!pregnant | groups_94$code == "01", ],
+  groups_99[groups_99$code %in% c("00", "27", "28", "29"), ]
+)
+add(old, "PA_TIPATE", "Grupo de atendimento", groups_94)
+ages <- in_package(3, "fxetaria.cnv")
+# letter O for the number in the source
+ages$label <- sub("^O A 1 ANO", "0 A 1 ANO", ages$label)
+add(old, "PA_FXETAR", "Faixa etária", ages)
+hierarchy <- in_package(3, "niv_hier.cnv")
+hierarchy$label <- sub(
+  "^NIVEL DE HIERARQUIA DA UPS = ",
+  "Nível ",
+  hierarchy$label
+)
+hierarchy$label[hierarchy$code == "00"] <- "Unidade sem orçamento"
+add(old, "PA_NH", "Nível de hierarquia do estabelecimento", hierarchy)
+# the codes have no other public table. The later package has the last wording
+procedures <- rbind(
+  in_package(1, "procsia.cnv"),
+  in_package(3, "proc1199.cnv"),
+  in_package(2, "proc1199.cnv")
+)
+# one line of procsia.cnv has its code twice, with spaces between them
+procedures$code <- sub("^.*[[:space:]]", "", procedures$code)
+stopifnot(grepl("^([0-9]{3}|[0-9]{7})$", procedures$code))
+add(
+  old,
+  "PA_CODPRO",
+  "Procedimento (3 dígitos até 1999-10, 7 dígitos desde 1999-11)",
+  strip_code(procedures[!duplicated(procedures$code), ])
 )
 
 dict <- do.call(rbind, rows)

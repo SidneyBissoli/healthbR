@@ -4,7 +4,7 @@
 \alias{sia_variables}
 \title{List SIA Variables}
 \usage{
-sia_variables(type = "PA", search = NULL)
+sia_variables(type = "PA", search = NULL, year = NULL)
 }
 \arguments{
 \item{type}{Character. File type, one of the 14 types listed by
@@ -12,6 +12,10 @@ sia_variables(type = "PA", search = NULL)
 
 \item{search}{Character. Optional search term to filter variables by
 name or description. Case-insensitive and accent-insensitive.}
+
+\item{year}{Integer. A year of the files to describe. The PA files until
+2007 have other columns: use \code{year = 2007} (or any year from 1994) to
+list them. If NULL (default), describes the files from 2008 on.}
 }
 \value{
 A tibble with columns: variable, description, type, section.
@@ -22,6 +26,7 @@ descriptions and value types.
 }
 \examples{
 sia_variables()
+sia_variables(year = 2000)
 sia_variables(search = "sexo")
 sia_variables(type = "AQ")
 sia_variables(type = "BI", search = "valor")

@@ -1,5 +1,23 @@
 # healthbR 0.4.0.9000
 
+## SIA: outpatient production from 1994 to 2007
+
+* `sia_data()` reads the PA files from July 1994 to December 2007, which follow
+  another layout. They are returned with their own columns, and `sia_years()`
+  now starts in 1994.
+* `sia_variables()` and `sia_dictionary()` gain `year`: with a year until 2007
+  they describe the 28 columns of that period and the codes of the TabWin
+  tables DATASUS published for it, including the procedures (older than
+  SIGTAP), which have no other public table.
+* `procedure` filters by the codes of the period and is an error when the years
+  are on both sides of 2008. `diagnosis` is an error before July 1999, when the
+  files have no diagnosis, and a warning until October 1999, when most states
+  did not fill it.
+* Checked against TabNet in 312 files (the 27 states in ten months, plus SP, MG
+  and RJ from 1995 to 2006): approved and presented quantities and values are
+  the same in 309 of them. In the other three TabNet counts basic care
+  procedures that the public files do not have; see `?sia_data`.
+
 ## SIA: large states were missing, wrong labels, 14 file types described (important)
 
 * `sia_data()` could not read the files that DATASUS splits in parts

@@ -204,10 +204,10 @@ test_that("variables and dictionary cover every type without repetition", {
       info = type
     )
   }
-  # columns that never existed in the files
+  # columns that never existed in the files from 2008 on
   expect_false(any(
     c("PA_CODESP", "PA_TIPATE", "PA_TIPPRO", "PA_MUNRES") %in%
-      sia_variables_metadata$variable
+      sia_variables_metadata$variable[sia_variables_metadata$types != "PA_1994"]
   ))
 })
 
@@ -266,13 +266,12 @@ test_that(".sia_match_files aborts when a part is missing", {
 })
 
 test_that(".sia_file_urls builds the URLs and reports what is not published", {
-  local_mocked_bindings(.sia_ftp_listing = function() listing)
+  local_mocked_bindings(.sia_ftp_listing = function(dir) listing)
   expect_equal(
     .sia_file_urls(2022, 1, "AC"),
     "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Dados/PAAC2201.dbc"
   )
   expect_length(.sia_file_urls(2011, 12, "SP"), 2)
-  expect_error(.sia_file_urls(2007, 1, "SP"), "not supported")
   expect_error(
     .sia_file_urls(2022, 1, "TO"),
     class = "healthbR_not_published"
@@ -294,11 +293,12 @@ test_that(".sia_ftp_listing lists the folder once per hour", {
       writeLines(c("PAAC2201.dbc", "PAAC2202.dbc\r"), destfile)
     }
   )
-  expect_equal(.sia_ftp_listing(), c("PAAC2201.dbc", "PAAC2202.dbc"))
-  expect_length(.sia_ftp_listing(), 2)
+  dir <- .sia_ftp_dir(2022)
+  expect_equal(.sia_ftp_listing(dir), c("PAAC2201.dbc", "PAAC2202.dbc"))
+  expect_length(.sia_ftp_listing(dir), 2)
   expect_equal(calls, 1)
-  .sia_env$listed_at <- Sys.time() - 3700
-  .sia_ftp_listing()
+  .sia_env[[dir]]$listed_at <- Sys.time() - 3700
+  .sia_ftp_listing(dir)
   expect_equal(calls, 2)
 })
 
@@ -320,7 +320,7 @@ test_that("a split month is read whole, cached once and fails whole", {
   fail <- character()
   reads <- character()
   local_mocked_bindings(
-    .sia_ftp_listing = function() listing,
+    .sia_ftp_listing = function(dir) listing,
     .sia_read_url = function(url) {
       file <- basename(url)
       reads <<- c(reads, file)
@@ -358,7 +358,7 @@ test_that("a month still being rewritten is downloaded again", {
   open <- TRUE
   reads <- 0
   local_mocked_bindings(
-    .sia_ftp_listing = function() listing,
+    .sia_ftp_listing = function(dir) listing,
     .competence_open = function(...) open,
     .sia_read_url = function(url) {
       reads <<- reads + 1
@@ -379,7 +379,7 @@ test_that("a month still being rewritten is downloaded again", {
 
 test_that("months that DATASUS does not publish are labeled so", {
   local_mocked_bindings(
-    .sia_ftp_listing = function() listing,
+    .sia_ftp_listing = function(dir) listing,
     .sia_read_url = function(url) tibble::tibble(PA_PROC_ID = "0301010072")
   )
   expect_warning(
@@ -518,7 +518,8 @@ test_that(".sia_validate_year accepts valid years", {
 })
 
 test_that(".sia_validate_year errors on invalid years", {
-  expect_error(.sia_validate_year(2007), "not available")
+  expect_equal(.sia_validate_year(1994), 1994L)
+  expect_error(.sia_validate_year(1993), "not available")
   expect_error(.sia_validate_year(2050), "not available")
 })
 
@@ -751,7 +752,13 @@ test_that("split files are listed and the PA columns are the described ones", {
   skip_if_no_integration()
   skip_if_not_installed("arrow")
 
-  files <- .sia_match_files(.sia_ftp_listing(), 2011, 12, "SP", "PA")
+  files <- .sia_match_files(
+    .sia_ftp_listing(.sia_ftp_dir(2011)),
+    2011,
+    12,
+    "SP",
+    "PA"
+  )
   expect_equal(files, c("PASP1112a.dbc", "PASP1112b.dbc"))
 
   data <- sia_data(2019, month = 3, uf = "AC", cache_dir = tempdir())
@@ -764,6 +771,172 @@ test_that("split files are listed and the PA columns are the described ones", {
       "uf_source",
       setdiff(sia_variables()$variable, c("PA_FNTORC", "PA_VL_CRD"))
     )
+  )
+})
+
+# ============================================================================
+# PA files from 1994-07 to 2007-12
+# ============================================================================
+
+test_that("each year is read in its folder and the listings do not mix", {
+  expect_match(.sia_ftp_dir(1994), "/199407_200712/Dados/$")
+  expect_match(.sia_ftp_dir(2007), "/199407_200712/Dados/$")
+  expect_match(.sia_ftp_dir(2008), "/200801_/Dados/$")
+
+  old <- as.list(.sia_env)
+  withr::defer({
+    rm(list = ls(.sia_env), envir = .sia_env)
+    list2env(old, envir = .sia_env)
+  })
+  rm(list = ls(.sia_env), envir = .sia_env)
+  local_mocked_bindings(
+    .datasus_download = function(url, destfile, ...) {
+      writeLines(
+        if (grepl("199407", url)) "PAAC9407.DBC" else "PAAC0801.dbc",
+        destfile
+      )
+    }
+  )
+  expect_match(.sia_file_urls(1994, 7, "AC"), "199407_200712/.*PAAC9407.DBC$")
+  expect_match(.sia_file_urls(2008, 1, "AC"), "200801_/.*PAAC0801.dbc$")
+  expect_length(ls(.sia_env), 2)
+})
+
+test_that("only type PA exists before 2008", {
+  expect_error(
+    sia_data(2007, type = "AQ", month = 1, uf = "AC"),
+    "no files before 2008"
+  )
+  expect_error(sia_variables("AB", year = 1999), "no files before 2008")
+  expect_error(sia_dictionary(type = "AB", year = 1999), "no files before 2008")
+})
+
+test_that("year chooses the layout in the variables and the dictionary", {
+  old <- sia_variables(year = 1994)
+  expect_equal(nrow(old), 28)
+  expect_identical(old, sia_variables(year = 2007))
+  expect_identical(sia_variables(year = 2008), sia_variables())
+  expect_false("PA_PROC_ID" %in% old$variable)
+  expect_false("PA_CODPRO" %in% sia_variables()$variable)
+  expect_error(sia_variables(year = 2007:2008), "two layouts")
+
+  dict <- sia_dictionary(year = 2000)
+  expect_true(all(dict$variable %in% old$variable))
+  expect_equal(
+    anyDuplicated(dict[c("variable", "code")]),
+    0L
+  )
+  # both generations of procedure codes
+  expect_setequal(
+    nchar(sia_dictionary("PA_CODPRO", year = 2000)$code),
+    c(3, 7)
+  )
+  expect_warning(sia_dictionary("PA_CODPRO"), "year = 2007")
+  expect_warning(sia_dictionary("PA_SEXO", year = 2007), "from 2008 on")
+})
+
+test_that("filters that the period cannot answer are refused", {
+  expect_error(
+    sia_data(2007:2008, month = 1, uf = "AC", procedure = "0201"),
+    "before and after 2008"
+  )
+  expect_error(
+    sia_data(1998, month = 1, uf = "AC", diagnosis = "N18"),
+    "no diagnosis before July 1999"
+  )
+  expect_warning(
+    .sia_validate_diagnosis("N18", "PA", 1999L, 6:11),
+    "from November 1999"
+  )
+  expect_silent(.sia_validate_diagnosis("N18", "PA", 1999L, 11:12))
+  expect_silent(.sia_validate_diagnosis(NULL, "PA", 1994L, 1:12))
+})
+
+test_that("the files before 2008 are read, typed and filtered", {
+  skip_if_not_installed("arrow")
+  base <- withr::local_tempdir()
+  requests <- character()
+  local_mocked_bindings(
+    .sia_ftp_listing = function(dir) {
+      c(sprintf("PAAC94%02d.DBC", 7:12), "PAAC0001.DBC", "PAAC0801.dbc")
+    },
+    .sia_read_url = function(url) {
+      file <- basename(url)
+      requests <<- c(requests, file)
+      if (file == "PAAC0801.dbc") {
+        return(tibble::tibble(PA_PROC_ID = "0301010072", PA_QTDAPR = "4"))
+      }
+      short <- startsWith(file, "PAAC94")
+      month <- substr(file, 5, 8)
+      out <- tibble::tibble(
+        PA_CODPRO = if (short) c("040", "051") else c("0201201", "0702101"),
+        PA_DATREF = if (short) month else "199912",
+        PA_DATPR = if (short) month else "200001",
+        PA_QTDAPR = c("10", "20"),
+        PA_VALAPR = c("1.5", "0")
+      )
+      if (!short) {
+        out$PA_CIDPRI <- c("0000", "N180")
+      }
+      out
+    }
+  )
+  get <- function(year, month = NULL, uf = NULL, ...) {
+    suppressMessages(
+      sia_data(year, month = month, uf = uf, ..., cache_dir = base)
+    )
+  }
+
+  # the months before the series are not asked for, nor reported as failures
+  expect_silent(out <- get(1994, uf = "AC"))
+  expect_length(requests, 6)
+  expect_equal(nrow(out), 12)
+  expect_equal(min(out$PA_DATREF), as.Date("1994-07-01"))
+  expect_type(out$PA_QTDAPR, "integer")
+  expect_equal(sum(out$PA_VALAPR), 9)
+
+  # the procedure of the period
+  out <- get(2000, 1, "AC", procedure = "0201", vars = "PA_QTDAPR")
+  expect_equal(out$PA_QTDAPR, 10L)
+  expect_named(out, c("year", "month", "uf_source", "PA_QTDAPR"))
+  expect_equal(get(2000, 1, "AC", diagnosis = "N18")$PA_QTDAPR, 20L)
+
+  # lazy and eager select the same rows
+  lazy <- get(2000, 1, "AC", procedure = "0201", lazy = TRUE)
+  expect_equal(dplyr::collect(lazy)$PA_CODPRO, "0201201")
+
+  # a series across 2008 keeps the columns of both layouts
+  out <- get(c(2000, 2008), 1, "AC")
+  expect_equal(sum(out$PA_QTDAPR), 34L)
+  expect_true(all(c("PA_CODPRO", "PA_PROC_ID") %in% names(out)))
+})
+
+test_that("a month before the series is an error on its own", {
+  local_mocked_bindings(.sia_ftp_listing = function(dir) "PAAC9407.DBC")
+  expect_error(
+    suppressMessages(sia_data(1994, month = 1, uf = "AC", cache = FALSE)),
+    "no PA file"
+  )
+})
+
+test_that("the files before 2008 have the described columns", {
+  skip_if_no_integration()
+  skip_if_not_installed("arrow")
+
+  data <- sia_data(1994, month = 7, uf = "AC", cache_dir = tempdir())
+  # the total of TabNet
+  expect_equal(sum(data$PA_QTDAPR), 244385)
+  expect_length(
+    setdiff(
+      names(data),
+      c(
+        "year",
+        "month",
+        "uf_source",
+        sia_variables(year = 1994)$variable
+      )
+    ),
+    0
   )
 })
 

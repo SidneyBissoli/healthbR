@@ -22,7 +22,7 @@ The **SIA (Sistema de Informacoes Ambulatoriais)** records all outpatient proced
 | Feature | Details |
 |---------|---------|
 | Coverage | Per state (UF), all 27 states |
-| Years | 2008--2026 |
+| Years | July 1994--2026 (type PA only before 2008) |
 | Granularity | Monthly, by type and UF |
 | Unit | One row per outpatient procedure record |
 | Format | .dbc files from DATASUS FTP |
@@ -177,6 +177,41 @@ sia_variables(search = "valor")
 # variables for a specific type
 sia_variables(type = "AM")
 ```
+
+## July 1994 to December 2007
+
+Before 2008 DATASUS publishes type PA only, in another layout. The files are
+returned with their own columns and codes, which `year` describes:
+
+```{r}
+sia_variables(year = 2007)
+sia_dictionary("PA_TIPPRO", year = 2007)
+
+# labels of the procedures: 3 digits until October 1999, 7 digits after it
+sia_dictionary("PA_CODPRO", year = 2007)
+
+# basic medical care (codes older than SIGTAP)
+old <- sia_data(year = 2000, month = 1, uf = "AC", procedure = "0201")
+```
+
+The quantities and values have the same names in the whole series, so totals
+can cross 2008:
+
+```{r}
+series <- sia_data(
+  year = 2006:2009,
+  uf = "AC",
+  vars = c("PA_QTDAPR", "PA_VALAPR")
+)
+
+series |>
+  group_by(year) |>
+  summarise(approved = sum(PA_QTDAPR), value = sum(PA_VALAPR))
+```
+
+There is no sex, race or residence before 2008, and the facility code has 6
+digits: from August 2003 on it is the CNES without its last digit. See
+`?sia_data` for the other differences.
 
 ## Counting like TabNet
 
