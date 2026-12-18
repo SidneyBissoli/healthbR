@@ -151,9 +151,7 @@ sih_open_months <- 14L
 #' @return Logical, vectorised over `year` and `month`.
 #' @noRd
 .sih_competence_open <- function(year, month, today = Sys.Date()) {
-  now <- as.integer(format(today, "%Y")) * 12L + as.integer(format(today, "%m"))
-  competence <- as.integer(year) * 12L + as.integer(month)
-  now - competence <= sih_open_months
+  .competence_open(year, month, sih_open_months, today)
 }
 
 #' Partition keys of one SIH file in the cache (order of the partitioning)

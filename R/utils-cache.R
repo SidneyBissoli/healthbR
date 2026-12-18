@@ -694,6 +694,21 @@
   invisible(NULL)
 }
 
+#' Is a monthly competence still being rewritten by DATASUS?
+#'
+#' @param year,month Integer competence.
+#' @param open_months Integer. Months after the competence during which the
+#'   source still rewrites the file.
+#' @param today Date used as "now" (injectable for tests).
+#' @return Logical, vectorised over `year` and `month`.
+#' @noRd
+.competence_open <- function(year, month, open_months, today = Sys.Date()) {
+  now <- as.integer(format(today, "%Y")) * 12L + as.integer(format(today, "%m"))
+  competence <- as.integer(year) * 12L + as.integer(month)
+  now - competence <= open_months
+}
+
+
 #' Is a cached partition marked as preliminary?
 #' @inheritParams .cache_mark_preliminary
 #' @return Logical.

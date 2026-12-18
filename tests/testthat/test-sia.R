@@ -150,78 +150,292 @@ test_that("sia_dictionary has key variables", {
   expect_true("PA_SEXO" %in% dict_vars)
   expect_true("PA_RACACOR" %in% dict_vars)
   expect_true("PA_CONDIC" %in% dict_vars)
-  expect_true("PA_TIPATE" %in% dict_vars)
+  expect_true("PA_NIVCPL" %in% dict_vars)
   expect_true("PA_TPFIN" %in% dict_vars)
   expect_true("PA_CATEND" %in% dict_vars)
 })
 
-test_that("sia_dictionary PA_SEXO has correct codes", {
-  sexo <- sia_dictionary("PA_SEXO")
-  expect_true("1" %in% sexo$code)
-  expect_true("2" %in% sexo$code)
-  expect_equal(nrow(sexo), 2)
+dict_label <- function(variable, code, type = "PA") {
+  dict <- sia_dictionary(variable, type = type)
+  dict$label[match(code, dict$code)]
+}
+
+test_that("sia_dictionary follows the TabWin tables", {
+  expect_equal(sia_dictionary("PA_SEXO")$code, c("M", "F", "0"))
+  # 03 and 04 were swapped up to 0.4.0
+  expect_equal(
+    dict_label("PA_RACACOR", c("01", "02", "03", "04", "05")),
+    c("Branca", "Preta", "Parda", "Amarela", "Ind\u00edgena")
+  )
+  expect_match(dict_label("PA_TPFIN", "01"), "B\u00e1sica")
+  expect_match(dict_label("PA_TPFIN", "04"), "FAEC")
+  expect_equal(dict_label("PA_CONDIC", "PG"), "Pacto de gest\u00e3o")
+  expect_equal(
+    dict_label("PA_TPUPS", "70"),
+    "CENTRO DE ATEN\u00c7\u00c3O PSICOSSOCIAL-CAPS"
+  )
+  # a table with spaces inside the code list
+  expect_equal(sia_dictionary("PA_FNTORC")$code, c("01", "02", "03", "04"))
 })
 
-test_that("sia_dictionary PA_RACACOR has correct categories", {
-  raca <- sia_dictionary("PA_RACACOR")
-  expect_equal(nrow(raca), 5)
-  expect_true("Branca" %in% raca$label)
-  expect_true("Preta" %in% raca$label)
-  expect_true("Parda" %in% raca$label)
+test_that("sia_dictionary answers per file type", {
+  expect_true(all(startsWith(sia_dictionary(type = "PA")$variable, "PA_")))
+  expect_equal(dict_label("AR_FINALI", "4", "AR"), "Paliativa")
+  # the same column has other codes in each RAAS type
+  expect_equal(dict_label("ORIGEM_PAC", "04", "SAD"), "Centro oncol\u00f3gico")
+  expect_equal(dict_label("ORIGEM_PAC", "04", "PS"), "Outro CAPS")
+  # ten columns share one code table
+  med <- sia_dictionary("AQ_MED10", type = "AQ")
+  expect_equal(med$label, sia_dictionary("AQ_MED01", type = "AQ")$label)
+  expect_gt(nrow(med), 100)
+  expect_warning(sia_dictionary("AR_FINALI"), "use `type`")
 })
 
-test_that("sia_dictionary PA_CONDIC has correct categories", {
-  condic <- sia_dictionary("PA_CONDIC")
-  expect_equal(nrow(condic), 4)
-  expect_true("EP" %in% condic$code)
-  expect_true("MC" %in% condic$code)
-})
-
-test_that("sia_dictionary PA_TIPATE has correct categories", {
-  tipate <- sia_dictionary("PA_TIPATE")
-  expect_equal(nrow(tipate), 4)
-  expect_true("Eletivo" %in% tipate$label)
-})
-
-test_that("sia_dictionary PA_TPFIN has correct categories", {
-  tpfin <- sia_dictionary("PA_TPFIN")
-  expect_equal(nrow(tpfin), 5)
+test_that("variables and dictionary cover every type without repetition", {
+  for (type in sia_valid_types$code) {
+    vars <- sia_variables(type)
+    dict <- sia_dictionary(type = type)
+    expect_named(vars, c("variable", "description", "type", "section"))
+    expect_false(anyDuplicated(vars$variable) > 0, info = type)
+    expect_false(anyDuplicated(dict[c("variable", "code")]) > 0, info = type)
+    expect_true(all(dict$variable %in% vars$variable), info = type)
+    expect_true(
+      all(unlist(.sia_filter_columns(type)) %in% vars$variable),
+      info = type
+    )
+  }
+  # columns that never existed in the files
+  expect_false(any(
+    c("PA_CODESP", "PA_TIPATE", "PA_TIPPRO", "PA_MUNRES") %in%
+      sia_variables_metadata$variable
+  ))
 })
 
 # ============================================================================
-# .sia_build_ftp_url
+# files of a month: names, split parts, listing
 # ============================================================================
 
-test_that(".sia_build_ftp_url constructs correct URL for PA", {
-  url <- .sia_build_ftp_url(2022, 1, "SP")
-  expect_match(url, "SIASUS/200801_/Dados/PASP2201\\.dbc$")
-  expect_match(url, "^ftp://ftp\\.datasus\\.gov\\.br/")
+listing <- c(
+  "PAAC2201.dbc",
+  "AQPA1001.DBC",
+  "PASP1112b.dbc",
+  "PASP1112a.dbc",
+  "BIMG2402.dbc",
+  "BIMG2402_2.dbc",
+  "BIMG2402_1.dbc",
+  "PARJ2101a.dbc",
+  "PARJ2101c.dbc",
+  "AMPE1603.dbc",
+  "ABPR1401.dbc",
+  "ABOPR1401.dbc",
+  "IMPBORL.DLL"
+)
+
+test_that(".sia_match_files finds the file of a month", {
+  expect_equal(.sia_match_files(listing, 2022, 1, "AC", "PA"), "PAAC2201.dbc")
+  # upper-case extension
+  expect_equal(.sia_match_files(listing, 2010, 1, "PA", "AQ"), "AQPA1001.DBC")
+  expect_length(.sia_match_files(listing, 2022, 2, "AC", "PA"), 0)
+  # AM of PE is not AMP, and AB is not ABO
+  expect_length(.sia_match_files(listing, 2016, 3, "PE", "AMP"), 0)
+  expect_equal(.sia_match_files(listing, 2016, 3, "PE", "AM"), "AMPE1603.dbc")
+  expect_equal(.sia_match_files(listing, 2014, 1, "PR", "AB"), "ABPR1401.dbc")
+  expect_equal(.sia_match_files(listing, 2014, 1, "PR", "ABO"), "ABOPR1401.dbc")
 })
 
-test_that(".sia_build_ftp_url handles 3-letter types", {
-  url <- .sia_build_ftp_url(2022, 1, "SP", type = "ACF")
-  expect_match(url, "ACFSP2201\\.dbc$")
-
-  url2 <- .sia_build_ftp_url(2022, 6, "RJ", type = "ATD")
-  expect_match(url2, "ATDRJ2206\\.dbc$")
-
-  url3 <- .sia_build_ftp_url(2022, 12, "AC", type = "AMP")
-  expect_match(url3, "AMPAC2212\\.dbc$")
+test_that(".sia_match_files returns all the parts of a split file", {
+  expect_equal(
+    .sia_match_files(listing, 2011, 12, "SP", "PA"),
+    c("PASP1112a.dbc", "PASP1112b.dbc")
+  )
+  # the unsplit copy is an older edition
+  expect_equal(
+    .sia_match_files(listing, 2024, 2, "MG", "BI"),
+    c("BIMG2402_1.dbc", "BIMG2402_2.dbc")
+  )
+  # parts 10 and up sort as numbers
+  many <- sprintf("BISP2601_%d.dbc", c(10, 2, 1, 3:9))
+  expect_equal(
+    .sia_match_files(many, 2026, 1, "SP", "BI"),
+    sprintf("BISP2601_%d.dbc", 1:10)
+  )
 })
 
-test_that(".sia_build_ftp_url handles various year/month combos", {
-  url1 <- .sia_build_ftp_url(2008, 12, "AC")
-  expect_match(url1, "PAAC0812\\.dbc$")
-
-  url2 <- .sia_build_ftp_url(2015, 6, "SP")
-  expect_match(url2, "PASP1506\\.dbc$")
-
-  url3 <- .sia_build_ftp_url(2023, 1, "TO")
-  expect_match(url3, "PATO2301\\.dbc$")
+test_that(".sia_match_files aborts when a part is missing", {
+  expect_error(.sia_match_files(listing, 2021, 1, "RJ", "PA"), "Parts missing")
 })
 
-test_that(".sia_build_ftp_url errors on pre-2008", {
-  expect_error(.sia_build_ftp_url(2007, 1, "SP"), "not supported")
+test_that(".sia_file_urls builds the URLs and reports what is not published", {
+  local_mocked_bindings(.sia_ftp_listing = function() listing)
+  expect_equal(
+    .sia_file_urls(2022, 1, "AC"),
+    "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Dados/PAAC2201.dbc"
+  )
+  expect_length(.sia_file_urls(2011, 12, "SP"), 2)
+  expect_error(.sia_file_urls(2007, 1, "SP"), "not supported")
+  expect_error(
+    .sia_file_urls(2022, 1, "TO"),
+    class = "healthbR_not_published"
+  )
+})
+
+test_that(".sia_ftp_listing lists the folder once per hour", {
+  old <- as.list(.sia_env)
+  withr::defer({
+    rm(list = ls(.sia_env), envir = .sia_env)
+    list2env(old, envir = .sia_env)
+  })
+  rm(list = ls(.sia_env), envir = .sia_env)
+  calls <- 0
+  local_mocked_bindings(
+    .datasus_download = function(url, destfile, ..., dirlistonly) {
+      calls <<- calls + 1
+      expect_true(dirlistonly)
+      writeLines(c("PAAC2201.dbc", "PAAC2202.dbc\r"), destfile)
+    }
+  )
+  expect_equal(.sia_ftp_listing(), c("PAAC2201.dbc", "PAAC2202.dbc"))
+  expect_length(.sia_ftp_listing(), 2)
+  expect_equal(calls, 1)
+  .sia_env$listed_at <- Sys.time() - 3700
+  .sia_ftp_listing()
+  expect_equal(calls, 2)
+})
+
+test_that(".sia_clean_columns fixes the names written wrong at the source", {
+  data <- tibble::tibble(
+    `TIPPRE..` = "00",
+    `X.` = NA,
+    `X..1` = NA,
+    X.2 = NA,
+    AP_CMP = "1",
+    INDICE.1 = "2"
+  )
+  expect_named(.sia_clean_columns(data), c("TIPPRE", "AP_CMP", "INDICE.1"))
+})
+
+test_that("a split month is read whole, cached once and fails whole", {
+  skip_if_not_installed("arrow")
+  base <- withr::local_tempdir()
+  fail <- character()
+  reads <- character()
+  local_mocked_bindings(
+    .sia_ftp_listing = function() listing,
+    .sia_read_url = function(url) {
+      file <- basename(url)
+      reads <<- c(reads, file)
+      if (file %in% fail) {
+        stop("timeout")
+      }
+      # the parts may differ in columns
+      out <- tibble::tibble(PA_PROC_ID = c("0301010072", "0202010503"))
+      if (endsWith(file, "b.dbc")) {
+        out$PA_VALAPR <- "1.5"
+      }
+      out
+    }
+  )
+  get <- function() {
+    suppressMessages(sia_data(2011, month = 12, uf = "SP", cache_dir = base))
+  }
+
+  fail <- "PASP1112b.dbc"
+  expect_error(get(), "No data could be downloaded")
+  fail <- character()
+  reads <- character()
+  expect_equal(nrow(get()), 4)
+  expect_equal(reads, c("PASP1112a.dbc", "PASP1112b.dbc"))
+  # the second call is served by the cache, with both parts
+  out <- get()
+  expect_equal(nrow(out), 4)
+  expect_equal(sum(out$PA_VALAPR, na.rm = TRUE), 3)
+  expect_length(reads, 2)
+})
+
+test_that("a month still being rewritten is downloaded again", {
+  skip_if_not_installed("arrow")
+  base <- withr::local_tempdir()
+  open <- TRUE
+  reads <- 0
+  local_mocked_bindings(
+    .sia_ftp_listing = function() listing,
+    .competence_open = function(...) open,
+    .sia_read_url = function(url) {
+      reads <<- reads + 1
+      tibble::tibble(PA_PROC_ID = rep("0301010072", reads))
+    }
+  )
+  get <- function() {
+    suppressMessages(sia_data(2022, month = 1, uf = "AC", cache_dir = base))
+  }
+  expect_equal(nrow(get()), 1)
+  expect_equal(nrow(get()), 2)
+  # the copy written after the window closes is served from then on
+  open <- FALSE
+  expect_equal(nrow(get()), 3)
+  expect_equal(nrow(get()), 3)
+  expect_equal(reads, 3)
+})
+
+test_that("months that DATASUS does not publish are labeled so", {
+  local_mocked_bindings(
+    .sia_ftp_listing = function() listing,
+    .sia_read_url = function(url) tibble::tibble(PA_PROC_ID = "0301010072")
+  )
+  expect_warning(
+    out <- suppressMessages(
+      sia_data(2022, month = 1, uf = c("AC", "TO"), cache = FALSE)
+    ),
+    "not published"
+  )
+  expect_equal(
+    attr(out, "download_failures"),
+    "PA TO 2022/01 (not published)"
+  )
+  expect_error(
+    suppressMessages(
+      sia_data(2022, month = 1, uf = "TO", cache = FALSE)
+    ),
+    "has no PA file"
+  )
+})
+
+test_that("the code filters use the columns of each file type", {
+  rows <- tibble::tibble(
+    PROC_ID = c("0301010072", "0202010503"),
+    CIDPRI = c("I10", "E119")
+  )
+  expect_equal(nrow(.sia_apply_filters(rows, "0301", NULL, "BI")), 1)
+  expect_equal(nrow(.sia_apply_filters(rows, NULL, "E11", "BI")), 1)
+
+  skip_if_not_installed("arrow")
+  base <- withr::local_tempdir()
+  .cache_append_partitioned(
+    data.frame(
+      uf_source = "AC",
+      year = 2020L,
+      month = 1L,
+      AP_PRIPAL = c("0604010010", "0604010010", "0604320140"),
+      AP_CIDPRI = c("G20", "M810", "G20")
+    ),
+    .sia_cache_dir(base),
+    "sia_AM_data",
+    c("uf_source", "year", "month")
+  )
+  for (be in if (.has_duckdb()) c("arrow", "duckdb") else "arrow") {
+    ds <- suppressMessages(sia_data(
+      2020,
+      "AM",
+      month = 1,
+      uf = "AC",
+      procedure = "060401",
+      diagnosis = "G20",
+      lazy = TRUE,
+      backend = be,
+      cache_dir = base
+    ))
+    expect_equal(nrow(dplyr::collect(ds)), 1, info = be)
+  }
 })
 
 # ============================================================================
@@ -246,7 +460,7 @@ test_that(".sia_validate_type errors on invalid type", {
   expect_error(.sia_validate_type("ZZZ"), "Invalid")
 })
 
-test_that(".sia_validate_type accepts all 13 types", {
+test_that(".sia_validate_type accepts all 14 types", {
   all_types <- c(
     "PA",
     "BI",
@@ -256,6 +470,7 @@ test_that(".sia_validate_type accepts all 13 types", {
     "AQ",
     "AR",
     "AB",
+    "ABO",
     "ACF",
     "ATD",
     "AMP",
@@ -341,32 +556,20 @@ test_that(".sia_validate_vars warns on unknown variables", {
 test_that(".sia_validate_vars silent on known variables", {
   expect_no_warning(.sia_validate_vars("PA_SEXO"))
   expect_no_warning(.sia_validate_vars(c("PA_SEXO", "PA_CIDPRI", "PA_VALAPR")))
+  # checked against the requested type
+  expect_no_warning(.sia_validate_vars("AM_PESO", "AM"))
+  expect_warning(.sia_validate_vars("PA_SEXO", "AM"), "of type AM")
 })
 
 # ============================================================================
 # sia_valid_types
 # ============================================================================
 
-test_that("sia_valid_types has 13 types with correct structure", {
-  expect_equal(nrow(sia_valid_types), 13)
+test_that("sia_valid_types has 14 types with correct structure", {
+  expect_equal(nrow(sia_valid_types), 14)
   expect_true(all(c("code", "name", "description") %in% names(sia_valid_types)))
   expect_true("PA" %in% sia_valid_types$code)
   expect_true("PS" %in% sia_valid_types$code)
-})
-
-# ============================================================================
-# sia_label_maps
-# ============================================================================
-
-test_that("sia_label_maps are consistent with dictionary", {
-  for (var_name in names(sia_label_maps)) {
-    dict_rows <- sia_dictionary(var_name)
-    map_codes <- names(sia_label_maps[[var_name]])
-    expect_true(
-      all(map_codes %in% dict_rows$code),
-      info = paste(var_name, "label_maps codes not in dictionary")
-    )
-  }
 })
 
 # ============================================================================
@@ -544,6 +747,26 @@ test_that("sia_data downloads different file type (BI)", {
   expect_true("uf_source" %in% names(data))
 })
 
+test_that("split files are listed and the PA columns are the described ones", {
+  skip_if_no_integration()
+  skip_if_not_installed("arrow")
+
+  files <- .sia_match_files(.sia_ftp_listing(), 2011, 12, "SP", "PA")
+  expect_equal(files, c("PASP1112a.dbc", "PASP1112b.dbc"))
+
+  data <- sia_data(2019, month = 3, uf = "AC", cache_dir = tempdir())
+  expect_gt(sum(data$PA_QTDAPR), 0)
+  expect_setequal(
+    names(data),
+    c(
+      "year",
+      "month",
+      "uf_source",
+      setdiff(sia_variables()$variable, c("PA_FNTORC", "PA_VL_CRD"))
+    )
+  )
+})
+
 # ============================================================================
 # smart type parsing
 # ============================================================================
@@ -570,7 +793,7 @@ test_that("sia parse converts mock data correctly", {
     PA_VALAPR = "150.75",
     PA_SEXO = "1"
   )
-  spec <- .build_type_spec(sia_variables_metadata)
+  spec <- .build_type_spec(sia_variables())
   parsed <- .parse_columns(mock_data, spec)
 
   expect_s3_class(parsed$PA_MVM, "Date")
@@ -622,7 +845,8 @@ test_that("sia_info returns invisible list with all expected fields", {
   expect_equal(result$source, "DATASUS FTP")
   expect_true(length(result$final_years) > 0)
   expect_true(result$n_variables > 0)
-  expect_equal(result$n_types, 13)
+  expect_equal(result$n_types, 14)
+  expect_equal(result$n_variables, nrow(sia_variables()))
   expect_true(grepl("SIA", result$name))
   expect_true(grepl("ftp://", result$url))
 })

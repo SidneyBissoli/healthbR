@@ -43,17 +43,50 @@
 
 #' Validate SIA vars parameter (warning only)
 #' @noRd
-.sia_validate_vars <- function(vars) {
-  known_vars <- sia_variables_metadata$variable
+.sia_validate_vars <- function(vars, type = "PA") {
+  known_vars <- .type_rows(sia_variables_metadata, type)$variable
   invalid <- vars[!vars %in% known_vars]
 
   if (length(invalid) > 0) {
     cli::cli_warn(c(
-      "Variable(s) {.val {invalid}} not in known SIA variables.",
-      "i" = "Use {.code sia_variables()} to see available variables.",
+      "Variable(s) {.val {invalid}} not in known SIA variables of type {type}.",
+      "i" = "Use {.code sia_variables(type = \"{type}\")} to see available variables.",
       "i" = "Proceeding anyway (variables will be dropped if not found)."
     ))
   }
+}
+
+
+#' Columns that hold the procedure and the main diagnosis in a file type
+#' @noRd
+.sia_filter_columns <- function(type) {
+  apac <- c("AD", "AM", "AN", "AQ", "AR", "AB", "ACF", "ATD", "AMP")
+  if (type %in% apac) {
+    return(list(procedure = "AP_PRIPAL", diagnosis = "AP_CIDPRI"))
+  }
+  switch(
+    type,
+    ABO = list(procedure = "AP_PRIPAL", diagnosis = "CO_CIDPRIM"),
+    BI = list(procedure = "PROC_ID", diagnosis = "CIDPRI"),
+    SAD = ,
+    PS = list(procedure = "PA_PROC_ID", diagnosis = "CIDPRI"),
+    list(procedure = "PA_PROC_ID", diagnosis = "PA_CIDPRI")
+  )
+}
+
+
+#' Dictionary rows of a SIA file type
+#'
+#' Columns that share a code table (AQ_MED01 to AQ_MED10) are stored in one
+#' row per code and expanded here.
+#' @noRd
+.sia_type_dictionary <- function(type) {
+  dict <- .type_rows(sia_dictionary_data, type)
+  variables <- strsplit(dict$variable, " ", fixed = TRUE)
+  row <- rep(seq_len(nrow(dict)), lengths(variables))
+  dict <- dict[row, ]
+  dict$variable <- unlist(variables)
+  dict[order(match(dict$variable, unique(dict$variable))), ]
 }
 
 
@@ -61,26 +94,123 @@
 # internal helper functions
 # ============================================================================
 
-#' Build FTP URL for SIA .dbc file
+#' Folder of the SIA files (2008 onwards) on the DATASUS FTP
 #' @noRd
-.sia_build_ftp_url <- function(year, month, uf, type = "PA") {
+sia_ftp_dir <- "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Dados/"
+
+# listing of the folder, kept for one hour: 55 thousand names in one second
+.sia_env <- new.env(parent = emptyenv())
+
+#' Names of the files in the SIA folder of the FTP
+#' @noRd
+.sia_ftp_listing <- function() {
+  age <- difftime(Sys.time(), .sia_env$listed_at %||% 0, units = "mins")
+  if (!is.null(.sia_env$listing) && age < 60) {
+    return(.sia_env$listing)
+  }
+
+  temp <- tempfile(fileext = ".txt")
+  on.exit(unlink(temp), add = TRUE)
+  .datasus_download(sia_ftp_dir, temp, dirlistonly = TRUE)
+  .sia_env$listing <- trimws(readLines(temp, warn = FALSE))
+  .sia_env$listed_at <- Sys.time()
+  .sia_env$listing
+}
+
+
+#' File names of one SIA type/UF/month, in the order of their parts
+#'
+#' DATASUS splits the large files: PA with a letter (`PASP2401a.dbc`, `b`,
+#' ...) and BI with a number (`BIMG2402_1.dbc`, `_2`, ...). The parts are
+#' one file cut in pieces, so all of them are needed. When an unsplit file
+#' exists too (BI of MG, RJ and SP, 2023-05 to 2024-02) it is an older
+#' edition, with fewer rows, and is left out.
+#'
+#' @param listing Character vector of file names.
+#' @return Character vector of file names, empty when nothing is published.
+#' @noRd
+.sia_match_files <- function(listing, year, month, uf, type) {
+  stem <- stringr::str_c(
+    type,
+    uf,
+    sprintf("%02d%02d", as.integer(year) %% 100L, as.integer(month))
+  )
+  # the suffix is matched whole: PASP2401 must not reach other types or months
+  pattern <- stringr::str_c("^", stem, "(_[0-9]+|[a-z])?\\.dbc$")
+  files <- listing[grepl(pattern, listing, ignore.case = TRUE)]
+  suffix <- tolower(sub("\\.dbc$", "", files, ignore.case = TRUE))
+  suffix <- substring(suffix, nchar(stem) + 1L)
+  if (!any(nzchar(suffix))) {
+    return(files)
+  }
+
+  files <- files[nzchar(suffix)]
+  suffix <- suffix[nzchar(suffix)]
+  part <- ifelse(
+    startsWith(suffix, "_"),
+    suppressWarnings(as.integer(sub("_", "", suffix))),
+    match(suffix, letters)
+  )
+  if (!setequal(part, seq_along(part)) || anyDuplicated(part)) {
+    cli::cli_abort(c(
+      "Parts missing on the DATASUS FTP for {.file {stem}}.",
+      "i" = "Found: {.file {files}}"
+    ))
+  }
+  files[order(part)]
+}
+
+
+#' URLs of the files of one SIA type/UF/month
+#' @noRd
+.sia_file_urls <- function(year, month, uf, type = "PA") {
   if (year < 2008L) {
     cli::cli_abort(
       "Year {.val {year}} is not supported. SIA data starts in 2008."
     )
   }
+  files <- .sia_match_files(.sia_ftp_listing(), year, month, uf, type)
+  if (length(files) == 0) {
+    cli::cli_abort(
+      "DATASUS has no {type} file for {uf} {year}/{sprintf('%02d', month)}.",
+      class = "healthbR_not_published"
+    )
+  }
+  stringr::str_c(sia_ftp_dir, files)
+}
 
-  yy <- sprintf("%02d", year %% 100)
-  mm <- sprintf("%02d", month)
 
-  stringr::str_c(
-    "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Dados/",
-    type,
-    uf,
-    yy,
-    mm,
-    ".dbc"
-  )
+#' Download and read one SIA .dbc file
+#' @noRd
+.sia_read_url <- function(url) {
+  temp_dbc <- tempfile(fileext = ".dbc")
+  on.exit(if (file.exists(temp_dbc)) file.remove(temp_dbc), add = TRUE)
+
+  # the largest files pass 200 MB
+  .datasus_download(url, temp_dbc, timeout = 1800L)
+
+  if (file.size(temp_dbc) < 100) {
+    cli::cli_abort(c(
+      "Downloaded file appears corrupted (too small).",
+      "x" = "File size: {file.size(temp_dbc)} bytes",
+      "i" = "The DATASUS FTP may be experiencing issues. Try again later."
+    ))
+  }
+
+  .sia_clean_columns(.read_dbc(temp_dbc))
+}
+
+
+#' Fix the column names that DATASUS wrote wrong
+#'
+#' The PS files have a column "TIPPRE  " (trailing spaces, read as
+#' `TIPPRE..`) and the ABO files have empty columns without a name (read as
+#' `X.`, `X..1`...).
+#' @noRd
+.sia_clean_columns <- function(data) {
+  names(data) <- sub("[. ]+$", "", names(data))
+  unnamed <- grepl("^(X?[. ]*[0-9]*)$", names(data))
+  data[, !unnamed, drop = FALSE]
 }
 
 
@@ -91,7 +221,19 @@
 }
 
 
-#' Download and read a SIA .dbc file for one UF/year/month/type
+# DATASUS rewrites the SIA files for 13 to 14 months after their competence
+# (dates of the FTP listing of 2026-12-18, every file type): the same window
+# as the SIH.
+sia_open_months <- 14L
+
+#' Partition keys of one SIA file in the cache (order of the partitioning)
+#' @noRd
+.sia_cache_keys <- function(uf, year, month) {
+  list(uf_source = uf, year = as.integer(year), month = as.integer(month))
+}
+
+
+#' Download and read the SIA file(s) of one UF/year/month/type
 #'
 #' Returns a tibble with `year`, `month`, and `uf_source` columns already added.
 #' Uses partitioned cache (Hive-style) when arrow is available, with
@@ -113,42 +255,32 @@
   target_month <- as.integer(month)
   target_uf <- uf
 
-  # 1. check partitioned cache first (preferred path)
+  keys <- .sia_cache_keys(target_uf, target_year, target_month)
+
+  # 1. check partitioned cache first (preferred path); a partition written
+  # while its competence was open is stale, so it is downloaded again
   if (
     isTRUE(cache) &&
       .has_arrow() &&
-      .has_partitioned_cache(cache_dir, dataset_name)
+      .has_partitioned_cache(cache_dir, dataset_name) &&
+      !.cache_is_preliminary(cache_dir, dataset_name, keys)
   ) {
-    cached <- .cache_read_partition(
-      cache_dir,
-      dataset_name,
-      list(uf_source = target_uf, year = target_year, month = target_month)
-    )
+    cached <- .cache_read_partition(cache_dir, dataset_name, keys)
     if (!is.null(cached)) return(cached)
   }
 
-  # 2. download from FTP
-  url <- .sia_build_ftp_url(year, month, uf, type)
-  temp_dbc <- tempfile(fileext = ".dbc")
-  on.exit(if (file.exists(temp_dbc)) file.remove(temp_dbc), add = TRUE)
-
+  # 2. download from FTP: one file, or all the parts of a split one. An
+  # error in any part fails the whole month, so it is never returned short
+  urls <- .sia_file_urls(year, month, uf, type)
+  parts <- if (length(urls) > 1) " ({length(urls)} parts)" else ""
   cli::cli_inform(c(
-    "i" = "Downloading SIA data: {type} {uf} {year}/{sprintf('%02d', month)}..."
+    "i" = stringr::str_c(
+      "Downloading SIA data: {type} {uf} {year}/{sprintf('%02d', month)}",
+      parts,
+      "..."
+    )
   ))
-
-  .datasus_download(url, temp_dbc)
-
-  # check file size
-  if (file.size(temp_dbc) < 100) {
-    cli::cli_abort(c(
-      "Downloaded file appears corrupted (too small).",
-      "x" = "File size: {file.size(temp_dbc)} bytes",
-      "i" = "The DATASUS FTP may be experiencing issues. Try again later."
-    ))
-  }
-
-  # read .dbc
-  data <- .read_dbc(temp_dbc)
+  data <- dplyr::bind_rows(lapply(urls, .sia_read_url))
 
   # add partition columns
   data$year <- target_year
@@ -162,13 +294,19 @@
     setdiff(cols, c("year", "month", "uf_source"))
   )]
 
-  # 4. write to partitioned cache
+  # 3. write to partitioned cache
   if (isTRUE(cache)) {
     .cache_append_partitioned(
       data,
       cache_dir,
       dataset_name,
       c("uf_source", "year", "month")
+    )
+    .cache_mark_preliminary(
+      cache_dir,
+      dataset_name,
+      keys,
+      .competence_open(target_year, target_month, sia_open_months)
     )
   }
 
@@ -234,7 +372,7 @@ sia_info <- function() {
   cli::cli_text("Fonte:          Minist\u00e9rio da Sa\u00fade / DATASUS")
   cli::cli_text("Acesso:         FTP DATASUS")
   cli::cli_text(
-    "Documento base: Boletim de Produ\u00e7\u00e3o Ambulatorial (BPA) / APAC"
+    "Documento base: Boletim de Produ\u00e7\u00e3o Ambulatorial (BPA), APAC e RAAS"
   )
   cli::cli_text("Granularidade:  Mensal (um arquivo por tipo/UF/m\u00eas)")
 
@@ -257,7 +395,7 @@ sia_info <- function() {
   cli::cli_h2("Vari\u00e1veis-chave (PA)")
   cli::cli_text("  PA_PROC_ID  Procedimento (c\u00f3digo SIGTAP)")
   cli::cli_text("  PA_CIDPRI   Diagn\u00f3stico principal (CID-10)")
-  cli::cli_text("  PA_SEXO     Sexo (1=Masc, 2=Fem)")
+  cli::cli_text("  PA_SEXO     Sexo (M=Masc, F=Fem)")
   cli::cli_text("  PA_IDADE    Idade do paciente")
   cli::cli_text("  PA_VALAPR   Valor aprovado (R$)")
 
@@ -274,7 +412,7 @@ sia_info <- function() {
     source = "DATASUS FTP",
     final_years = sia_available_years$final,
     preliminary_years = sia_available_years$preliminary,
-    n_variables = nrow(sia_variables_metadata),
+    n_variables = nrow(.type_rows(sia_variables_metadata, "PA")),
     n_types = nrow(sia_valid_types),
     url = "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/"
   ))
@@ -283,11 +421,11 @@ sia_info <- function() {
 
 #' List SIA Variables
 #'
-#' Returns a tibble with available variables in the SIA microdata (PA type),
-#' including descriptions and value types.
+#' Returns a tibble with the columns of a SIA file type, including
+#' descriptions and value types.
 #'
-#' @param type Character. File type to show variables for. Currently only
-#'   \code{"PA"} is fully documented. Default: \code{"PA"}.
+#' @param type Character. File type, one of the 14 types listed by
+#'   \code{\link{sia_info}()}. Default: \code{"PA"}.
 #' @param search Character. Optional search term to filter variables by
 #'   name or description. Case-insensitive and accent-insensitive.
 #'
@@ -299,9 +437,11 @@ sia_info <- function() {
 #' @examples
 #' sia_variables()
 #' sia_variables(search = "sexo")
-#' sia_variables(search = "procedimento")
+#' sia_variables(type = "AQ")
+#' sia_variables(type = "BI", search = "valor")
 sia_variables <- function(type = "PA", search = NULL) {
-  result <- sia_variables_metadata
+  type <- .sia_validate_type(type)
+  result <- .type_rows(sia_variables_metadata, type)
 
   result <- .search_metadata(result, search, c("variable", "description"))
 
@@ -311,11 +451,23 @@ sia_variables <- function(type = "PA", search = NULL) {
 
 #' SIA Data Dictionary
 #'
-#' Returns a tibble with the complete data dictionary for the SIA,
-#' including variable descriptions and category labels.
+#' Returns a tibble with the codes and labels of the categorical variables of
+#' a SIA file type, from the code tables DATASUS publishes for TabWin.
 #'
 #' @param variable Character. If provided, returns dictionary for a specific
 #'   variable only. Default: NULL (returns all variables).
+#' @param type Character. File type, one of the 14 types listed by
+#'   \code{\link{sia_info}()}. Default: \code{"PA"}.
+#'
+#' @details
+#' Three codes are only unique together with another column, and the dictionary
+#' lists them joined: \code{PA_SUBFIN} as \code{PA_TPFIN} followed by
+#' \code{PA_SUBFIN} (\code{TPFIN} and \code{SUBFIN} in type \code{"BI"}),
+#' \code{PA_CODOCO} as \code{PA_CODOCO} followed by \code{PA_FLQT}, and
+#' \code{PA_CLASS_S} (types \code{"SAD"} and \code{"PS"}) as \code{PA_SRV}
+#' followed by \code{PA_CLASS_S}. Procedures (SIGTAP), diagnoses (CID-10),
+#' occupations (CBO), municipalities and indigenous ethnic groups are not
+#' included.
 #'
 #' @return A tibble with columns: variable, description, code, label.
 #'
@@ -325,18 +477,29 @@ sia_variables <- function(type = "PA", search = NULL) {
 #' @examples
 #' sia_dictionary()
 #' sia_dictionary("PA_SEXO")
-#' sia_dictionary("PA_RACACOR")
-sia_dictionary <- function(variable = NULL) {
-  result <- sia_dictionary_data
+#' sia_dictionary("AR_FINALI", type = "AR")
+sia_dictionary <- function(variable = NULL, type = "PA") {
+  type <- .sia_validate_type(type)
+  result <- .sia_type_dictionary(type)
 
   if (!is.null(variable)) {
     variable <- toupper(variable)
     result <- result[result$variable %in% variable, ]
 
     if (nrow(result) == 0) {
+      # the variable may be labeled in another file type
+      others <- Filter(
+        function(x) any(variable %in% .sia_type_dictionary(x)$variable),
+        sia_valid_types$code
+      )
+      hint <- if (length(others) > 0) {
+        "It is in the dictionary of {.val {others}}: use {.arg type}."
+      } else {
+        "Use {.code sia_dictionary(type = \"{type}\")} to see all available variables."
+      }
       cli::cli_warn(c(
-        "Variable {.val {variable}} not found in SIA dictionary.",
-        "i" = "Use {.code sia_dictionary()} to see all available variables."
+        "Variable {.val {variable}} not found in SIA dictionary of type {type}.",
+        "i" = hint
       ))
     }
   }
@@ -394,21 +557,25 @@ sia_dictionary <- function(variable = NULL) {
             cache_dir = cache_dir
           )
         },
-        error = function(e) {
-          NULL
-        }
+        healthbR_not_published = function(e) "not published",
+        error = function(e) NULL
       )
     }
   )
 
-  succeeded <- !vapply(results, is.null, logical(1))
+  succeeded <- vapply(results, is.data.frame, logical(1))
+  absent <- vapply(results, is.character, logical(1))
+  labels[absent] <- stringr::str_c(labels[absent], " (not published)")
   failed_labels <- labels[!succeeded]
   results <- results[succeeded]
 
   if (length(results) == 0) {
-    cli::cli_abort(
-      "No data could be downloaded for the requested year(s)/month(s)/UF(s)."
-    )
+    cli::cli_abort(c(
+      "No data could be downloaded for the requested year(s)/month(s)/UF(s).",
+      "i" = if (all(absent)) {
+        "DATASUS has no {type} file for them. See {.code sia_info()}."
+      }
+    ))
   }
 
   list(data = dplyr::bind_rows(results), failed_labels = failed_labels)
@@ -417,25 +584,21 @@ sia_dictionary <- function(variable = NULL) {
 
 #' Apply procedure and diagnosis filters to SIA data
 #' @noRd
-.sia_apply_filters <- function(results, procedure, diagnosis) {
-  if (!is.null(procedure)) {
-    proc_pattern <- .code_prefix_pattern(procedure)
-    if ("PA_PROC_ID" %in% names(results)) {
-      results <- results[grepl(proc_pattern, results$PA_PROC_ID), ]
-    } else {
-      cli::cli_warn(
-        "Column {.var PA_PROC_ID} not found in data. Cannot filter by procedure."
-      )
-    }
-  }
+.sia_apply_filters <- function(results, procedure, diagnosis, type = "PA") {
+  columns <- .sia_filter_columns(type)
+  codes <- list(procedure = procedure, diagnosis = diagnosis)
 
-  if (!is.null(diagnosis)) {
-    diag_pattern <- .code_prefix_pattern(diagnosis)
-    if ("PA_CIDPRI" %in% names(results)) {
-      results <- results[grepl(diag_pattern, results$PA_CIDPRI), ]
+  for (what in names(codes)) {
+    column <- columns[[what]]
+    if (is.null(codes[[what]])) {
+      next
+    }
+    if (column %in% names(results)) {
+      pattern <- .code_prefix_pattern(codes[[what]])
+      results <- results[grepl(pattern, results[[column]]), ]
     } else {
       cli::cli_warn(
-        "Column {.var PA_CIDPRI} not found in data. Cannot filter by diagnosis."
+        "Column {.var {column}} not found in data. Cannot filter by {what}."
       )
     }
   }
@@ -452,22 +615,26 @@ sia_dictionary <- function(variable = NULL) {
 #'
 #' @param year Integer. Year(s) of the data. Required.
 #' @param type Character. File type to download. Default: \code{"PA"}
-#'   (outpatient production). See \code{\link{sia_info}()} for all 13 types.
+#'   (outpatient production). See \code{\link{sia_info}()} for all 14 types.
 #' @param month Integer. Month(s) of the data (1-12). If NULL (default),
 #'   downloads all 12 months. Example: \code{1} (January), \code{1:6}
 #'   (first semester).
 #' @param vars Character vector. Variables to keep. If NULL (default),
-#'   returns all available variables. Use \code{\link{sia_variables}()} to see
-#'   available variables.
+#'   returns all available variables. Use \code{\link{sia_variables}()} with
+#'   the same \code{type} to see available variables.
 #' @param uf Character. Two-letter state abbreviation(s) to download.
 #'   If NULL (default), downloads all 27 states.
 #'   Example: \code{"SP"}, \code{c("SP", "RJ")}.
-#' @param procedure Character. SIGTAP procedure code pattern(s) to filter by
-#'   (\code{PA_PROC_ID}). Supports partial matching (prefix).
+#' @param procedure Character. SIGTAP procedure code pattern(s) to filter by:
+#'   \code{PA_PROC_ID} in types PA, PS and SAD, \code{PROC_ID} in BI and the
+#'   main procedure \code{AP_PRIPAL} in the APAC types. Supports partial
+#'   matching (prefix).
 #'   If NULL (default), returns all procedures.
 #'   Example: \code{"0301"} (consultations).
 #' @param diagnosis Character. CID-10 code pattern(s) to filter by principal
-#'   diagnosis (\code{PA_CIDPRI}). Supports partial matching (prefix).
+#'   diagnosis: \code{PA_CIDPRI} in type PA, \code{CIDPRI} in BI, PS and SAD,
+#'   \code{AP_CIDPRI} in the APAC types and \code{CO_CIDPRIM} in ABO.
+#'   Supports partial matching (prefix).
 #'   If NULL (default), returns all diagnoses.
 #'   Example: \code{"J"} (respiratory diseases).
 #' @param parse Logical. If TRUE (default), converts columns to
@@ -505,8 +672,37 @@ sia_dictionary <- function(variable = NULL) {
 #' 324 files (27 UFs x 12 months) per type. Use \code{uf} and \code{month}
 #' to limit downloads.
 #'
-#' The SIA has 13 file types. The default \code{"PA"} (outpatient production)
-#' is the most commonly used. Use \code{\link{sia_info}()} to see all types.
+#' The SIA has 14 file types. The default \code{"PA"} (outpatient production)
+#' has the whole production; the others detail part of it. Not every type
+#' exists for every state and month. Use \code{\link{sia_info}()} to see all
+#' types.
+#'
+#' ## Files split in parts
+#' DATASUS splits the largest files: PA of SP since December 2011, of MG and
+#' RJ since 2021 and of RS and PR in some months of 2025 and 2026, and BI of
+#' MG, RJ and SP since May 2023. The parts are downloaded and returned
+#' together, and if one of them fails the month is reported as failed. These
+#' months have millions of rows: use \code{lazy = TRUE} or few months at a
+#' time.
+#'
+#' ## Recent months
+#' DATASUS rewrites each file for about 14 months after its competence. The
+#' cached copy of a month inside this window is downloaded again on the next
+#' call; after it, the cache is used.
+#'
+#' ## Counting like TabNet
+#' Sum \code{PA_QTDAPR} (approved) or \code{PA_QTDPRO} (presented) for
+#' quantities and \code{PA_VALAPR} or \code{PA_VALPRO} for values: rows are
+#' not procedures. The month is the one of processing (\code{PA_MVM}), not the
+#' one of care (\code{PA_CMP}).
+#'
+#' ## Known problems of the source
+#' In the AB files from April 2013 on, most \code{AB_*} values are in the wrong
+#' column; type ABO has the same records in order since January 2014. In the
+#' AMP files the values of the \code{AMP_*} columns do not match their names.
+#' Both are returned as they come, as text. The diagnoses of ABO are not filled
+#' (\code{0000}). The provider type (\code{PA_TIPPRE} and equivalents) is
+#' \code{00} in recent years (last filled in 2015).
 #'
 #' ## Parallel downloads
 #' When downloading multiple files (e.g., several months or states), install
@@ -539,6 +735,9 @@ sia_dictionary <- function(variable = NULL) {
 #'
 #' # different file type (APAC Medicamentos)
 #' med <- sia_data(year = 2022, month = 1, uf = "AC", type = "AM")
+#'
+#' # a large state: query the cached parquet instead of loading it
+#' sp <- sia_data(year = 2024, month = 1, uf = "SP", lazy = TRUE)
 sia_data <- function(
   year,
   type = "PA",
@@ -562,7 +761,7 @@ sia_data <- function(
     uf <- .sia_validate_uf(uf)
   }
   if (!is.null(vars)) {
-    .sia_validate_vars(vars)
+    .sia_validate_vars(vars, type)
   }
 
   # determine UFs to download
@@ -581,7 +780,9 @@ sia_data <- function(
   }
 
   # the code filters must reach the lazy query too: it reads the cache
-  lazy_rows <- list(PA_PROC_ID = procedure, PA_CIDPRI = diagnosis)
+  filter_columns <- .sia_filter_columns(type)
+  lazy_rows <- list(procedure, diagnosis)
+  names(lazy_rows) <- c(filter_columns$procedure, filter_columns$diagnosis)
 
   # pre-download lazy check
   ds <- .try_lazy_cache(
@@ -605,12 +806,12 @@ sia_data <- function(
 
   # parse column types
   if (isTRUE(parse) && !isTRUE(lazy)) {
-    type_spec <- .build_type_spec(sia_variables_metadata)
+    type_spec <- .build_type_spec(.type_rows(sia_variables_metadata, type))
     results <- .parse_columns(results, type_spec, col_types = col_types)
   }
 
   # apply procedure/diagnosis filters
-  results <- .sia_apply_filters(results, procedure, diagnosis)
+  results <- .sia_apply_filters(results, procedure, diagnosis, type)
 
   .data_return(
     results,

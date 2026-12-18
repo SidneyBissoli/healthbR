@@ -46,3 +46,19 @@
   )
   data[match_idx, ]
 }
+
+#' Rows of a metadata table that apply to a file type
+#'
+#' @param table Tibble with a `types` column: file types separated by a
+#'   space, or "all".
+#' @param type Character. File type.
+#' @return The rows of the type, without the `types` column.
+#' @noRd
+.type_rows <- function(table, type) {
+  keep <- vapply(
+    strsplit(table$types, " ", fixed = TRUE),
+    function(x) identical(x, "all") || type %in% x,
+    logical(1)
+  )
+  table[keep, names(table) != "types"]
+}

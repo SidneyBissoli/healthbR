@@ -24,7 +24,7 @@ The `healthbR` package provides access to eight DATASUS information systems, cov
 | SIM | `sim_data()` | Declaracao de Obito (DO), fetal and non-fetal | Annual/UF | 1979--2024 (+ preliminary) |
 | SINASC | `sinasc_data()` | Declaracao de Nascido Vivo (DN) | Annual/UF | 1994--2024 (+ preliminary) |
 | SIH | `sih_data()` | AIH (Autorizacao de Internacao Hospitalar) | Monthly/UF | 1992--2024 (R2 mirror; FTP from 2008) |
-| SIA | `sia_data()` | BPA / APAC | Monthly/type/UF | 2008--2024 |
+| SIA | `sia_data()` | BPA / APAC / RAAS | Monthly/type/UF | 2008--2026 |
 | SINAN | `sinan_data()` | Ficha de Notificacao | Annual/National | 2007--2024 |
 | CNES | `cnes_data()` | Cadastro de Estabelecimentos | Monthly/type/UF | 2005--2026 |
 | SI-PNI | `sipni_data()` | PNI (doses, cobertura, microdados) | Annual/UF | 1994--2025 |
@@ -223,7 +223,7 @@ intern |>
 
 ## SIA -- Outpatient production
 
-The SIA (Sistema de Informacoes Ambulatoriais) contains outpatient production records. Like SIH, data is monthly, but SIA also has **13 file types** covering different categories of outpatient care.
+The SIA (Sistema de Informacoes Ambulatoriais) contains outpatient production records. Like SIH, data is monthly, but SIA also has **14 file types** covering different categories of outpatient care.
 
 ### File types
 
@@ -257,10 +257,10 @@ med <- sia_data(year = 2022, month = 1, uf = "AC", type = "AM")
 ### Filter by procedure and diagnosis
 
 ```{r}
-# filter by SIGTAP procedure code (prefix match on PA_PROC_ID)
+# filter by SIGTAP procedure code (prefix match)
 consult <- sia_data(year = 2022, month = 1, uf = "AC", procedure = "0301")
 
-# filter by CID-10 diagnosis (prefix match on PA_CIDPRI)
+# filter by CID-10 diagnosis (prefix match)
 resp <- sia_data(year = 2022, month = 1, uf = "AC", diagnosis = "J")
 ```
 
@@ -270,7 +270,7 @@ resp <- sia_data(year = 2022, month = 1, uf = "AC", diagnosis = "J")
 |----------|-------------|
 | `PA_PROC_ID` | Procedure code (SIGTAP) |
 | `PA_CIDPRI` | Principal diagnosis (CID-10) |
-| `PA_SEXO` | Sex (1 = Male, 2 = Female) |
+| `PA_SEXO` | Sex (M = Male, F = Female, 0 = not required) |
 | `PA_IDADE` | Patient age |
 | `PA_VALAPR` | Approved value (R$) |
 | `PA_QTDAPR` | Approved quantity |
@@ -583,7 +583,7 @@ sim_clear_cache()
 - **Use `vars`** to keep only the variables you need, reducing memory usage.
 - SIM and SINASC are annual (one file per UF per year), so a full-year download is 27 files.
 - SINAN files are national (one file per disease per year), so downloads are fast but files can be large.
-- SIH, SIA, and CNES are monthly, so a full-year download is 324 files per type. SIA and CNES each have 13 file types -- always filter by `type`, `uf`, and `month`.
+- SIH, SIA, and CNES are monthly, so a full-year download is 324 files per type. SIA has 14 file types and CNES 13 -- always filter by `type`, `uf`, and `month`.
 - SI-PNI FTP is annual with plain .DBF files (one per type/UF/year, 1994--2019). API data (2020+) is per-UF/year; use `month` to limit months.
 
 ## Additional resources

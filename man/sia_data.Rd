@@ -24,27 +24,31 @@ sia_data(
 \item{year}{Integer. Year(s) of the data. Required.}
 
 \item{type}{Character. File type to download. Default: \code{"PA"}
-(outpatient production). See \code{\link{sia_info}()} for all 13 types.}
+(outpatient production). See \code{\link{sia_info}()} for all 14 types.}
 
 \item{month}{Integer. Month(s) of the data (1-12). If NULL (default),
 downloads all 12 months. Example: \code{1} (January), \code{1:6}
 (first semester).}
 
 \item{vars}{Character vector. Variables to keep. If NULL (default),
-returns all available variables. Use \code{\link{sia_variables}()} to see
-available variables.}
+returns all available variables. Use \code{\link{sia_variables}()} with
+the same \code{type} to see available variables.}
 
 \item{uf}{Character. Two-letter state abbreviation(s) to download.
 If NULL (default), downloads all 27 states.
 Example: \code{"SP"}, \code{c("SP", "RJ")}.}
 
-\item{procedure}{Character. SIGTAP procedure code pattern(s) to filter by
-(\code{PA_PROC_ID}). Supports partial matching (prefix).
+\item{procedure}{Character. SIGTAP procedure code pattern(s) to filter by:
+\code{PA_PROC_ID} in types PA, PS and SAD, \code{PROC_ID} in BI and the
+main procedure \code{AP_PRIPAL} in the APAC types. Supports partial
+matching (prefix).
 If NULL (default), returns all procedures.
 Example: \code{"0301"} (consultations).}
 
 \item{diagnosis}{Character. CID-10 code pattern(s) to filter by principal
-diagnosis (\code{PA_CIDPRI}). Supports partial matching (prefix).
+diagnosis: \code{PA_CIDPRI} in type PA, \code{CIDPRI} in BI, PS and SAD,
+\code{AP_CIDPRI} in the APAC types and \code{CO_CIDPRIM} in ABO.
+Supports partial matching (prefix).
 If NULL (default), returns all diagnoses.
 Example: \code{"J"} (respiratory diseases).}
 
@@ -94,8 +98,45 @@ SIA data is monthly, so downloading an entire year for all states requires
 324 files (27 UFs x 12 months) per type. Use \code{uf} and \code{month}
 to limit downloads.
 
-The SIA has 13 file types. The default \code{"PA"} (outpatient production)
-is the most commonly used. Use \code{\link{sia_info}()} to see all types.
+The SIA has 14 file types. The default \code{"PA"} (outpatient production)
+has the whole production; the others detail part of it. Not every type
+exists for every state and month. Use \code{\link{sia_info}()} to see all
+types.
+\subsection{Files split in parts}{
+
+DATASUS splits the largest files: PA of SP since December 2011, of MG and
+RJ since 2021 and of RS and PR in some months of 2025 and 2026, and BI of
+MG, RJ and SP since May 2023. The parts are downloaded and returned
+together, and if one of them fails the month is reported as failed. These
+months have millions of rows: use \code{lazy = TRUE} or few months at a
+time.
+}
+
+\subsection{Recent months}{
+
+DATASUS rewrites each file for about 14 months after its competence. The
+cached copy of a month inside this window is downloaded again on the next
+call; after it, the cache is used.
+}
+
+\subsection{Counting like TabNet}{
+
+Sum \code{PA_QTDAPR} (approved) or \code{PA_QTDPRO} (presented) for
+quantities and \code{PA_VALAPR} or \code{PA_VALPRO} for values: rows are
+not procedures. The month is the one of processing (\code{PA_MVM}), not the
+one of care (\code{PA_CMP}).
+}
+
+\subsection{Known problems of the source}{
+
+In the AB files from April 2013 on, most \code{AB_*} values are in the wrong
+column; type ABO has the same records in order since January 2014. In the
+AMP files the values of the \code{AMP_*} columns do not match their names.
+Both are returned as they come, as text. The diagnoses of ABO are not filled
+(\code{0000}). The provider type (\code{PA_TIPPRE} and equivalents) is
+\code{00} in recent years (last filled in 2015).
+}
+
 \subsection{Parallel downloads}{
 
 When downloading multiple files (e.g., several months or states), install
@@ -124,6 +165,9 @@ sia_data(year = 2022, month = 1, uf = "AC",
 
 # different file type (APAC Medicamentos)
 med <- sia_data(year = 2022, month = 1, uf = "AC", type = "AM")
+
+# a large state: query the cached parquet instead of loading it
+sp <- sia_data(year = 2024, month = 1, uf = "SP", lazy = TRUE)
 \dontshow{\}) # examplesIf}
 }
 \seealso{

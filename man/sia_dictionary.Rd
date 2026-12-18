@@ -4,23 +4,36 @@
 \alias{sia_dictionary}
 \title{SIA Data Dictionary}
 \usage{
-sia_dictionary(variable = NULL)
+sia_dictionary(variable = NULL, type = "PA")
 }
 \arguments{
 \item{variable}{Character. If provided, returns dictionary for a specific
 variable only. Default: NULL (returns all variables).}
+
+\item{type}{Character. File type, one of the 14 types listed by
+\code{\link{sia_info}()}. Default: \code{"PA"}.}
 }
 \value{
 A tibble with columns: variable, description, code, label.
 }
 \description{
-Returns a tibble with the complete data dictionary for the SIA,
-including variable descriptions and category labels.
+Returns a tibble with the codes and labels of the categorical variables of
+a SIA file type, from the code tables DATASUS publishes for TabWin.
+}
+\details{
+Three codes are only unique together with another column, and the dictionary
+lists them joined: \code{PA_SUBFIN} as \code{PA_TPFIN} followed by
+\code{PA_SUBFIN} (\code{TPFIN} and \code{SUBFIN} in type \code{"BI"}),
+\code{PA_CODOCO} as \code{PA_CODOCO} followed by \code{PA_FLQT}, and
+\code{PA_CLASS_S} (types \code{"SAD"} and \code{"PS"}) as \code{PA_SRV}
+followed by \code{PA_CLASS_S}. Procedures (SIGTAP), diagnoses (CID-10),
+occupations (CBO), municipalities and indigenous ethnic groups are not
+included.
 }
 \examples{
 sia_dictionary()
 sia_dictionary("PA_SEXO")
-sia_dictionary("PA_RACACOR")
+sia_dictionary("AR_FINALI", type = "AR")
 }
 \seealso{
 Other sia:
