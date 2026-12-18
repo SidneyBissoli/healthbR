@@ -1353,6 +1353,67 @@ test_that("pof_url_patterns has entries for all years", {
   }
 })
 
+test_that("a ZIP that IBGE renamed is found in its folder", {
+  folder <- "https://example.org/Microdados/"
+  listing <- function(...) {
+    links <- sprintf('<a href="%s">%s</a>', c(...), c(...))
+    function(url, ...) {
+      list(
+        status_code = 200L,
+        content = charToRaw(paste(links, collapse = "\n"))
+      )
+    }
+  }
+  renamed <- function(file, ...) {
+    local_mocked_bindings(curl_fetch_memory = listing(...), .package = "curl")
+    healthbR:::.pof_renamed_url(paste0(folder, file))
+  }
+  # the newest date, and only of the same file
+  expect_equal(
+    renamed(
+      "Dados.zip",
+      "Dados_20261127.zip",
+      "Dados_20270301.zip",
+      "Documentacao_20270501.zip"
+    ),
+    paste0(folder, "Dados_20270301.zip")
+  )
+  # the undated name is the current version
+  expect_equal(
+    renamed("Dados_20261127.zip", "Dados.zip", "Dados_20270301.zip"),
+    paste0(folder, "Dados.zip")
+  )
+  # still there: the failure has another cause
+  expect_null(renamed("Dados.zip", "Dados.zip", "Dados_20270301.zip"))
+  expect_null(renamed("Dados.zip", "Questionarios.zip"))
+})
+
+test_that(".pof_download_data follows the renamed file", {
+  cache <- withr::local_tempdir()
+  asked <- character()
+  local_mocked_bindings(
+    curl_download = function(url, destfile, ...) {
+      asked <<- c(asked, basename(url))
+      if (length(asked) == 1) {
+        stop("HTTP 404")
+      }
+      writeLines("zip", destfile)
+    },
+    curl_fetch_memory = function(url, ...) {
+      list(
+        status_code = 200L,
+        content = charToRaw('<a href="Dados_20991231.zip">x</a>')
+      )
+    },
+    .package = "curl"
+  )
+  zip <- suppressMessages(
+    healthbR:::.pof_download_data("2024-2025", cache)
+  )
+  expect_true(file.exists(zip))
+  expect_equal(asked[2], "Dados_20991231.zip")
+})
+
 test_that("pof_health_registers is a character vector", {
   hr <- healthbR:::pof_health_registers
   expect_type(hr, "character")

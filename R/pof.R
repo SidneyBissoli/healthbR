@@ -10,11 +10,11 @@
 #' @noRd
 pof_url_patterns <- list(
   base_url = "https://ftp.ibge.gov.br/Orcamentos_Familiares/",
-  # undated names: IBGE overwrites them on every reissue and renames the
-  # superseded version with its date (Dados_20261127.zip)
+  # IBGE renames these files: until 2026-12-16 they had no date in the name.
+  # When one is gone, .pof_fetch_zip() looks for its new name in the folder
   "2024-2025" = list(
-    data = "https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2024_2025/Microdados/Dados.zip",
-    doc = "https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2024_2025/Microdados/Documentacao.zip"
+    data = "https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2024_2025/Microdados/Dados_20261127.zip",
+    doc = "https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2024_2025/Microdados/Documentacao_20261127.zip"
   ),
   "2017-2018" = list(
     data = "https://ftp.ibge.gov.br/Orcamentos_Familiares/Pesquisa_de_Orcamentos_Familiares_2017_2018/Microdados/Dados_20230713.zip",
@@ -314,6 +314,50 @@ pof_cache_dir <- function(cache_dir = NULL) {
   force(code)
 }
 
+#' Download a ZIP of the POF, following IBGE when it renames the file
+#' @noRd
+.pof_fetch_zip <- function(url, zip_file) {
+  tryCatch(
+    curl::curl_download(url, zip_file, quiet = FALSE),
+    error = function(e) {
+      renamed <- .pof_renamed_url(url)
+      if (is.null(renamed)) {
+        stop(e)
+      }
+      cli::cli_inform("IBGE renamed the file. Trying {.url {renamed}}...")
+      curl::curl_download(renamed, zip_file, quiet = FALSE)
+    }
+  )
+}
+
+#' Find the current name of a ZIP that is no longer in its folder
+#'
+#' The undated name is the current version when both exist; otherwise, the
+#' newest date.
+#' @return The URL, or NULL when the file is still there under the same name
+#'   (the failure has another cause) or the folder cannot be read.
+#' @noRd
+.pof_renamed_url <- function(url) {
+  folder <- stringr::str_c(dirname(url), "/")
+  page <- tryCatch(
+    {
+      response <- curl::curl_fetch_memory(folder)
+      if (response$status_code == 200) rawToChar(response$content) else ""
+    },
+    error = function(e) ""
+  )
+  stem <- sub("(_[0-9]{8})?\\.zip$", "", basename(url))
+  pattern <- stringr::str_c('href="', stem, '(_[0-9]{8})?\\.zip"')
+  files <- regmatches(page, gregexpr(pattern, page, useBytes = TRUE))[[1]]
+  files <- unique(gsub('^href="|"$', "", files))
+  if (length(files) == 0 || basename(url) %in% files) {
+    return(NULL)
+  }
+  undated <- stringr::str_c(stem, ".zip")
+  current <- if (undated %in% files) undated else max(files)
+  stringr::str_c(folder, current)
+}
+
 #' Download POF data ZIP file
 #' @noRd
 .pof_download_data <- function(year, cache_dir) {
@@ -337,7 +381,7 @@ pof_cache_dir <- function(cache_dir = NULL) {
 
   tryCatch(
     {
-      curl::curl_download(url, zip_file, quiet = FALSE)
+      .pof_fetch_zip(url, zip_file)
       cli::cli_alert_success("Download complete: {.path {zip_file}}")
     },
     error = function(e) {
@@ -377,7 +421,7 @@ pof_cache_dir <- function(cache_dir = NULL) {
 
   tryCatch(
     {
-      curl::curl_download(url, zip_file, quiet = FALSE)
+      .pof_fetch_zip(url, zip_file)
       cli::cli_alert_success("Documentation downloaded: {.path {zip_file}}")
     },
     error = function(e) {

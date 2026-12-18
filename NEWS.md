@@ -295,6 +295,9 @@
   The `domicilio`, `consumo_alimentar` and `inventario` registers are not in it,
   so EBIA and food consumption remain available up to 2017-2018. The default
   edition is still 2017-2018.
+* IBGE renamed the 2024-2025 files on 2026-12-16 (`Dados.zip` is now
+  `Dados_20261127.zip`). When a POF file is gone, `pof_data()` and
+  `pof_dictionary()` now look for its new name in IBGE's folder.
 * New register `pesos_replicacao` (2024-2025): the 200 bootstrap weights IBGE
   publishes for variance estimation. `pof_data(as_survey = TRUE)` uses them for
   this edition and returns a replicate-weights design.
