@@ -35,7 +35,7 @@ Se você já usa o [microdatasus](https://CRAN.R-project.org/package=microdatasu
 | **SIM** | Sistema de Informações sobre Mortalidade (óbitos, óbitos fetais) | Anual/UF | 1979--2024 |
 | **SINASC** | Sistema de Informações sobre Nascidos Vivos | Anual/UF | 1994--2024 |
 | **SIH** | Sistema de Informações Hospitalares (internações) | Mensal/UF | 1992--2026 |
-| **SIA** | Sistema de Informações Ambulatoriais (14 tipos de arquivo) | Mensal/UF | 2008--2026 |
+| **SIA** | Sistema de Informações Ambulatoriais (14 tipos de arquivo; só PA antes de 2008) | Mensal/UF | 1994--2026 |
 | **SINAN** | Sistema de Informação de Agravos de Notificação (31 agravos) | Anual/UF | 2007--2026 |
 | **CNES** | Cadastro Nacional de Estabelecimentos de Saúde (13 tipos de arquivo) | Mensal/UF | 2005--2026 |
 | **SI-PNI** | Programa Nacional de Imunizações (agregados 1994--2019, microdados 2020+; servido pelo espelho R2 do healthbr-data, com recurso automático ao DATASUS) | Anual ou Mensal/UF | 1994--2026 |

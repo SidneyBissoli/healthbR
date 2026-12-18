@@ -4,7 +4,7 @@
 \alias{sia_dictionary}
 \title{SIA Data Dictionary}
 \usage{
-sia_dictionary(variable = NULL, type = "PA")
+sia_dictionary(variable = NULL, type = "PA", year = NULL)
 }
 \arguments{
 \item{variable}{Character. If provided, returns dictionary for a specific
@@ -12,6 +12,10 @@ variable only. Default: NULL (returns all variables).}
 
 \item{type}{Character. File type, one of the 14 types listed by
 \code{\link{sia_info}()}. Default: \code{"PA"}.}
+
+\item{year}{Integer. A year of the files. The same column can have other
+codes in the PA files until 2007: use \code{year = 2007} (or any year from
+1994) for them. If NULL (default), describes the files from 2008 on.}
 }
 \value{
 A tibble with columns: variable, description, code, label.
@@ -26,14 +30,17 @@ lists them joined: \code{PA_SUBFIN} as \code{PA_TPFIN} followed by
 \code{PA_SUBFIN} (\code{TPFIN} and \code{SUBFIN} in type \code{"BI"}),
 \code{PA_CODOCO} as \code{PA_CODOCO} followed by \code{PA_FLQT}, and
 \code{PA_CLASS_S} (types \code{"SAD"} and \code{"PS"}) as \code{PA_SRV}
-followed by \code{PA_CLASS_S}. Procedures (SIGTAP), diagnoses (CID-10),
-occupations (CBO) and municipalities are not included. The table of
+followed by \code{PA_CLASS_S}. Procedures from 2008 on (SIGTAP), diagnoses
+(CID-10), occupations (CBO) and municipalities are not included. The
+procedures until 2007 are (\code{PA_CODPRO}), because their codes have no
+other public table. The table of
 indigenous ethnic groups stops at code 0264; newer codes have no label.
 }
 \examples{
 sia_dictionary()
 sia_dictionary("PA_SEXO")
 sia_dictionary("AR_FINALI", type = "AR")
+sia_dictionary("PA_TIPPRO", year = 2000)
 }
 \seealso{
 Other sia:

@@ -41,10 +41,55 @@
 }
 
 
+#' Validate that a file type has files in the years asked
+#'
+#' Before 2008 the folder has PA files only.
+#' @noRd
+.sia_validate_type_year <- function(type, year) {
+  if (type != "PA" && any(year < 2008L)) {
+    cli::cli_abort(c(
+      "SIA type {.val {type}} has no files before 2008.",
+      "i" = "Only {.val PA} is available from July 1994 to December 2007."
+    ))
+  }
+}
+
+
+#' Validate the procedure filter against the years asked
+#'
+#' The codes changed in 1999-11 and again in 2008 (SIGTAP), so one pattern
+#' does not select the same procedures on both sides.
+#' @noRd
+.sia_validate_procedure <- function(procedure, year) {
+  if (is.null(procedure) || all(year >= 2008L)) {
+    return(invisible(NULL))
+  }
+  if (any(year >= 2008L)) {
+    cli::cli_abort(c(
+      "{.arg procedure} cannot filter years before and after 2008 together.",
+      "x" = "The codes are SIGTAP from 2008 on and another table before it.",
+      "i" = "Call {.fun sia_data} once for each period."
+    ))
+  }
+  if (any(year <= 1999L)) {
+    cli::cli_inform(c(
+      "i" = "Procedure codes have 3 digits until October 1999 and 7 digits \\
+             from November 1999 to 2007: {.arg procedure} is matched as \\
+             given in each month.",
+      "i" = "See {.code sia_dictionary(\"PA_CODPRO\", year = 2007)}."
+    ))
+  }
+  invisible(NULL)
+}
+
+
 #' Validate SIA vars parameter (warning only)
 #' @noRd
-.sia_validate_vars <- function(vars, type = "PA") {
-  known_vars <- .type_rows(sia_variables_metadata, type)$variable
+.sia_validate_vars <- function(vars, type = "PA", year = 2008L) {
+  layouts <- unique(.sia_layout(type, year))
+  known_vars <- unlist(lapply(layouts, function(x) {
+    .type_rows(sia_variables_metadata, x)$variable
+  }))
   invalid <- vars[!vars %in% known_vars]
 
   if (length(invalid) > 0) {
@@ -63,8 +108,31 @@ sia_no_diagnosis <- c("AB", "ABO", "ACF", "AMP", "ATD")
 
 #' Validate the diagnosis filter against the file type
 #' @noRd
-.sia_validate_diagnosis <- function(diagnosis, type) {
-  if (!is.null(diagnosis) && type %in% sia_no_diagnosis) {
+.sia_validate_diagnosis <- function(
+  diagnosis,
+  type,
+  year = 2008L,
+  month = 1L:12L
+) {
+  if (is.null(diagnosis)) {
+    return(invisible(NULL))
+  }
+  # the column of the PA files starts in 1999-07 and is filled in every state
+  # from 1999-11 on (none in 1999-07, six states in 1999-10)
+  months <- outer(year * 100L, month, "+")
+  if (all(months < 199907L)) {
+    cli::cli_abort(c(
+      "The SIA files have no diagnosis before July 1999.",
+      "i" = "Filter by {.arg procedure}, or ask for later months."
+    ))
+  }
+  if (any(months < 199911L)) {
+    cli::cli_warn(c(
+      "The SIA files have the diagnosis of every state from November 1999 on.",
+      "i" = "Months before it have few rows in the result, or none."
+    ))
+  }
+  if (type %in% sia_no_diagnosis) {
     cli::cli_abort(c(
       "SIA type {type} cannot be filtered by {.arg diagnosis}.",
       "x" = "DATASUS does not fill the main diagnosis in {.val {sia_no_diagnosis}}.",
@@ -74,7 +142,37 @@ sia_no_diagnosis <- c("AB", "ABO", "ACF", "AMP", "ATD")
 }
 
 
-#' Columns that hold the procedure and the main diagnosis in a file type
+#' Layout of a SIA file type in each year
+#'
+#' The PA files until 2007 have other columns and codes: their rows in the
+#' metadata tables are under the key "PA_1994".
+#' @return Character vector with one key per year.
+#' @noRd
+.sia_layout <- function(type, year) {
+  ifelse(type == "PA" & year < 2008L, "PA_1994", type)
+}
+
+
+#' Layout asked by the `year` of `sia_variables()` and `sia_dictionary()`
+#' @noRd
+.sia_single_layout <- function(type, year) {
+  if (is.null(year)) {
+    return(type)
+  }
+  year <- .sia_validate_year(year)
+  .sia_validate_type_year(type, year)
+  layout <- unique(.sia_layout(type, year))
+  if (length(layout) > 1) {
+    cli::cli_abort(c(
+      "{.arg year} covers two layouts of the PA files.",
+      "i" = "Ask for years until 2007 or from 2008 on."
+    ))
+  }
+  layout
+}
+
+
+#' Columns that hold the procedure and the main diagnosis in a layout
 #' @noRd
 .sia_filter_columns <- function(type) {
   apac <- c("AD", "AM", "AN", "AQ", "AR", "AB", "ACF", "ATD", "AMP")
@@ -87,6 +185,7 @@ sia_no_diagnosis <- c("AB", "ABO", "ACF", "AMP", "ATD")
     BI = list(procedure = "PROC_ID", diagnosis = "CIDPRI"),
     SAD = ,
     PS = list(procedure = "PA_PROC_ID", diagnosis = "CIDPRI"),
+    PA_1994 = list(procedure = "PA_CODPRO", diagnosis = "PA_CIDPRI"),
     list(procedure = "PA_PROC_ID", diagnosis = "PA_CIDPRI")
   )
 }
@@ -111,27 +210,36 @@ sia_no_diagnosis <- c("AB", "ABO", "ACF", "AMP", "ATD")
 # internal helper functions
 # ============================================================================
 
-#' Folder of the SIA files (2008 onwards) on the DATASUS FTP
+#' Folder of the SIA files of a year on the DATASUS FTP
 #' @noRd
-sia_ftp_dir <- "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Dados/"
+.sia_ftp_dir <- function(year) {
+  stringr::str_c(
+    "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/",
+    if (year < 2008L) "199407_200712" else "200801_",
+    "/Dados/"
+  )
+}
 
-# listing of the folder, kept for one hour: 55 thousand names in one second
+# listings of the folders, kept for one hour: 55 thousand names in one second
 .sia_env <- new.env(parent = emptyenv())
 
-#' Names of the files in the SIA folder of the FTP
+#' Names of the files in a SIA folder of the FTP
 #' @noRd
-.sia_ftp_listing <- function() {
-  age <- difftime(Sys.time(), .sia_env$listed_at %||% 0, units = "mins")
-  if (!is.null(.sia_env$listing) && age < 60) {
-    return(.sia_env$listing)
+.sia_ftp_listing <- function(dir) {
+  known <- .sia_env[[dir]]
+  if (
+    !is.null(known) &&
+      difftime(Sys.time(), known$listed_at, units = "mins") < 60
+  ) {
+    return(known$files)
   }
 
   temp <- tempfile(fileext = ".txt")
   on.exit(unlink(temp), add = TRUE)
-  .datasus_download(sia_ftp_dir, temp, dirlistonly = TRUE)
-  .sia_env$listing <- trimws(readLines(temp, warn = FALSE))
-  .sia_env$listed_at <- Sys.time()
-  .sia_env$listing
+  .datasus_download(dir, temp, dirlistonly = TRUE)
+  files <- trimws(readLines(temp, warn = FALSE))
+  .sia_env[[dir]] <- list(files = files, listed_at = Sys.time())
+  files
 }
 
 
@@ -181,19 +289,15 @@ sia_ftp_dir <- "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Dados/
 #' URLs of the files of one SIA type/UF/month
 #' @noRd
 .sia_file_urls <- function(year, month, uf, type = "PA") {
-  if (year < 2008L) {
-    cli::cli_abort(
-      "Year {.val {year}} is not supported. SIA data starts in 2008."
-    )
-  }
-  files <- .sia_match_files(.sia_ftp_listing(), year, month, uf, type)
+  dir <- .sia_ftp_dir(year)
+  files <- .sia_match_files(.sia_ftp_listing(dir), year, month, uf, type)
   if (length(files) == 0) {
     cli::cli_abort(
       "DATASUS has no {type} file for {uf} {year}/{sprintf('%02d', month)}.",
       class = "healthbR_not_published"
     )
   }
-  stringr::str_c(sia_ftp_dir, files)
+  stringr::str_c(dir, files)
 }
 
 
@@ -228,6 +332,20 @@ sia_ftp_dir <- "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Dados/
   names(data) <- sub("[. ]+$", "", names(data))
   unnamed <- grepl("^(X?[. ]*[0-9]*)$", names(data))
   data[, !unnamed, drop = FALSE]
+}
+
+
+#' Write the months of the files until 1999-10 as AAAAMM
+#'
+#' They have the year in two digits ("9407"), and the later ones in four
+#' ("199911"): one format in the cache, so that a lazy query can compare them.
+#' @noRd
+.sia_full_months <- function(data) {
+  for (col in intersect(c("PA_DATREF", "PA_DATPR"), names(data))) {
+    short <- grepl("^[0-9]{2}(0[1-9]|1[0-2])$", data[[col]])
+    data[[col]][short] <- stringr::str_c("19", data[[col]][short])
+  }
+  data
 }
 
 
@@ -307,6 +425,9 @@ sia_open_months <- 14L
   ))
   data <- dplyr::bind_rows(lapply(urls, .sia_read_url))
   data <- .sia_restore_layout(data, type)
+  if (target_year < 2000L) {
+    data <- .sia_full_months(data)
+  }
 
   # add partition columns
   data$year <- target_year
@@ -406,6 +527,7 @@ sia_info <- function() {
   cli::cli_bullets(c(
     "*" = "{.fun sia_data}: Microdados de produ\u00e7\u00e3o ambulatorial",
     " " = "  Anos definitivos:   {final_range[1]}\u2013{final_range[2]}",
+    " " = "  (de julho de 1994 a 2007, s\u00f3 PA e com outras colunas)",
     " " = "  Anos preliminares:  {prelim_range}",
     "*" = "{.fun sia_variables}: Lista de vari\u00e1veis dispon\u00edveis",
     "*" = "{.fun sia_dictionary}: Dicion\u00e1rio completo com categorias"
@@ -418,7 +540,7 @@ sia_info <- function() {
     )
   }
 
-  cli::cli_h2("Vari\u00e1veis-chave (PA)")
+  cli::cli_h2("Vari\u00e1veis-chave (PA, desde 2008)")
   cli::cli_text("  PA_PROC_ID  Procedimento (c\u00f3digo SIGTAP)")
   cli::cli_text("  PA_CIDPRI   Diagn\u00f3stico principal (CID-10)")
   cli::cli_text("  PA_SEXO     Sexo (M=Masc, F=Fem)")
@@ -455,6 +577,10 @@ sia_info <- function() {
 #' @param search Character. Optional search term to filter variables by
 #'   name or description. Case-insensitive and accent-insensitive.
 #'
+#' @param year Integer. A year of the files to describe. The PA files until
+#'   2007 have other columns: use \code{year = 2007} (or any year from 1994) to
+#'   list them. If NULL (default), describes the files from 2008 on.
+#'
 #' @return A tibble with columns: variable, description, type, section.
 #'
 #' @export
@@ -462,12 +588,14 @@ sia_info <- function() {
 #'
 #' @examples
 #' sia_variables()
+#' sia_variables(year = 2000)
 #' sia_variables(search = "sexo")
 #' sia_variables(type = "AQ")
 #' sia_variables(type = "BI", search = "valor")
-sia_variables <- function(type = "PA", search = NULL) {
+sia_variables <- function(type = "PA", search = NULL, year = NULL) {
   type <- .sia_validate_type(type)
-  result <- .type_rows(sia_variables_metadata, type)
+  layout <- .sia_single_layout(type, year)
+  result <- .type_rows(sia_variables_metadata, layout)
 
   result <- .search_metadata(result, search, c("variable", "description"))
 
@@ -484,6 +612,9 @@ sia_variables <- function(type = "PA", search = NULL) {
 #'   variable only. Default: NULL (returns all variables).
 #' @param type Character. File type, one of the 14 types listed by
 #'   \code{\link{sia_info}()}. Default: \code{"PA"}.
+#' @param year Integer. A year of the files. The same column can have other
+#'   codes in the PA files until 2007: use \code{year = 2007} (or any year from
+#'   1994) for them. If NULL (default), describes the files from 2008 on.
 #'
 #' @details
 #' Three codes are only unique together with another column, and the dictionary
@@ -491,8 +622,10 @@ sia_variables <- function(type = "PA", search = NULL) {
 #' \code{PA_SUBFIN} (\code{TPFIN} and \code{SUBFIN} in type \code{"BI"}),
 #' \code{PA_CODOCO} as \code{PA_CODOCO} followed by \code{PA_FLQT}, and
 #' \code{PA_CLASS_S} (types \code{"SAD"} and \code{"PS"}) as \code{PA_SRV}
-#' followed by \code{PA_CLASS_S}. Procedures (SIGTAP), diagnoses (CID-10),
-#' occupations (CBO) and municipalities are not included. The table of
+#' followed by \code{PA_CLASS_S}. Procedures from 2008 on (SIGTAP), diagnoses
+#' (CID-10), occupations (CBO) and municipalities are not included. The
+#' procedures until 2007 are (\code{PA_CODPRO}), because their codes have no
+#' other public table. The table of
 #' indigenous ethnic groups stops at code 0264; newer codes have no label.
 #'
 #' @return A tibble with columns: variable, description, code, label.
@@ -504,21 +637,31 @@ sia_variables <- function(type = "PA", search = NULL) {
 #' sia_dictionary()
 #' sia_dictionary("PA_SEXO")
 #' sia_dictionary("AR_FINALI", type = "AR")
-sia_dictionary <- function(variable = NULL, type = "PA") {
+#' sia_dictionary("PA_TIPPRO", year = 2000)
+sia_dictionary <- function(variable = NULL, type = "PA", year = NULL) {
   type <- .sia_validate_type(type)
-  result <- .sia_type_dictionary(type)
+  layout <- .sia_single_layout(type, year)
+  result <- .sia_type_dictionary(layout)
 
   if (!is.null(variable)) {
     variable <- toupper(variable)
     result <- result[result$variable %in% variable, ]
 
     if (nrow(result) == 0) {
-      # the variable may be labeled in another file type
+      # the variable may be labeled in the other layout of the PA files, or
+      # in another file type
+      other_layout <- if (layout == "PA") "PA_1994" else "PA"
+      in_other_layout <- type == "PA" &&
+        any(variable %in% .sia_type_dictionary(other_layout)$variable)
       others <- Filter(
         function(x) any(variable %in% .sia_type_dictionary(x)$variable),
         sia_valid_types$code
       )
-      hint <- if (length(others) > 0) {
+      hint <- if (in_other_layout && layout == "PA") {
+        "It is in the files until 2007: use {.code year = 2007}."
+      } else if (in_other_layout) {
+        "It is in the files from 2008 on: leave {.arg year} out."
+      } else if (length(others) > 0) {
         "It is in the dictionary of {.val {others}}: use {.arg type}."
       } else {
         "Use {.code sia_dictionary(type = \"{type}\")} to see all available variables."
@@ -549,6 +692,12 @@ sia_dictionary <- function(variable = NULL, type = "PA") {
     uf = target_ufs,
     stringsAsFactors = FALSE
   )
+  # the series starts in 1994-07: the months before it are not a failure
+  # unless nothing else was asked
+  early <- combinations$year == 1994L & combinations$month < 7L
+  if (!all(early)) {
+    combinations <- combinations[!early, ]
+  }
 
   n_combos <- nrow(combinations)
   if (n_combos > 1) {
@@ -611,6 +760,7 @@ sia_dictionary <- function(variable = NULL, type = "PA") {
 #' Apply procedure and diagnosis filters to SIA data
 #' @noRd
 .sia_apply_filters <- function(results, procedure, diagnosis, type = "PA") {
+  # `type` is a layout of .sia_layout()
   columns <- .sia_filter_columns(type)
   codes <- list(procedure = procedure, diagnosis = diagnosis)
 
@@ -641,7 +791,8 @@ sia_dictionary <- function(variable = NULL, type = "PA") {
 #'
 #' @param year Integer. Year(s) of the data. Required.
 #' @param type Character. File type to download. Default: \code{"PA"}
-#'   (outpatient production). See \code{\link{sia_info}()} for all 14 types.
+#'   (outpatient production), the only one before 2008. See
+#'   \code{\link{sia_info}()} for all 14 types.
 #' @param month Integer. Month(s) of the data (1-12). If NULL (default),
 #'   downloads all 12 months. Example: \code{1} (January), \code{1:6}
 #'   (first semester).
@@ -654,13 +805,16 @@ sia_dictionary <- function(variable = NULL, type = "PA") {
 #' @param procedure Character. SIGTAP procedure code pattern(s) to filter by:
 #'   \code{PA_PROC_ID} in types PA, PS and SAD, \code{PROC_ID} in BI and the
 #'   main procedure \code{AP_PRIPAL} in the APAC types. Supports partial
-#'   matching (prefix).
+#'   matching (prefix). Until 2007 the codes are not SIGTAP: see the section
+#'   on 1994-2007.
 #'   If NULL (default), returns all procedures.
 #'   Example: \code{"0301"} (consultations).
 #' @param diagnosis Character. CID-10 code pattern(s) to filter by principal
 #'   diagnosis: \code{PA_CIDPRI} in type PA, \code{CIDPRI} in BI, PS and SAD,
 #'   \code{AP_CIDPRI} in types AD, AM, AN, AQ and AR. An error in types AB, ABO,
-#'   ACF, AMP and ATD, in which DATASUS does not fill the diagnosis.
+#'   ACF, AMP and ATD, in which DATASUS does not fill the diagnosis, and
+#'   before July 1999, when the files do not have it. Until October 1999 it is
+#'   missing in most states, with a warning.
 #'   Supports partial matching (prefix).
 #'   If NULL (default), returns all diagnoses.
 #'   Example: \code{"J"} (respiratory diseases).
@@ -704,6 +858,43 @@ sia_dictionary <- function(variable = NULL, type = "PA") {
 #' exists for every state and month. Use \code{\link{sia_info}()} to see all
 #' types.
 #'
+#' ## July 1994 to December 2007
+#' Before 2008 DATASUS publishes type PA only, in another layout, returned
+#' with its own column names: use \code{sia_variables(year = 2007)} and
+#' \code{sia_dictionary(year = 2007)}. What changes:
+#' \itemize{
+#'   \item The procedure is \code{PA_CODPRO}, in tables older than SIGTAP: 3
+#'     digits until October 1999 and 7 digits after it. \code{procedure}
+#'     filters by it and cannot mix years before and after 2008. The labels are
+#'     in \code{sia_dictionary("PA_CODPRO", year = 2007)}.
+#'   \item There is no sex, race, exact age or municipality of residence. The
+#'     age group is in \code{PA_FXETAR} from November 1999 on and, before it,
+#'     in part of the codes of \code{PA_TIPATE}.
+#'   \item Diagnoses (CID-10) are in APAC records only. The columns start in
+#'     July 1999 and are filled in every state from November 1999 on.
+#'   \item \code{PA_MORFOL} has the morphology of the tumor until December 2006.
+#'     From July 2007 on it has a few CID-10 codes instead.
+#'   \item In 2006 many states have \code{"A"} (APAC) in \code{PA_DOCORIG} for
+#'     BPA records too. The records of APAC are the ones with a number, not
+#'     zeros, in \code{PA_NUMAPA}.
+#'   \item The facility (\code{PA_CODUNI}) has a code of the SIA until July 2003
+#'     and then the CNES without its last digit (6 digits, not 7). Compare it
+#'     with the first 6 digits of the CNES.
+#'   \item The months are \code{PA_DATPR} (processing) and \code{PA_DATREF}
+#'     (care), returned as AAAAMM in every year; the files until October 1999
+#'     have the year in two digits.
+#'   \item Columns with the same name can have other codes: \code{PA_CONDIC},
+#'     \code{PA_TIPPRE} and \code{PA_DOCORIG}, for example.
+#'   \item The type of management (\code{PA_CONDIC}) is missing in 13 files of
+#'     SP and RR, from 1995 to 1997.
+#' }
+#' A few rows have codes or dates with typing errors, kept as they are in the
+#' files. In July 1994 \code{PA_INDICA} also has codes 1, 2 and 3, without a
+#' table. Every value is in reais, the currency introduced in the first month of
+#' the series.
+#' The APAC files of 2001 to 2007, with one row per patient, are in another
+#' folder of the FTP and are not read.
+#'
 #' ## Files split in parts
 #' DATASUS splits the largest files: PA of SP since December 2011, of MG and
 #' RJ since 2021 and of RS and PR in some months of 2025 and 2026, and BI of
@@ -721,7 +912,11 @@ sia_dictionary <- function(variable = NULL, type = "PA") {
 #' Sum \code{PA_QTDAPR} (approved) or \code{PA_QTDPRO} (presented) for
 #' quantities and \code{PA_VALAPR} or \code{PA_VALPRO} for values: rows are
 #' not procedures. The month is the one of processing (\code{PA_MVM}), not the
-#' one of care (\code{PA_CMP}).
+#' one of care (\code{PA_CMP}). The same four columns exist since 1994, with
+#' the month in \code{PA_DATPR}: group by it, because a few files of 1995 also
+#' have rows processed in other months. In three of the files checked (MS
+#' 2001-05, MT 2002-03 and PB 2002-03) TabNet counts up to 8% more basic care
+#' procedures than the public file has.
 #'
 #' ## Columns put back in place
 #' DATASUS writes two file types with the values in the wrong columns, and
@@ -782,6 +977,9 @@ sia_dictionary <- function(variable = NULL, type = "PA") {
 #' # different file type (APAC Medicamentos)
 #' med <- sia_data(year = 2022, month = 1, uf = "AC", type = "AM")
 #'
+#' # before 2008 the columns and the procedure codes are others
+#' old <- sia_data(year = 2000, month = 1, uf = "AC", procedure = "0201")
+#'
 #' # a large state: query the cached parquet instead of loading it
 #' sp <- sia_data(year = 2024, month = 1, uf = "SP", lazy = TRUE)
 sia_data <- function(
@@ -802,15 +1000,17 @@ sia_data <- function(
   # validate inputs
   year <- .sia_validate_year(year)
   type <- .sia_validate_type(type)
+  .sia_validate_type_year(type, year)
   month <- .validate_month(month)
   if (!is.null(uf)) {
     uf <- .sia_validate_uf(uf)
   }
   if (!is.null(vars)) {
-    .sia_validate_vars(vars, type)
+    .sia_validate_vars(vars, type, year)
   }
 
-  .sia_validate_diagnosis(diagnosis, type)
+  .sia_validate_diagnosis(diagnosis, type, year, month)
+  .sia_validate_procedure(procedure, year)
 
   # determine UFs to download
   target_ufs <- if (!is.null(uf)) toupper(uf) else sia_uf_list
@@ -828,7 +1028,10 @@ sia_data <- function(
   }
 
   # the code filters must reach the lazy query too: it reads the cache
-  filter_columns <- .sia_filter_columns(type)
+  # (with years on both sides of 2008 there is no `procedure`, and the column
+  # of the diagnosis is the same)
+  layouts <- unique(.sia_layout(type, year))
+  filter_columns <- .sia_filter_columns(layouts[1])
   lazy_rows <- list(procedure, diagnosis)
   names(lazy_rows) <- c(filter_columns$procedure, filter_columns$diagnosis)
 
@@ -854,12 +1057,14 @@ sia_data <- function(
 
   # parse column types
   if (isTRUE(parse) && !isTRUE(lazy)) {
-    type_spec <- .build_type_spec(.type_rows(sia_variables_metadata, type))
+    type_spec <- unlist(lapply(layouts, function(x) {
+      .build_type_spec(.type_rows(sia_variables_metadata, x))
+    }))
     results <- .parse_columns(results, type_spec, col_types = col_types)
   }
 
   # apply procedure/diagnosis filters
-  results <- .sia_apply_filters(results, procedure, diagnosis, type)
+  results <- .sia_apply_filters(results, procedure, diagnosis, layouts[1])
 
   .data_return(
     results,

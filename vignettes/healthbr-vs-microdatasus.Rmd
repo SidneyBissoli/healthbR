@@ -636,7 +636,7 @@ sih_data(year = 2023, month = 1, uf = "RR", parse = FALSE) |>
 | SIM (mortality) | `sim_data()`: DO and DOFET, 1979--2024 | `"SIM-DO"`, `"SIM-DOFET"`, `"SIM-DOEXT"`, `"SIM-DOINF"`, `"SIM-DOMAT"` |
 | SINASC (live births) | `sinasc_data()`: 1994--2024, mothers abroad from 2014 | `"SINASC"` |
 | SIH (admissions) | `sih_data()`: RD (reduced AIH), 1992--2026; SP (professional services), 1997--2026; RJ (rejected AIH), 2006--2026 | `"SIH-RD"`, `"SIH-RJ"`, `"SIH-SP"`, `"SIH-ER"` |
-| SIA (outpatient) | `sia_data()`: 14 file types, 2008--2026 | 12 file types |
+| SIA (outpatient) | `sia_data()`: 14 file types, 2008--2026, and PA since 1994 | 12 file types |
 | CNES (facilities) | `cnes_data()`: 13 file types, 2005--2026 | 13 file types |
 | SINAN (notifiable diseases) | `sinan_data()`: 31 diseases, 2007--2026 | 8 diseases (dengue, chikungunya, zika, malaria, Chagas, visceral and cutaneous leishmaniasis, leptospirosis) |
 | SI-PNI (vaccination) | `sipni_data()`: 1994--2026 | -- |

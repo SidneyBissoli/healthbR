@@ -24,7 +24,8 @@ sia_data(
 \item{year}{Integer. Year(s) of the data. Required.}
 
 \item{type}{Character. File type to download. Default: \code{"PA"}
-(outpatient production). See \code{\link{sia_info}()} for all 14 types.}
+(outpatient production), the only one before 2008. See
+\code{\link{sia_info}()} for all 14 types.}
 
 \item{month}{Integer. Month(s) of the data (1-12). If NULL (default),
 downloads all 12 months. Example: \code{1} (January), \code{1:6}
@@ -41,14 +42,17 @@ Example: \code{"SP"}, \code{c("SP", "RJ")}.}
 \item{procedure}{Character. SIGTAP procedure code pattern(s) to filter by:
 \code{PA_PROC_ID} in types PA, PS and SAD, \code{PROC_ID} in BI and the
 main procedure \code{AP_PRIPAL} in the APAC types. Supports partial
-matching (prefix).
+matching (prefix). Until 2007 the codes are not SIGTAP: see the section
+on 1994-2007.
 If NULL (default), returns all procedures.
 Example: \code{"0301"} (consultations).}
 
 \item{diagnosis}{Character. CID-10 code pattern(s) to filter by principal
 diagnosis: \code{PA_CIDPRI} in type PA, \code{CIDPRI} in BI, PS and SAD,
 \code{AP_CIDPRI} in types AD, AM, AN, AQ and AR. An error in types AB, ABO,
-ACF, AMP and ATD, in which DATASUS does not fill the diagnosis.
+ACF, AMP and ATD, in which DATASUS does not fill the diagnosis, and
+before July 1999, when the files do not have it. Until October 1999 it is
+missing in most states, with a warning.
 Supports partial matching (prefix).
 If NULL (default), returns all diagnoses.
 Example: \code{"J"} (respiratory diseases).}
@@ -103,6 +107,45 @@ The SIA has 14 file types. The default \code{"PA"} (outpatient production)
 has the whole production; the others detail part of it. Not every type
 exists for every state and month. Use \code{\link{sia_info}()} to see all
 types.
+\subsection{July 1994 to December 2007}{
+
+Before 2008 DATASUS publishes type PA only, in another layout, returned
+with its own column names: use \code{sia_variables(year = 2007)} and
+\code{sia_dictionary(year = 2007)}. What changes:
+\itemize{
+\item The procedure is \code{PA_CODPRO}, in tables older than SIGTAP: 3
+digits until October 1999 and 7 digits after it. \code{procedure}
+filters by it and cannot mix years before and after 2008. The labels are
+in \code{sia_dictionary("PA_CODPRO", year = 2007)}.
+\item There is no sex, race, exact age or municipality of residence. The
+age group is in \code{PA_FXETAR} from November 1999 on and, before it,
+in part of the codes of \code{PA_TIPATE}.
+\item Diagnoses (CID-10) are in APAC records only. The columns start in
+July 1999 and are filled in every state from November 1999 on.
+\item \code{PA_MORFOL} has the morphology of the tumor until December 2006.
+From July 2007 on it has a few CID-10 codes instead.
+\item In 2006 many states have \code{"A"} (APAC) in \code{PA_DOCORIG} for
+BPA records too. The records of APAC are the ones with a number, not
+zeros, in \code{PA_NUMAPA}.
+\item The facility (\code{PA_CODUNI}) has a code of the SIA until July 2003
+and then the CNES without its last digit (6 digits, not 7). Compare it
+with the first 6 digits of the CNES.
+\item The months are \code{PA_DATPR} (processing) and \code{PA_DATREF}
+(care), returned as AAAAMM in every year; the files until October 1999
+have the year in two digits.
+\item Columns with the same name can have other codes: \code{PA_CONDIC},
+\code{PA_TIPPRE} and \code{PA_DOCORIG}, for example.
+\item The type of management (\code{PA_CONDIC}) is missing in 13 files of
+SP and RR, from 1995 to 1997.
+}
+A few rows have codes or dates with typing errors, kept as they are in the
+files. In July 1994 \code{PA_INDICA} also has codes 1, 2 and 3, without a
+table. Every value is in reais, the currency introduced in the first month of
+the series.
+The APAC files of 2001 to 2007, with one row per patient, are in another
+folder of the FTP and are not read.
+}
+
 \subsection{Files split in parts}{
 
 DATASUS splits the largest files: PA of SP since December 2011, of MG and
@@ -125,7 +168,11 @@ call; after it, the cache is used.
 Sum \code{PA_QTDAPR} (approved) or \code{PA_QTDPRO} (presented) for
 quantities and \code{PA_VALAPR} or \code{PA_VALPRO} for values: rows are
 not procedures. The month is the one of processing (\code{PA_MVM}), not the
-one of care (\code{PA_CMP}).
+one of care (\code{PA_CMP}). The same four columns exist since 1994, with
+the month in \code{PA_DATPR}: group by it, because a few files of 1995 also
+have rows processed in other months. In three of the files checked (MS
+2001-05, MT 2002-03 and PB 2002-03) TabNet counts up to 8\% more basic care
+procedures than the public file has.
 }
 
 \subsection{Columns put back in place}{
@@ -187,6 +234,9 @@ sia_data(year = 2022, month = 1, uf = "AC",
 
 # different file type (APAC Medicamentos)
 med <- sia_data(year = 2022, month = 1, uf = "AC", type = "AM")
+
+# before 2008 the columns and the procedure codes are others
+old <- sia_data(year = 2000, month = 1, uf = "AC", procedure = "0201")
 
 # a large state: query the cached parquet instead of loading it
 sp <- sia_data(year = 2024, month = 1, uf = "SP", lazy = TRUE)
