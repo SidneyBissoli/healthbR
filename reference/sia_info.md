@@ -52,8 +52,10 @@ sia_info()
 #> AN APAC Nefrologia — diálise até outubro de 2014 (depois, ATD)
 #> AQ APAC Quimioterapia — quimioterapia
 #> AR APAC Radioterapia — radioterapia
-#> AB APAC Cirurgia Bariátrica — leiaute antigo; desde 2014, prefira ABO
-#> ABO APAC Pós-Cirurgia Bariátrica — acompanhamento, desde janeiro de 2014
+#> AB APAC Cirurgia Bariátrica — cirurgia e acompanhamento, até julho de 2025
+#> (depois, ABO)
+#> ABO APAC Pós-Cirurgia Bariátrica — acompanhamento, desde janeiro de 2014; até
+#> julho de 2025, AB é mais completo
 #> ACF APAC Confecção de Fístula — fístula arteriovenosa, desde agosto de 2014
 #> ATD APAC Tratamento Dialítico — diálise, desde agosto de 2014
 #> AMP APAC Acompanhamento Multiprofissional — doença renal crônica, desde março

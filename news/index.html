@@ -73,13 +73,19 @@
 <code><a href="../reference/sia_variables.html">sia_variables()</a></code> ignored <code>type</code> and described only 28 columns of the PA files, 4 of which do not exist (<code>PA_CODESP</code>, <code>PA_TIPATE</code>, <code>PA_TIPPRO</code>, <code>PA_MUNRES</code>). It now describes every column of every type, checked against files from 2008 to 2026, and <code><a href="../reference/sia_data.html">sia_data()</a></code> converts the dates, quantities and values of every type; outside PA most of them came back as text.</li>
 <li>New <code>type = "ABO"</code>, follow-up after bariatric surgery (2014 onwards).</li>
 <li>
-<code>procedure</code> and <code>diagnosis</code> work in every file type. Outside PA they warned about a missing column and returned all the rows (in PS and SAD, only <code>diagnosis</code> did).</li>
-<li>DATASUS rewrites the SIA files for 13 to 14 months. Months inside this window are downloaded again instead of served from the cache. Copies cached by earlier versions carry no mark of their age: run <code><a href="../reference/sia_clear_cache.html">sia_clear_cache()</a></code> once.</li>
+<code><a href="../reference/sia_data.html">sia_data()</a></code> puts back in place the columns that DATASUS writes wrong in two file types. In AB, since April 2013, the surgery performed, the weight lost, the comorbidities, the habits and the plastic surgeries came mixed in columns with other names; compared with ABO, which has the same records, 99.99% of 387,000 cells are equal. In AMP, height, weight, vaccines and medicines came in columns named after dialysis fields.</li>
+<li>
+<code><a href="../reference/sia_dictionary.html">sia_dictionary()</a></code> has the 264 indigenous ethnic groups of the official table.</li>
+<li>
+<code>diagnosis</code> is an error in types AB, ABO, ACF, AMP and ATD, in which DATASUS does not fill the diagnosis, instead of an empty result.</li>
+<li>
+<code>procedure</code> works in every file type and <code>diagnosis</code> in the others. Outside PA they warned about a missing column and returned all the rows (in PS and SAD, only <code>diagnosis</code> did).</li>
+<li>DATASUS rewrites the SIA files for 13 to 14 months. Months inside this window are downloaded again instead of served from the cache. Files cached by earlier versions are ignored; <code><a href="../reference/sia_clear_cache.html">sia_clear_cache()</a></code> frees their space.</li>
 <li>Months that DATASUS did not publish are reported as “not published”, at once, instead of after three download attempts.</li>
 <li>
 <code><a href="../reference/sia_info.html">sia_info()</a></code> and the vignettes described several file types wrongly (AM is medicines, AQ chemotherapy, AR radiotherapy, ATD dialysis).</li>
 <li>
-<code><a href="../reference/sia_data.html">?sia_data</a></code> documents how to count like TabNet and the known problems of the source (misplaced columns in AB since April 2013 and in AMP). Approved and presented quantities and values are equal to TabNet in all 13 state-months compared (AC, SE, SP, MG and RJ, 2008 to 2026).</li>
+<code><a href="../reference/sia_data.html">?sia_data</a></code> documents how to count like TabNet and the known problems of the source. Approved and presented quantities and values are equal to TabNet in all 13 state-months compared (AC, SE, SP, MG and RJ, 2008 to 2026).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="cnes-wrong-labels-and-variables-corrected-all-file-types-described-important-0-4-0-9000">CNES: wrong labels and variables corrected, all 13 file types described (important)<a class="anchor" aria-label="anchor" href="#cnes-wrong-labels-and-variables-corrected-all-file-types-described-important-0-4-0-9000"></a></h3>

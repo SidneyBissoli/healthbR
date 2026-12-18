@@ -188,11 +188,13 @@ outpatient production; the others detail part of it:</p>
 </tr>
 <tr class="even">
 <td>AB</td>
-<td>APAC - Bariatric surgery (old layout)</td>
+<td>APAC - Bariatric surgery and its follow-up (until July 2025, then
+ABO)</td>
 </tr>
 <tr class="odd">
 <td>ABO</td>
-<td>APAC - Follow-up after bariatric surgery (January 2014 onwards)</td>
+<td>APAC - Follow-up after bariatric surgery (January 2014 onwards; AB
+has more fields until July 2025)</td>
 </tr>
 <tr class="even">
 <td>ACF</td>
@@ -274,6 +276,8 @@ millions of rows. Query the cache instead of loading it:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Diabetes-related outpatient care (E10-E14)</span></span>
 <span><span class="va">diabetes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sia_data.html">sia_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, month <span class="op">=</span> <span class="fl">1</span>, diagnosis <span class="op">=</span> <span class="st">"E1"</span><span class="op">)</span></span></code></pre></div>
+<p>DATASUS does not fill the diagnosis in types AB, ABO, ACF, AMP and
+ATD, so the filter is an error in them.</p>
 </div>
 <div class="section level3">
 <h3 id="select-variables">Select variables<a class="anchor" aria-label="anchor" href="#select-variables"></a>

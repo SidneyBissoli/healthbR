@@ -46,8 +46,8 @@ outpatient production; the others detail part of it:
 | AN | APAC - Nephrology (until October 2014, then ATD) |
 | AQ | APAC - Chemotherapy |
 | AR | APAC - Radiotherapy |
-| AB | APAC - Bariatric surgery (old layout) |
-| ABO | APAC - Follow-up after bariatric surgery (January 2014 onwards) |
+| AB | APAC - Bariatric surgery and its follow-up (until July 2025, then ABO) |
+| ABO | APAC - Follow-up after bariatric surgery (January 2014 onwards; AB has more fields until July 2025) |
 | ACF | APAC - Arteriovenous fistula (August 2014 onwards) |
 | ATD | APAC - Dialysis (August 2014 onwards) |
 | AMP | APAC - Multiprofessional follow-up of kidney disease (March 2016 onwards) |
@@ -106,6 +106,9 @@ Use SIGTAP procedure code prefixes:
 \
 `# Diabetes-related outpatient care (E10-E14)`\
 `diabetes`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2022``, uf ``=`` ``"SP"``, month ``=`` ``1``, diagnosis ``=`` ``"E1"``)`
+
+DATASUS does not fill the diagnosis in types AB, ABO, ACF, AMP and ATD,
+so the filter is an error in them.
 
 ### Select variables
 

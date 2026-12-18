@@ -132,7 +132,8 @@ Example: <code>"0301"</code> (consultations).</p></dd>
 <dt id="arg-diagnosis">diagnosis<a class="anchor" aria-label="anchor" href="#arg-diagnosis"></a></dt>
 <dd><p>Character. CID-10 code pattern(s) to filter by principal
 diagnosis: <code>PA_CIDPRI</code> in type PA, <code>CIDPRI</code> in BI, PS and SAD,
-<code>AP_CIDPRI</code> in the APAC types and <code>CO_CIDPRIM</code> in ABO.
+<code>AP_CIDPRI</code> in types AD, AM, AN, AQ and AR. An error in types AB, ABO,
+ACF, AMP and ATD, in which DATASUS does not fill the diagnosis.
 Supports partial matching (prefix).
 If NULL (default), returns all diagnoses.
 Example: <code>"J"</code> (respiratory diseases).</p></dd>
@@ -226,15 +227,35 @@ one of care (<code>PA_CMP</code>).</p>
 </div>
 
 <div class="section">
+<h3 id="columns-put-back-in-place">Columns put back in place<a class="anchor" aria-label="anchor" href="#columns-put-back-in-place"></a></h3>
+
+
+<p>DATASUS writes two file types with the values in the wrong columns, and
+<code>sia_data()</code> puts them back, following the layout of the APAC records:</p><ul><li><p><strong>AB</strong>, since April 2013: the records are the follow-up after
+bariatric surgery, under the columns of the older report. The result has
+the columns of type ABO, plus the weight loss (<code>AB_PESOPER</code>,
+<code>AB_KGPERD</code>). From January 2014 to July 2025, the last month of AB,
+both types have the same records and AB is more complete: ABO has no
+body mass index and only the first digit of <code>AB_ANOACOM</code>. After
+it, only ABO is published.</p></li>
+<li><p><strong>AMP</strong>: the records are the multiprofessional follow-up of
+kidney disease, under the columns of the dialysis report. The start date
+of the treatment and the hemoglobin are not in the files (of the latter,
+only the first digit) and are not returned.</p></li>
+</ul><p>A warning tells when a file does not have the layout expected.</p>
+</div>
+
+<div class="section">
 <h3 id="known-problems-of-the-source">Known problems of the source<a class="anchor" aria-label="anchor" href="#known-problems-of-the-source"></a></h3>
 
 
-<p>In the AB files from April 2013 on, most <code>AB_*</code> values are in the wrong
-column; type ABO has the same records in order since January 2014. In the
-AMP files the values of the <code>AMP_*</code> columns do not match their names.
-Both are returned as they come, as text. The diagnoses of ABO are not filled
-(<code>0000</code>). The provider type (<code>PA_TIPPRE</code> and equivalents) is
-<code>00</code> in recent years (last filled in 2015).</p>
+<p>The main diagnosis is not filled in types AB, ABO, ACF, AMP and ATD. The
+provider type (<code>PA_TIPPRE</code> and equivalents) was last filled in 2015: use
+the legal nature (<code>PA_NAT_JUR</code>). Measures typed by the facilities (body
+mass index, weight, laboratory results) come as text, without a consistent
+unit or decimal separator. The DATASUS layout gives <code>AP_POLIVIT</code> and
+<code>AP_ATV_FIS</code> (multivitamin and physical activity) in the opposite order
+to the ABO files; healthbR follows the ABO files.</p>
 </div>
 
 <div class="section">

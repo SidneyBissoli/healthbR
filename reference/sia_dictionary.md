@@ -33,8 +33,9 @@ dictionary lists them joined: `PA_SUBFIN` as `PA_TPFIN` followed by
 `PA_SUBFIN` (`TPFIN` and `SUBFIN` in type `"BI"`), `PA_CODOCO` as
 `PA_CODOCO` followed by `PA_FLQT`, and `PA_CLASS_S` (types `"SAD"` and
 `"PS"`) as `PA_SRV` followed by `PA_CLASS_S`. Procedures (SIGTAP),
-diagnoses (CID-10), occupations (CBO), municipalities and indigenous
-ethnic groups are not included.
+diagnoses (CID-10), occupations (CBO) and municipalities are not
+included. The table of indigenous ethnic groups stops at code 0264;
+newer codes have no label.
 
 ## See also
 
@@ -50,7 +51,7 @@ Other sia:
 
 ``` r
 sia_dictionary()
-#> # A tibble: 368 × 4
+#> # A tibble: 632 × 4
 #>    variable  description                                             code  label
 #>    <chr>     <chr>                                                   <chr> <chr>
 #>  1 PA_CONDIC Tipo de gestão em que o estado ou município está habil… MN    Muni…
@@ -63,7 +64,7 @@ sia_dictionary()
 #>  8 PA_TPUPS  Tipo de estabelecimento                                 74    ACAD…
 #>  9 PA_TPUPS  Tipo de estabelecimento                                 81    CENT…
 #> 10 PA_TPUPS  Tipo de estabelecimento                                 76    CENT…
-#> # ℹ 358 more rows
+#> # ℹ 622 more rows
 sia_dictionary("PA_SEXO")
 #> # A tibble: 3 × 4
 #>   variable description      code  label      

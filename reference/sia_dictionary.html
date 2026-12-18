@@ -98,8 +98,8 @@ lists them joined: <code>PA_SUBFIN</code> as <code>PA_TPFIN</code> followed by
 <code>PA_CODOCO</code> as <code>PA_CODOCO</code> followed by <code>PA_FLQT</code>, and
 <code>PA_CLASS_S</code> (types <code>"SAD"</code> and <code>"PS"</code>) as <code>PA_SRV</code>
 followed by <code>PA_CLASS_S</code>. Procedures (SIGTAP), diagnoses (CID-10),
-occupations (CBO), municipalities and indigenous ethnic groups are not
-included.</p>
+occupations (CBO) and municipalities are not included. The table of
+indigenous ethnic groups stops at code 0264; newer codes have no label.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -115,7 +115,7 @@ included.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">sia_dictionary</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 368 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 632 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    variable  description                                             code  label</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                                   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> PA_CONDIC Tipo de gestão em que o estado ou município está habil… MN    Muni…</span>
@@ -128,7 +128,7 @@ included.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> PA_TPUPS  Tipo de estabelecimento                                 74    ACAD…</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> PA_TPUPS  Tipo de estabelecimento                                 81    CENT…</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> PA_TPUPS  Tipo de estabelecimento                                 76    CENT…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 358 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 622 more rows</span></span>
 <span class="r-in"><span><span class="fu">sia_dictionary</span><span class="op">(</span><span class="st">"PA_SEXO"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   variable description      code  label      </span>

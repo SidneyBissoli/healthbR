@@ -32,14 +32,26 @@
   converts the dates, quantities and values of every type; outside PA
   most of them came back as text.
 - New `type = "ABO"`, follow-up after bariatric surgery (2014 onwards).
-- `procedure` and `diagnosis` work in every file type. Outside PA they
-  warned about a missing column and returned all the rows (in PS and
-  SAD, only `diagnosis` did).
+- [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)
+  puts back in place the columns that DATASUS writes wrong in two file
+  types. In AB, since April 2013, the surgery performed, the weight
+  lost, the comorbidities, the habits and the plastic surgeries came
+  mixed in columns with other names; compared with ABO, which has the
+  same records, 99.99% of 387,000 cells are equal. In AMP, height,
+  weight, vaccines and medicines came in columns named after dialysis
+  fields.
+- [`sia_dictionary()`](https://sidneybissoli.github.io/healthbR/reference/sia_dictionary.md)
+  has the 264 indigenous ethnic groups of the official table.
+- `diagnosis` is an error in types AB, ABO, ACF, AMP and ATD, in which
+  DATASUS does not fill the diagnosis, instead of an empty result.
+- `procedure` works in every file type and `diagnosis` in the others.
+  Outside PA they warned about a missing column and returned all the
+  rows (in PS and SAD, only `diagnosis` did).
 - DATASUS rewrites the SIA files for 13 to 14 months. Months inside this
-  window are downloaded again instead of served from the cache. Copies
-  cached by earlier versions carry no mark of their age: run
+  window are downloaded again instead of served from the cache. Files
+  cached by earlier versions are ignored;
   [`sia_clear_cache()`](https://sidneybissoli.github.io/healthbR/reference/sia_clear_cache.md)
-  once.
+  frees their space.
 - Months that DATASUS did not publish are reported as “not published”,
   at once, instead of after three download attempts.
 - [`sia_info()`](https://sidneybissoli.github.io/healthbR/reference/sia_info.md)
@@ -47,9 +59,9 @@
   medicines, AQ chemotherapy, AR radiotherapy, ATD dialysis).
 - [`?sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)
   documents how to count like TabNet and the known problems of the
-  source (misplaced columns in AB since April 2013 and in AMP). Approved
-  and presented quantities and values are equal to TabNet in all 13
-  state-months compared (AC, SE, SP, MG and RJ, 2008 to 2026).
+  source. Approved and presented quantities and values are equal to
+  TabNet in all 13 state-months compared (AC, SE, SP, MG and RJ, 2008 to
+  2026).
 
 ### CNES: wrong labels and variables corrected, all 13 file types described (important)
 
