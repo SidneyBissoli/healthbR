@@ -14,7 +14,7 @@ registry, vaccination data, and primary care coverage:
 | SIH | [`sih_data()`](https://sidneybissoli.github.io/healthbR/reference/sih_data.md) | AIH (Autorizacao de Internacao Hospitalar) | Monthly/UF | 1992–2024 (R2 mirror; FTP from 2008) |
 | SIA | [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md) | BPA / APAC | Monthly/type/UF | 2008–2024 |
 | SINAN | [`sinan_data()`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md) | Ficha de Notificacao | Annual/National | 2007–2024 |
-| CNES | [`cnes_data()`](https://sidneybissoli.github.io/healthbR/reference/cnes_data.md) | Cadastro de Estabelecimentos | Monthly/type/UF | 2005–2024 |
+| CNES | [`cnes_data()`](https://sidneybissoli.github.io/healthbR/reference/cnes_data.md) | Cadastro de Estabelecimentos | Monthly/type/UF | 2005–2026 |
 | SI-PNI | [`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md) | PNI (doses, cobertura, microdados) | Annual/UF | 1994–2025 |
 | SISAB | [`sisab_data()`](https://sidneybissoli.github.io/healthbR/reference/sisab_data.md) | Cobertura da Atencao Primaria | Monthly | 2007–present |
 
@@ -392,14 +392,14 @@ are **13 file types** covering different aspects of the registry.
 
 ### Key variables (ST type)
 
-| Variable    | Description                                          |
-|-------------|------------------------------------------------------|
-| `CNES`      | Facility CNES code                                   |
-| `CODUFMUN`  | Municipality (UF + IBGE 6-digit code)                |
-| `TP_UNID`   | Facility type (22 categories)                        |
-| `VINC_SUS`  | SUS-linked (0 = No, 1 = Yes)                         |
-| `TP_GESTAO` | Management type (M = Municipal, E = State, D = Dual) |
-| `ESFERA_A`  | Administrative sphere (1-4)                          |
+| Variable   | Description                                          |
+|------------|------------------------------------------------------|
+| `CNES`     | Facility CNES code                                   |
+| `CODUFMUN` | Municipality (UF + IBGE 6-digit code)                |
+| `TP_UNID`  | Facility type (45 categories)                        |
+| `VINC_SUS` | SUS-linked (0 = No, 1 = Yes)                         |
+| `TPGESTAO` | Management type (M = Municipal, E = State, D = Dual) |
+| `NAT_JUR`  | Legal nature (in the files since 2012)               |
 
 ### Example: facility types in a state
 

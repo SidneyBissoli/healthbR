@@ -112,7 +112,29 @@ to limit downloads.
 The CNES has 13 file types. The default `"ST"` (establishments) is the
 most commonly used. Use
 [`cnes_info()`](https://sidneybissoli.github.io/healthbR/reference/cnes_info.md)
-to see all types.
+to see all types. Teaching facilities (`"EE"`) stopped being published
+regularly after December 2018, and `"EF"` and `"GM"` do not cover every
+state.
+
+### Counting like TabNet
+
+Each file is a snapshot of one month: do not add months. Compared with
+TabNet for Acre and Sergipe in eight months from 2005 to 2026, the
+results are equal when counted like this:
+
+- Establishments: rows of `"ST"`.
+
+- Hospital beds: the sum of `QT_EXIST` (or `QT_SUS`) in `"LT"` where
+  `TP_LEITO != "3"`. Type 3 holds the complementary beds (intensive and
+  intermediate care), which that table leaves out. Rows of `"LT"` are
+  not beds.
+
+- Equipment: the sum of `QT_EXIST` (or `QT_USO`) in `"EQ"`.
+
+- Professionals as persons: rows of `"PF"` where `CPFUNICO == "1"`. The
+  other rows are further jobs of the same persons.
+
+- Teams: rows of `"EP"`.
 
 ### Parallel downloads
 
@@ -148,8 +170,9 @@ ac_jan <- cnes_data(year = 2023, month = 1, uf = "AC")
 cnes_data(year = 2023, month = 1, uf = "AC",
           vars = c("CNES", "CODUFMUN", "TP_UNID", "VINC_SUS"))
 
-# hospital beds
+# hospital beds, counted like TabNet
 leitos <- cnes_data(year = 2023, month = 1, uf = "AC", type = "LT")
+sum(leitos$QT_EXIST[leitos$TP_LEITO != "3"])
 
 # health professionals
 prof <- cnes_data(year = 2023, month = 1, uf = "AC", type = "PF")

@@ -113,7 +113,7 @@ the DATASUS FTP:</p>
 </tr>
 <tr class="odd">
 <td>Years</td>
-<td>2005–2024 (final + preliminary)</td>
+<td>2005 (from August)–2026</td>
 </tr>
 <tr class="even">
 <td>Coverage</td>
@@ -216,10 +216,10 @@ the DATASUS FTP:</p>
 </h3>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cnes_years.html">cnes_years</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 2005 2006 ... 2023</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/cnes_years.html">cnes_years</a></span><span class="op">(</span>status <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 2005 2006 ... 2023 2024</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2005 2006 ... 2025 2026</span></span></code></pre></div>
+<p>DATASUS publishes each month once, usually 1 to 4 months later, so
+there are no preliminary files. The current year only has the months
+already published.</p>
 </div>
 <div class="section level3">
 <h3 id="module-information">Module information<a class="anchor" aria-label="anchor" href="#module-information"></a>
@@ -286,10 +286,6 @@ download:</p>
 <h2 id="key-variables-st-type">Key variables (ST type)<a class="anchor" aria-label="anchor" href="#key-variables-st-type"></a>
 </h2>
 <table class="table">
-<colgroup>
-<col width="43%">
-<col width="56%">
-</colgroup>
 <thead><tr class="header">
 <th>Variable</th>
 <th>Description</th>
@@ -305,59 +301,63 @@ download:</p>
 </tr>
 <tr class="odd">
 <td>TP_UNID</td>
-<td>Facility type (22 categories)</td>
+<td>Facility type (45 categories)</td>
 </tr>
 <tr class="even">
 <td>VINC_SUS</td>
 <td>SUS-linked (0=No, 1=Yes)</td>
 </tr>
 <tr class="odd">
-<td>TP_GESTAO</td>
+<td>TPGESTAO</td>
 <td>Management type (M=Municipal, E=State, D=Dual)</td>
 </tr>
 <tr class="even">
-<td>ESFERA_A</td>
-<td>Administrative sphere (1=Federal, 2=State, 3=Municipal,
-4=Private)</td>
+<td>NAT_JUR</td>
+<td>Legal nature (in the files since 2012)</td>
 </tr>
 <tr class="odd">
 <td>TURNO_AT</td>
 <td>Operating hours</td>
 </tr>
 <tr class="even">
-<td>NIV_HIER</td>
-<td>Hierarchy level</td>
+<td>ATENDAMB</td>
+<td>Has outpatient care rooms (0/1)</td>
 </tr>
 <tr class="odd">
-<td>ATV_AMBUL</td>
-<td>Outpatient care (0/1)</td>
+<td>ATENDHOS</td>
+<td>Has hospital care facilities (0/1)</td>
 </tr>
 <tr class="even">
-<td>ATV_HOSP</td>
-<td>Hospital care (0/1)</td>
+<td>URGEMERG</td>
+<td>Has emergency care rooms (0/1)</td>
 </tr>
 <tr class="odd">
-<td>ATV_URG</td>
-<td>Emergency care (0/1)</td>
-</tr>
-<tr class="even">
 <td>COMPETEN</td>
 <td>Reference period (YYYYMM)</td>
 </tr>
 </tbody>
 </table>
+<p><code><a href="../reference/cnes_variables.html">cnes_variables()</a></code> describes the columns of every file
+type, for example <code>cnes_variables(type = "LT")</code>.</p>
+<p>DATASUS stopped filling <code>ESFERA_A</code> (administrative
+sphere), <code>NATUREZA</code>, <code>RETENCAO</code>,
+<code>NIV_HIER</code> and <code>COD_IR</code> in November 2015. Since
+August 2025 <code>ESFERA_A</code> holds a copy of <code>TPGESTAO</code>.
+To tell public from private facilities from November 2015 on, use
+<code>NAT_JUR</code>: codes starting with 1 are public
+administration.</p>
 <div class="section level3">
 <h3 id="using-the-dictionary">Using the dictionary<a class="anchor" aria-label="anchor" href="#using-the-dictionary"></a>
 </h3>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># all coded variables</span></span>
+<code class="sourceCode R"><span><span class="co"># all coded variables of the establishments files</span></span>
 <span><span class="fu"><a href="../reference/cnes_dictionary.html">cnes_dictionary</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># facility types (22 categories)</span></span>
+<span><span class="co"># facility types (45 categories)</span></span>
 <span><span class="fu"><a href="../reference/cnes_dictionary.html">cnes_dictionary</a></span><span class="op">(</span><span class="st">"TP_UNID"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># administrative sphere</span></span>
-<span><span class="fu"><a href="../reference/cnes_dictionary.html">cnes_dictionary</a></span><span class="op">(</span><span class="st">"ESFERA_A"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># bed specialties, in the beds files</span></span>
+<span><span class="fu"><a href="../reference/cnes_dictionary.html">cnes_dictionary</a></span><span class="op">(</span><span class="st">"CODLEITO"</span>, type <span class="op">=</span> <span class="st">"LT"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="joining-dictionary-labels">Joining dictionary labels<a class="anchor" aria-label="anchor" href="#joining-dictionary-labels"></a>
@@ -396,12 +396,17 @@ download:</p>
 <div class="section level2">
 <h2 id="example-hospital-beds-per-capita">Example: hospital beds per capita<a class="anchor" aria-label="anchor" href="#example-hospital-beds-per-capita"></a>
 </h2>
-<p>Combine CNES bed data with Census population:</p>
+<p>Combine CNES bed data with Census population. Each row of the beds
+files is a facility and specialty, so beds are the sum of
+<code>QT_EXIST</code>, not the number of rows. TabNet’s hospital beds
+leave out the complementary ones (<code>TP_LEITO</code> 3, intensive and
+intermediate care):</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># step 1: count beds by UF (December snapshot)</span></span>
 <span><span class="va">beds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cnes_data.html">cnes_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2023</span>, month <span class="op">=</span> <span class="fl">12</span>, type <span class="op">=</span> <span class="st">"LT"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">TP_LEITO</span> <span class="op">!=</span> <span class="st">"3"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">uf_source</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarize</a></span><span class="op">(</span>total_beds <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarize</a></span><span class="op">(</span>total_beds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">QT_EXIST</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># step 2: population from Census 2022</span></span>
 <span><span class="va">pop</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/censo_populacao.html">censo_populacao</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, territorial_level <span class="op">=</span> <span class="st">"state"</span><span class="op">)</span></span>

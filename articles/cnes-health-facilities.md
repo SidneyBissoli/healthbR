@@ -15,7 +15,7 @@ FTP:
 |------------|------------------------------------------------|
 | File types | 13 (establishments, beds, professionals, etc.) |
 | Frequency  | Monthly (one file per type/UF/month)           |
-| Years      | 2005–2024 (final + preliminary)                |
+| Years      | 2005 (from August)–2026                        |
 | Coverage   | Per state (27 UFs)                             |
 | Format     | .dbc files, decompressed internally            |
 
@@ -49,10 +49,11 @@ CNES data is organized into 13 file types:
 
 \
 [`cnes_years`](https://sidneybissoli.github.io/healthbR/reference/cnes_years.md)`(``)`\
-`#> [1] 2005 2006 ... 2023`\
-\
-[`cnes_years`](https://sidneybissoli.github.io/healthbR/reference/cnes_years.md)`(``status ``=`` ``"all"``)`\
-`#> [1] 2005 2006 ... 2023 2024`
+`#> [1] 2005 2006 ... 2025 2026`
+
+DATASUS publishes each month once, usually 1 to 4 months later, so there
+are no preliminary files. The current year only has the months already
+published.
 
 ### Module information
 
@@ -108,32 +109,41 @@ The `month` parameter controls which monthly snapshots to download:
 
 ## Key variables (ST type)
 
-| Variable | Description |
-|----|----|
-| CNES | Facility CNES code |
-| CODUFMUN | Municipality (UF + IBGE 6 digits) |
-| TP_UNID | Facility type (22 categories) |
-| VINC_SUS | SUS-linked (0=No, 1=Yes) |
-| TP_GESTAO | Management type (M=Municipal, E=State, D=Dual) |
-| ESFERA_A | Administrative sphere (1=Federal, 2=State, 3=Municipal, 4=Private) |
-| TURNO_AT | Operating hours |
-| NIV_HIER | Hierarchy level |
-| ATV_AMBUL | Outpatient care (0/1) |
-| ATV_HOSP | Hospital care (0/1) |
-| ATV_URG | Emergency care (0/1) |
-| COMPETEN | Reference period (YYYYMM) |
+| Variable | Description                                    |
+|----------|------------------------------------------------|
+| CNES     | Facility CNES code                             |
+| CODUFMUN | Municipality (UF + IBGE 6 digits)              |
+| TP_UNID  | Facility type (45 categories)                  |
+| VINC_SUS | SUS-linked (0=No, 1=Yes)                       |
+| TPGESTAO | Management type (M=Municipal, E=State, D=Dual) |
+| NAT_JUR  | Legal nature (in the files since 2012)         |
+| TURNO_AT | Operating hours                                |
+| ATENDAMB | Has outpatient care rooms (0/1)                |
+| ATENDHOS | Has hospital care facilities (0/1)             |
+| URGEMERG | Has emergency care rooms (0/1)                 |
+| COMPETEN | Reference period (YYYYMM)                      |
+
+[`cnes_variables()`](https://sidneybissoli.github.io/healthbR/reference/cnes_variables.md)
+describes the columns of every file type, for example
+`cnes_variables(type = "LT")`.
+
+DATASUS stopped filling `ESFERA_A` (administrative sphere), `NATUREZA`,
+`RETENCAO`, `NIV_HIER` and `COD_IR` in November 2015. Since August 2025
+`ESFERA_A` holds a copy of `TPGESTAO`. To tell public from private
+facilities from November 2015 on, use `NAT_JUR`: codes starting with 1
+are public administration.
 
 ### Using the dictionary
 
 \
-`# all coded variables`\
+`# all coded variables of the establishments files`\
 [`cnes_dictionary`](https://sidneybissoli.github.io/healthbR/reference/cnes_dictionary.md)`(``)`\
 \
-`# facility types (22 categories)`\
+`# facility types (45 categories)`\
 [`cnes_dictionary`](https://sidneybissoli.github.io/healthbR/reference/cnes_dictionary.md)`(``"TP_UNID"``)`\
 \
-`# administrative sphere`\
-[`cnes_dictionary`](https://sidneybissoli.github.io/healthbR/reference/cnes_dictionary.md)`(``"ESFERA_A"``)`
+`# bed specialties, in the beds files`\
+[`cnes_dictionary`](https://sidneybissoli.github.io/healthbR/reference/cnes_dictionary.md)`(``"CODLEITO"``, type ``=`` ``"LT"``)`
 
 ### Joining dictionary labels
 
@@ -168,13 +178,17 @@ The `month` parameter controls which monthly snapshots to download:
 
 ## Example: hospital beds per capita
 
-Combine CNES bed data with Census population:
+Combine CNES bed data with Census population. Each row of the beds files
+is a facility and specialty, so beds are the sum of `QT_EXIST`, not the
+number of rows. TabNet’s hospital beds leave out the complementary ones
+(`TP_LEITO` 3, intensive and intermediate care):
 
 \
 `# step 1: count beds by UF (December snapshot)`\
 `beds`` ``<-`` `[`cnes_data`](https://sidneybissoli.github.io/healthbR/reference/cnes_data.md)`(``year ``=`` ``2023``, month ``=`` ``12``, type ``=`` ``"LT"``)`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``TP_LEITO`` ``!=`` ``"3"``)`` ``|>`\
 `  `[`group_by`](https://dplyr.tidyverse.org/reference/group_by.html)`(``uf_source``)`` ``|>`\
-`  `[`summarize`](https://dplyr.tidyverse.org/reference/summarise.html)`(``total_beds ``=`` `[`n`](https://dplyr.tidyverse.org/reference/context.html)`(``)``, .groups ``=`` ``"drop"``)`\
+`  `[`summarize`](https://dplyr.tidyverse.org/reference/summarise.html)`(``total_beds ``=`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``QT_EXIST``)``, .groups ``=`` ``"drop"``)`\
 \
 `# step 2: population from Census 2022`\
 `pop`` ``<-`` `[`censo_populacao`](https://sidneybissoli.github.io/healthbR/reference/censo_populacao.md)`(``year ``=`` ``2022``, territorial_level ``=`` ``"state"``)`\

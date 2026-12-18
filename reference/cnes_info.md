@@ -38,8 +38,7 @@ cnes_info()
 #> ── Dados disponíveis ──
 #> 
 #> • `cnes_data()`: Dados cadastrais de estabelecimentos de saúde
-#>   Anos definitivos: 2005–2024
-#>   Anos preliminares: 2025 and 2026
+#>   Anos: 2005–2026 (desde agosto de 2005)
 #> • `cnes_variables()`: Lista de variáveis disponíveis
 #> • `cnes_dictionary()`: Dicionário completo com categorias
 #> 
@@ -65,7 +64,8 @@ cnes_info()
 #> CODUFMUN Município (UF + IBGE 6 dígitos)
 #> TP_UNID Tipo de unidade
 #> VINC_SUS Vínculo SUS (0=Não, 1=Sim)
-#> TP_GESTAO Tipo de gestão (M/E/D/S)
+#> TPGESTAO Tipo de gestão (M/E/D/S)
+#> NAT_JUR Natureza jurídica (desde 2012)
 #> 
 #> ℹ Dados mensais: use `month` em `cnes_data()` para selecionar meses.
 #> ℹ Use `type` em `cnes_data()` para selecionar o tipo (padrão: ST).

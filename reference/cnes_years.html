@@ -77,15 +77,23 @@ data are available from DATASUS FTP.</p>
 
 
 <dl><dt id="arg-status">status<a class="anchor" aria-label="anchor" href="#arg-status"></a></dt>
-<dd><p>Character. Filter by data status. One of:</p><ul><li><p><code>"final"</code>: Definitive data only (default).</p></li>
-<li><p><code>"preliminary"</code>: Preliminary data only.</p></li>
-<li><p><code>"all"</code>: All available data (definitive + preliminary).</p></li>
+<dd><p>Character. Filter by data status. One of:</p><ul><li><p><code>"final"</code>: Definitive data (default), which is every year.</p></li>
+<li><p><code>"preliminary"</code>: No year. DATASUS publishes each CNES month
+once, usually 1 to 4 months later, and has no preliminary files.</p></li>
+<li><p><code>"all"</code>: The same as <code>"final"</code>.</p></li>
 </ul></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An integer vector of available years.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The series starts in August 2005 for most file types, in October 2005 for
+beds and in 2007 for teams, accreditations, contractual rules, incentives,
+teaching and philanthropic facilities and targets. The current year only
+has the months already published.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -102,7 +110,7 @@ data are available from DATASUS FTP.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">cnes_years</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [16] 2020 2021 2022 2023 2024</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16] 2020 2021 2022 2023 2024 2025 2026</span>
 <span class="r-in"><span><span class="fu">cnes_years</span><span class="op">(</span>status <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [16] 2020 2021 2022 2023 2024 2025 2026</span>

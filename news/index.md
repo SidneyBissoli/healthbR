@@ -2,6 +2,58 @@
 
 ## healthbR 0.4.0.9000
 
+### CNES: wrong labels and variables corrected, all 13 file types described (important)
+
+- `cnes_dictionary("TP_UNID")` gave the wrong label for 6 of its 22
+  codes: `"70"` was “blood center” and is CAPS (psychosocial care),
+  `"39"` was “family health unit” and is an isolated diagnosis and
+  therapy unit (SADT), `"22"` was “diagnostic support” and is an
+  isolated practice, `"21"` was “medical consultancy” and is a
+  specialized emergency room, `"20"` and `"09"` had their emergency room
+  types wrong. Tables labeled with it should be redone. The dictionary
+  now comes from the code tables DATASUS publishes for TabWin, with all
+  45 types, and `ESFERA_A` has the codes that are in the files (`"01"`,
+  not `"1"`).
+- [`cnes_dictionary()`](https://sidneybissoli.github.io/healthbR/reference/cnes_dictionary.md)
+  gains `type` and covers the 13 file types: bed specialties, equipment,
+  teams, services, accreditations, incentives, contractual rules, legal
+  nature and others.
+- [`cnes_variables()`](https://sidneybissoli.github.io/healthbR/reference/cnes_variables.md)
+  ignored `type` and described only 27 columns of the establishments
+  files, 9 of which do not exist (`TP_GESTAO`, `RETESSION`, `ATV_AMBUL`,
+  `ATV_HOSP`, `ATV_URG`, `ATV_SUR`, `ATV_ENSN`, `ATV_VIGIL`, `DTCARGA`;
+  the management type is `TPGESTAO`). It now describes every column of
+  the 13 types, checked against files from 2005 to 2026.
+- [`cnes_data()`](https://sidneybissoli.github.io/healthbR/reference/cnes_data.md)
+  returns the quantities (beds, equipment, rooms, weekly hours) as
+  integer; they came back as text. `vars` is checked against the columns
+  of the requested type instead of those of `"ST"`.
+- [`cnes_years()`](https://sidneybissoli.github.io/healthbR/reference/cnes_years.md)
+  includes 2025 and 2026 by default. They were labeled preliminary, but
+  DATASUS publishes each CNES month once and does not rewrite it, so
+  `status = "preliminary"` now returns no year.
+- Documented: since November 2015 DATASUS no longer fills `ESFERA_A`,
+  `NATUREZA`, `RETENCAO`, `NIV_HIER` and `COD_IR`, and since August 2025
+  `ESFERA_A` holds a copy of `TPGESTAO`. Use `NAT_JUR` instead.
+- [`?cnes_data`](https://sidneybissoli.github.io/healthbR/reference/cnes_data.md)
+  documents how to count like TabNet. Checked for Acre and Sergipe in
+  eight months from 2005 to 2026: 124 of 124 totals of establishments,
+  beds, equipment, teams and professionals are equal. The beds example
+  in the CNES vignette counted rows instead of beds; fixed.
+
+### Accented text in DATASUS files is valid UTF-8 (important)
+
+- Accented values of the DATASUS files (names, ordinance and license
+  numbers) came back as latin1 bytes in strings taken as UTF-8: they
+  printed as garbage, made
+  [`trimws()`](https://rdrr.io/r/base/trimws.html) fail, and left cached
+  parquet files that DuckDB refuses to read directly (“Invalid string
+  encoding”). They are now converted when the file is read, in every
+  module that reads `.dbc` or `.dbf` files. Files already cached keep
+  the old bytes: clear them with the `*_clear_cache()` function of the
+  module, for example
+  [`cnes_clear_cache()`](https://sidneybissoli.github.io/healthbR/reference/cnes_clear_cache.md).
+
 ### SIH: professional services (SP) and rejected AIH (RJ) files
 
 - [`sih_data()`](https://sidneybissoli.github.io/healthbR/reference/sih_data.md)
