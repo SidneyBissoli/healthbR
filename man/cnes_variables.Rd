@@ -7,8 +7,8 @@
 cnes_variables(type = "ST", search = NULL)
 }
 \arguments{
-\item{type}{Character. File type to show variables for. Currently only
-\code{"ST"} is fully documented. Default: \code{"ST"}.}
+\item{type}{Character. File type to show variables for, one of the 13 types
+listed by \code{\link{cnes_info}()}. Default: \code{"ST"}.}
 
 \item{search}{Character. Optional search term to filter variables by
 name or description. Case-insensitive and accent-insensitive.}
@@ -17,13 +17,21 @@ name or description. Case-insensitive and accent-insensitive.}
 A tibble with columns: variable, description, type, section.
 }
 \description{
-Returns a tibble with available variables in the CNES data (ST type),
-including descriptions and value types.
+Returns a tibble with the variables of a CNES file type, including
+descriptions and value types.
+}
+\details{
+Since November 2015 DATASUS no longer fills \code{ESFERA_A},
+\code{NATUREZA}, \code{RETENCAO}, \code{NIV_HIER} and \code{COD_IR}, and
+\code{TP_PREST} is always \code{"99"}. Since August 2025 \code{ESFERA_A}
+holds a copy of \code{TPGESTAO}, not the administrative sphere. Use
+\code{NAT_JUR} (in the files since 2012) instead.
 }
 \examples{
 cnes_variables()
 cnes_variables(search = "tipo")
-cnes_variables(search = "gestao")
+cnes_variables(type = "LT")
+cnes_variables(type = "PF", search = "sus")
 }
 \seealso{
 Other cnes:

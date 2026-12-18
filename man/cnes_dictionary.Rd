@@ -4,23 +4,34 @@
 \alias{cnes_dictionary}
 \title{CNES Data Dictionary}
 \usage{
-cnes_dictionary(variable = NULL)
+cnes_dictionary(variable = NULL, type = "ST")
 }
 \arguments{
 \item{variable}{Character. If provided, returns dictionary for a specific
 variable only. Default: NULL (returns all variables).}
+
+\item{type}{Character. File type, one of the 13 types listed by
+\code{\link{cnes_info}()}. Default: \code{"ST"}.}
 }
 \value{
 A tibble with columns: variable, description, code, label.
 }
 \description{
-Returns a tibble with the complete data dictionary for the CNES,
-including variable descriptions and category labels.
+Returns a tibble with the codes and labels of the categorical variables of
+a CNES file type, from the code tables DATASUS publishes for TabWin.
+}
+\details{
+Two codes are only unique together with another column, and the dictionary
+lists them joined: \code{CODEQUIP} (type \code{"EQ"}) as \code{TIPEQUIP}
+followed by \code{CODEQUIP}, and \code{CLASS_SR} (type \code{"SR"}) as
+\code{SERV_ESP} followed by \code{CLASS_SR}. The occupations (\code{CBO})
+are not included. DATASUS adds codes to the files before it adds them to the
+tables, so recent files may have codes without a label.
 }
 \examples{
 cnes_dictionary()
 cnes_dictionary("TP_UNID")
-cnes_dictionary("ESFERA_A")
+cnes_dictionary("CODLEITO", type = "LT")
 }
 \seealso{
 Other cnes:

@@ -14,6 +14,8 @@ APS
 AQ
 ASSUNTO
 ATD
+ATENDAMB
+ATENDHOS
 ATIVO
 Acompanhamento
 Agencia
@@ -185,6 +187,7 @@ Intercensitary
 Intermediacao
 Internacao
 Internacoes
+JUR
 LEPT
 LINHAA
 LMR
@@ -281,6 +284,7 @@ Resumable
 Risco
 Roraima
 Roxygen
+SADT
 SAIDA
 SALDO
 SEGMENTACAO
@@ -314,9 +318,11 @@ São
 TFD
 TIPO
 TP
+TPGESTAO
 TURNO
 TabNet
 TabNet's
+TabWin
 Tabnet
 Technovigilance
 Tecnovigilancia
@@ -330,6 +336,7 @@ UFs
 UNID
 UPA
 URG
+URGEMERG
 UTI
 VALAPR
 VIGITEL

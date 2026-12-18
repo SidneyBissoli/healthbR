@@ -126,7 +126,7 @@
 #' @noRd
 .sipni_read_dbf <- function(path) {
   data <- foreign::read.dbf(path, as.is = TRUE)
-  data <- lapply(data, as.character)
+  data <- lapply(data, function(x) .latin1_column_to_utf8(as.character(x)))
   tibble::as_tibble(data)
 }
 

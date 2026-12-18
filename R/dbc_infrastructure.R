@@ -81,10 +81,29 @@
   df <- foreign::read.dbf(temp_dbf, as.is = TRUE)
 
   # convert all columns to character (preserves leading zeros, etc.)
-  df[] <- lapply(df, as.character)
+  df[] <- lapply(df, function(x) .latin1_column_to_utf8(as.character(x)))
 
   # return as tibble
   tibble::as_tibble(df)
+}
+
+#' Re-encode the latin1 values of a character column as UTF-8
+#'
+#' DATASUS writes accented text in latin1, and foreign::read.dbf() returns the
+#' bytes as they are: invalid UTF-8, which makes trimws() fail and DuckDB
+#' refuse the cached parquet file. Valid values are left untouched. ISO-8859-1
+#' maps all 256 bytes, so the masked CPF of the CNES professionals (bytes
+#' 0x80-0x84) stay distinct.
+#'
+#' @param x Character vector.
+#' @return Character vector, all valid UTF-8.
+#' @noRd
+.latin1_column_to_utf8 <- function(x) {
+  bad <- !is.na(x) & !validUTF8(x)
+  if (any(bad)) {
+    x[bad] <- iconv(x[bad], from = "ISO-8859-1", to = "UTF-8")
+  }
+  x
 }
 
 # NOTE: .datasus_download() has been moved to R/utils-download.R

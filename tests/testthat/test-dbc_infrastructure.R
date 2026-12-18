@@ -38,6 +38,16 @@ test_that(".read_dbc errors on nonexistent file", {
   expect_error(.read_dbc("nonexistent.dbc"), "not found")
 })
 
+test_that(".latin1_column_to_utf8 repairs only the invalid values", {
+  latin1 <- rawToChar(as.raw(c(0x53, 0xc3, 0x4f))) # "S\u00c3O" in latin1
+  masked <- rawToChar(as.raw(c(0x7b, 0x80, 0x81))) # masked CPF of CNES-PF
+  x <- .latin1_column_to_utf8(c("abc", NA, latin1, "S\u00c3O", masked))
+
+  expect_true(all(validUTF8(x[!is.na(x)])))
+  expect_identical(x[1:4], c("abc", NA, "S\u00c3O", "S\u00c3O"))
+  expect_equal(nchar(x[5]), 3)
+})
+
 test_that(".read_dbc returns tibble with character columns (integration)", {
   skip_if_no_integration()
 

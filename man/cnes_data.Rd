@@ -84,6 +84,28 @@ to limit downloads.
 
 The CNES has 13 file types. The default \code{"ST"} (establishments) is
 the most commonly used. Use \code{\link{cnes_info}()} to see all types.
+Teaching facilities (\code{"EE"}) stopped being published regularly after
+December 2018, and \code{"EF"} and \code{"GM"} do not cover every state.
+\subsection{Counting like TabNet}{
+
+Each file is a snapshot of one month: do not add months. Compared with
+TabNet for Acre and Sergipe in eight months from 2005 to 2026, the results
+are equal when counted like this:
+\itemize{
+\item Establishments: rows of \code{"ST"}.
+\item Hospital beds: the sum of \code{QT_EXIST} (or \code{QT_SUS}) in
+\code{"LT"} where \code{TP_LEITO != "3"}. Type 3 holds the
+complementary beds (intensive and intermediate care), which that table
+leaves out. Rows of \code{"LT"} are not beds.
+\item Equipment: the sum of \code{QT_EXIST} (or \code{QT_USO}) in
+\code{"EQ"}.
+\item Professionals as persons: rows of \code{"PF"} where
+\code{CPFUNICO == "1"}. The other rows are further jobs of the same
+persons.
+\item Teams: rows of \code{"EP"}.
+}
+}
+
 \subsection{Parallel downloads}{
 
 When downloading multiple files (e.g., several months or states), install
@@ -101,8 +123,9 @@ ac_jan <- cnes_data(year = 2023, month = 1, uf = "AC")
 cnes_data(year = 2023, month = 1, uf = "AC",
           vars = c("CNES", "CODUFMUN", "TP_UNID", "VINC_SUS"))
 
-# hospital beds
+# hospital beds, counted like TabNet
 leitos <- cnes_data(year = 2023, month = 1, uf = "AC", type = "LT")
+sum(leitos$QT_EXIST[leitos$TP_LEITO != "3"])
 
 # health professionals
 prof <- cnes_data(year = 2023, month = 1, uf = "AC", type = "PF")

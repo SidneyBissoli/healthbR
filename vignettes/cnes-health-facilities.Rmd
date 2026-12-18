@@ -25,7 +25,7 @@ The `healthbR` package provides access to CNES data from the DATASUS FTP:
 |---------|---------|
 | File types | 13 (establishments, beds, professionals, etc.) |
 | Frequency | Monthly (one file per type/UF/month) |
-| Years | 2005--2024 (final + preliminary) |
+| Years | 2005 (from August)--2026 |
 | Coverage | Per state (27 UFs) |
 | Format | .dbc files, decompressed internally |
 
@@ -60,11 +60,11 @@ library(dplyr)
 
 ```{r}
 cnes_years()
-#> [1] 2005 2006 ... 2023
-
-cnes_years(status = "all")
-#> [1] 2005 2006 ... 2023 2024
+#> [1] 2005 2006 ... 2025 2026
 ```
+
+DATASUS publishes each month once, usually 1 to 4 months later, so there are
+no preliminary files. The current year only has the months already published.
 
 ### Module information
 
@@ -130,28 +130,36 @@ cnes_data(
 |----------|-------------|
 | CNES | Facility CNES code |
 | CODUFMUN | Municipality (UF + IBGE 6 digits) |
-| TP_UNID | Facility type (22 categories) |
+| TP_UNID | Facility type (45 categories) |
 | VINC_SUS | SUS-linked (0=No, 1=Yes) |
-| TP_GESTAO | Management type (M=Municipal, E=State, D=Dual) |
-| ESFERA_A | Administrative sphere (1=Federal, 2=State, 3=Municipal, 4=Private) |
+| TPGESTAO | Management type (M=Municipal, E=State, D=Dual) |
+| NAT_JUR | Legal nature (in the files since 2012) |
 | TURNO_AT | Operating hours |
-| NIV_HIER | Hierarchy level |
-| ATV_AMBUL | Outpatient care (0/1) |
-| ATV_HOSP | Hospital care (0/1) |
-| ATV_URG | Emergency care (0/1) |
+| ATENDAMB | Has outpatient care rooms (0/1) |
+| ATENDHOS | Has hospital care facilities (0/1) |
+| URGEMERG | Has emergency care rooms (0/1) |
 | COMPETEN | Reference period (YYYYMM) |
+
+`cnes_variables()` describes the columns of every file type, for example
+`cnes_variables(type = "LT")`.
+
+DATASUS stopped filling `ESFERA_A` (administrative sphere), `NATUREZA`,
+`RETENCAO`, `NIV_HIER` and `COD_IR` in November 2015. Since August 2025
+`ESFERA_A` holds a copy of `TPGESTAO`. To tell public from private facilities
+from November 2015 on, use `NAT_JUR`: codes starting with 1 are public
+administration.
 
 ### Using the dictionary
 
 ```{r}
-# all coded variables
+# all coded variables of the establishments files
 cnes_dictionary()
 
-# facility types (22 categories)
+# facility types (45 categories)
 cnes_dictionary("TP_UNID")
 
-# administrative sphere
-cnes_dictionary("ESFERA_A")
+# bed specialties, in the beds files
+cnes_dictionary("CODLEITO", type = "LT")
 ```
 
 ### Joining dictionary labels
@@ -189,13 +197,17 @@ sus_by_type |>
 
 ## Example: hospital beds per capita
 
-Combine CNES bed data with Census population:
+Combine CNES bed data with Census population. Each row of the beds files is a
+facility and specialty, so beds are the sum of `QT_EXIST`, not the number of
+rows. TabNet's hospital beds leave out the complementary ones (`TP_LEITO` 3,
+intensive and intermediate care):
 
 ```{r}
 # step 1: count beds by UF (December snapshot)
 beds <- cnes_data(year = 2023, month = 12, type = "LT") |>
+  filter(TP_LEITO != "3") |>
   group_by(uf_source) |>
-  summarize(total_beds = n(), .groups = "drop")
+  summarize(total_beds = sum(QT_EXIST), .groups = "drop")
 
 # step 2: population from Census 2022
 pop <- censo_populacao(year = 2022, territorial_level = "state")

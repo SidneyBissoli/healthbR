@@ -9,9 +9,10 @@ cnes_years(status = "final")
 \arguments{
 \item{status}{Character. Filter by data status. One of:
 \itemize{
-\item \code{"final"}: Definitive data only (default).
-\item \code{"preliminary"}: Preliminary data only.
-\item \code{"all"}: All available data (definitive + preliminary).
+\item \code{"final"}: Definitive data (default), which is every year.
+\item \code{"preliminary"}: No year. DATASUS publishes each CNES month
+once, usually 1 to 4 months later, and has no preliminary files.
+\item \code{"all"}: The same as \code{"final"}.
 }}
 }
 \value{
@@ -20,6 +21,12 @@ An integer vector of available years.
 \description{
 Returns an integer vector with years for which health facility registry
 data are available from DATASUS FTP.
+}
+\details{
+The series starts in August 2005 for most file types, in October 2005 for
+beds and in 2007 for teams, accreditations, contractual rules, incentives,
+teaching and philanthropic facilities and targets. The current year only
+has the months already published.
 }
 \examples{
 cnes_years()
