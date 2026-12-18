@@ -62,6 +62,16 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0.9000" id="healthbr-0409000">healthbR 0.4.0.9000<a class="anchor" aria-label="anchor" href="#healthbr-0409000"></a></h2>
 <div class="section level3">
+<h3 id="sia-outpatient-production-from-to-0-4-0-9000">SIA: outpatient production from 1994 to 2007<a class="anchor" aria-label="anchor" href="#sia-outpatient-production-from-to-0-4-0-9000"></a></h3>
+<ul><li>
+<code><a href="../reference/sia_data.html">sia_data()</a></code> reads the PA files from July 1994 to December 2007, which follow another layout. They are returned with their own columns, and <code><a href="../reference/sia_years.html">sia_years()</a></code> now starts in 1994.</li>
+<li>
+<code><a href="../reference/sia_variables.html">sia_variables()</a></code> and <code><a href="../reference/sia_dictionary.html">sia_dictionary()</a></code> gain <code>year</code>: with a year until 2007 they describe the 28 columns of that period and the codes of the TabWin tables DATASUS published for it, including the procedures (older than SIGTAP), which have no other public table.</li>
+<li>
+<code>procedure</code> filters by the codes of the period and is an error when the years are on both sides of 2008. <code>diagnosis</code> is an error before July 1999, when the files have no diagnosis, and a warning until October 1999, when most states did not fill it.</li>
+<li>Checked against TabNet in 312 files (the 27 states in ten months, plus SP, MG and RJ from 1995 to 2006): approved and presented quantities and values are the same in 309 of them. In the other three TabNet counts basic care procedures that the public files do not have; see <code><a href="../reference/sia_data.html">?sia_data</a></code>.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="sia-large-states-were-missing-wrong-labels-file-types-described-important-0-4-0-9000">SIA: large states were missing, wrong labels, 14 file types described (important)<a class="anchor" aria-label="anchor" href="#sia-large-states-were-missing-wrong-labels-file-types-described-important-0-4-0-9000"></a></h3>
 <ul><li>
 <code><a href="../reference/sia_data.html">sia_data()</a></code> could not read the files that DATASUS splits in parts (<code>PASP2401a.dbc</code>, <code>PASP2401b.dbc</code>…). It returned nothing for PA of SP since December 2011, of MG and RJ since January 2021, of RS since September 2025 and of PR from March to May 2026, with only a “failed to download” warning when other states were asked too: national totals made with it lack these states. For BI of MG, RJ and SP from May 2023 to February 2024 it returned an older edition with fewer rows (MG 2024-02: 4,749,284 instead of 5,517,819), and from March 2024 on, nothing. The parts are now read together, and a month is never returned with a part missing.</li>

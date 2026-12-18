@@ -12,7 +12,7 @@ registry, vaccination data, and primary care coverage:
 | SIM | [`sim_data()`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md) | Declaracao de Obito (DO), fetal and non-fetal | Annual/UF | 1979–2024 (+ preliminary) |
 | SINASC | [`sinasc_data()`](https://sidneybissoli.github.io/healthbR/reference/sinasc_data.md) | Declaracao de Nascido Vivo (DN) | Annual/UF | 1994–2024 (+ preliminary) |
 | SIH | [`sih_data()`](https://sidneybissoli.github.io/healthbR/reference/sih_data.md) | AIH (Autorizacao de Internacao Hospitalar) | Monthly/UF | 1992–2024 (R2 mirror; FTP from 2008) |
-| SIA | [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md) | BPA / APAC / RAAS | Monthly/type/UF | 2008–2026 |
+| SIA | [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md) | BPA / APAC / RAAS | Monthly/type/UF | 1994–2026 (PA only before 2008) |
 | SINAN | [`sinan_data()`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md) | Ficha de Notificacao | Annual/National | 2007–2024 |
 | CNES | [`cnes_data()`](https://sidneybissoli.github.io/healthbR/reference/cnes_data.md) | Cadastro de Estabelecimentos | Monthly/type/UF | 2005–2026 |
 | SI-PNI | [`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md) | PNI (doses, cobertura, microdados) | Annual/UF | 1994–2025 |

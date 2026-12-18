@@ -38,7 +38,8 @@ sia_info()
 #> ── Dados disponíveis ──
 #> 
 #> • `sia_data()`: Microdados de produção ambulatorial
-#>   Anos definitivos: 2008–2024
+#>   Anos definitivos: 1994–2024
+#>   (de julho de 1994 a 2007, só PA e com outras colunas)
 #>   Anos preliminares: 2025 and 2026
 #> • `sia_variables()`: Lista de variáveis disponíveis
 #> • `sia_dictionary()`: Dicionário completo com categorias
@@ -63,7 +64,7 @@ sia_info()
 #> SAD RAAS Atenção Domiciliar — de abril de 2012 a outubro de 2018
 #> PS RAAS Psicossocial — CAPS, desde novembro de 2012
 #> 
-#> ── Variáveis-chave (PA) ──
+#> ── Variáveis-chave (PA, desde 2008) ──
 #> 
 #> PA_PROC_ID Procedimento (código SIGTAP)
 #> PA_CIDPRI Diagnóstico principal (CID-10)

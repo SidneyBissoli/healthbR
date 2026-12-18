@@ -33,7 +33,7 @@ sia_data(
 - type:
 
   Character. File type to download. Default: `"PA"` (outpatient
-  production). See
+  production), the only one before 2008. See
   [`sia_info()`](https://sidneybissoli.github.io/healthbR/reference/sia_info.md)
   for all 14 types.
 
@@ -58,7 +58,8 @@ sia_data(
 
   Character. SIGTAP procedure code pattern(s) to filter by: `PA_PROC_ID`
   in types PA, PS and SAD, `PROC_ID` in BI and the main procedure
-  `AP_PRIPAL` in the APAC types. Supports partial matching (prefix). If
+  `AP_PRIPAL` in the APAC types. Supports partial matching (prefix).
+  Until 2007 the codes are not SIGTAP: see the section on 1994-2007. If
   NULL (default), returns all procedures. Example: `"0301"`
   (consultations).
 
@@ -67,9 +68,11 @@ sia_data(
   Character. CID-10 code pattern(s) to filter by principal diagnosis:
   `PA_CIDPRI` in type PA, `CIDPRI` in BI, PS and SAD, `AP_CIDPRI` in
   types AD, AM, AN, AQ and AR. An error in types AB, ABO, ACF, AMP and
-  ATD, in which DATASUS does not fill the diagnosis. Supports partial
-  matching (prefix). If NULL (default), returns all diagnoses. Example:
-  `"J"` (respiratory diseases).
+  ATD, in which DATASUS does not fill the diagnosis, and before July
+  1999, when the files do not have it. Until October 1999 it is missing
+  in most states, with a warning. Supports partial matching (prefix). If
+  NULL (default), returns all diagnoses. Example: `"J"` (respiratory
+  diseases).
 
 - parse:
 
@@ -135,6 +138,52 @@ exists for every state and month. Use
 [`sia_info()`](https://sidneybissoli.github.io/healthbR/reference/sia_info.md)
 to see all types.
 
+### July 1994 to December 2007
+
+Before 2008 DATASUS publishes type PA only, in another layout, returned
+with its own column names: use `sia_variables(year = 2007)` and
+`sia_dictionary(year = 2007)`. What changes:
+
+- The procedure is `PA_CODPRO`, in tables older than SIGTAP: 3 digits
+  until October 1999 and 7 digits after it. `procedure` filters by it
+  and cannot mix years before and after 2008. The labels are in
+  `sia_dictionary("PA_CODPRO", year = 2007)`.
+
+- There is no sex, race, exact age or municipality of residence. The age
+  group is in `PA_FXETAR` from November 1999 on and, before it, in part
+  of the codes of `PA_TIPATE`.
+
+- Diagnoses (CID-10) are in APAC records only. The columns start in July
+  1999 and are filled in every state from November 1999 on.
+
+- `PA_MORFOL` has the morphology of the tumor until December 2006. From
+  July 2007 on it has a few CID-10 codes instead.
+
+- In 2006 many states have `"A"` (APAC) in `PA_DOCORIG` for BPA records
+  too. The records of APAC are the ones with a number, not zeros, in
+  `PA_NUMAPA`.
+
+- The facility (`PA_CODUNI`) has a code of the SIA until July 2003 and
+  then the CNES without its last digit (6 digits, not 7). Compare it
+  with the first 6 digits of the CNES.
+
+- The months are `PA_DATPR` (processing) and `PA_DATREF` (care),
+  returned as AAAAMM in every year; the files until October 1999 have
+  the year in two digits.
+
+- Columns with the same name can have other codes: `PA_CONDIC`,
+  `PA_TIPPRE` and `PA_DOCORIG`, for example.
+
+- The type of management (`PA_CONDIC`) is missing in 13 files of SP and
+  RR, from 1995 to 1997.
+
+A few rows have codes or dates with typing errors, kept as they are in
+the files. In July 1994 `PA_INDICA` also has codes 1, 2 and 3, without a
+table, in rows with nothing approved. Every value is in reais, the
+currency introduced in the first month of the series. The APAC files of
+2001 to 2007, with one row per patient, are in another folder of the FTP
+and are not read.
+
 ### Files split in parts
 
 DATASUS splits the largest files: PA of SP since December 2011, of MG
@@ -155,7 +204,11 @@ next call; after it, the cache is used.
 Sum `PA_QTDAPR` (approved) or `PA_QTDPRO` (presented) for quantities and
 `PA_VALAPR` or `PA_VALPRO` for values: rows are not procedures. The
 month is the one of processing (`PA_MVM`), not the one of care
-(`PA_CMP`).
+(`PA_CMP`). The same four columns exist since 1994, with the month in
+`PA_DATPR`: group by it, because a few files of 1995 also have rows
+processed in other months. In three of the files checked (MS 2001-05, MT
+2002-03 and PB 2002-03) TabNet counts up to 8% more basic care
+procedures than the public file has.
 
 ### Columns put back in place
 
@@ -232,6 +285,9 @@ sia_data(year = 2022, month = 1, uf = "AC",
 
 # different file type (APAC Medicamentos)
 med <- sia_data(year = 2022, month = 1, uf = "AC", type = "AM")
+
+# before 2008 the columns and the procedure codes are others
+old <- sia_data(year = 2000, month = 1, uf = "AC", procedure = "0201")
 
 # a large state: query the cached parquet instead of loading it
 sp <- sia_data(year = 2024, month = 1, uf = "SP", lazy = TRUE)

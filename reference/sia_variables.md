@@ -6,7 +6,7 @@ descriptions and value types.
 ## Usage
 
 ``` r
-sia_variables(type = "PA", search = NULL)
+sia_variables(type = "PA", search = NULL, year = NULL)
 ```
 
 ## Arguments
@@ -21,6 +21,12 @@ sia_variables(type = "PA", search = NULL)
 
   Character. Optional search term to filter variables by name or
   description. Case-insensitive and accent-insensitive.
+
+- year:
+
+  Integer. A year of the files to describe. The PA files until 2007 have
+  other columns: use `year = 2007` (or any year from 1994) to list them.
+  If NULL (default), describes the files from 2008 on.
 
 ## Value
 
@@ -54,6 +60,21 @@ sia_variables()
 #>  9 PA_TIPPRE Tipo de prestador (preenchido até 2015; depois, 00: … char… estabe…
 #> 10 PA_MN_IND Estabelecimento mantido ou individual (M/I)           char… estabe…
 #> # ℹ 52 more rows
+sia_variables(year = 2000)
+#> # A tibble: 28 × 4
+#>    variable   description                                          type  section
+#>    <chr>      <chr>                                                <chr> <chr>  
+#>  1 PA_CONDIC  Tipo de gestão do estado ou município (falta em 13 … char… gestao 
+#>  2 PA_GESTAO  Gestor: município (IBGE 6 dígitos), ou UF9999 se a … char… gestao 
+#>  3 PA_CODUNI  Código do estabelecimento: do SIA até 2003-07; desd… char… estabe…
+#>  4 PA_DATREF  Mês de realização do procedimento (AAAAMM)           date… tempor…
+#>  5 PA_CODPRO  Código do procedimento, anterior ao SIGTAP: 3 dígit… char… proced…
+#>  6 PA_DOCORIG Instrumento de registro (B=BPA, A=APAC; em 2006 mui… char… proced…
+#>  7 PA_CODESP  Atividade profissional                               char… proced…
+#>  8 PA_TIPPRO  Tipo de atendimento                                  char… proced…
+#>  9 PA_TIPATE  Grupo de atendimento (até 1999-10, também a faixa e… char… pacien…
+#> 10 PA_FXETAR  Faixa etária do paciente (desde 1999-11)             char… pacien…
+#> # ℹ 18 more rows
 sia_variables(search = "sexo")
 #> # A tibble: 1 × 4
 #>   variable description                                             type  section

@@ -6,7 +6,7 @@ of a SIA file type, from the code tables DATASUS publishes for TabWin.
 ## Usage
 
 ``` r
-sia_dictionary(variable = NULL, type = "PA")
+sia_dictionary(variable = NULL, type = "PA", year = NULL)
 ```
 
 ## Arguments
@@ -22,6 +22,12 @@ sia_dictionary(variable = NULL, type = "PA")
   [`sia_info()`](https://sidneybissoli.github.io/healthbR/reference/sia_info.md).
   Default: `"PA"`.
 
+- year:
+
+  Integer. A year of the files. The same column can have other codes in
+  the PA files until 2007: use `year = 2007` (or any year from 1994) for
+  them. If NULL (default), describes the files from 2008 on.
+
 ## Value
 
 A tibble with columns: variable, description, code, label.
@@ -32,10 +38,11 @@ Three codes are only unique together with another column, and the
 dictionary lists them joined: `PA_SUBFIN` as `PA_TPFIN` followed by
 `PA_SUBFIN` (`TPFIN` and `SUBFIN` in type `"BI"`), `PA_CODOCO` as
 `PA_CODOCO` followed by `PA_FLQT`, and `PA_CLASS_S` (types `"SAD"` and
-`"PS"`) as `PA_SRV` followed by `PA_CLASS_S`. Procedures (SIGTAP),
-diagnoses (CID-10), occupations (CBO) and municipalities are not
-included. The table of indigenous ethnic groups stops at code 0264;
-newer codes have no label.
+`"PS"`) as `PA_SRV` followed by `PA_CLASS_S`. Procedures from 2008 on
+(SIGTAP), diagnoses (CID-10), occupations (CBO) and municipalities are
+not included. The procedures until 2007 are (`PA_CODPRO`), because their
+codes have no other public table. The table of indigenous ethnic groups
+stops at code 0264; newer codes have no label.
 
 ## See also
 
@@ -82,4 +89,19 @@ sia_dictionary("AR_FINALI", type = "AR")
 #> 4 AR_FINALI Finalidade do tratamento 4     Paliativa       
 #> 5 AR_FINALI Finalidade do tratamento 5     Prévia          
 #> 6 AR_FINALI Finalidade do tratamento 6     Anti-hemorrágica
+sia_dictionary("PA_TIPPRO", year = 2000)
+#> # A tibble: 11 × 4
+#>    variable  description         code  label                                    
+#>    <chr>     <chr>               <chr> <chr>                                    
+#>  1 PA_TIPPRO Tipo de atendimento 00    Não exigido                              
+#>  2 PA_TIPPRO Tipo de atendimento 01    Urgência ou emergência (consulta ou proc…
+#>  3 PA_TIPPRO Tipo de atendimento 02    Primeira consulta                        
+#>  4 PA_TIPPRO Tipo de atendimento 03    Consulta subsequente                     
+#>  5 PA_TIPPRO Tipo de atendimento 04    Urgência ou emergência com referência pa…
+#>  6 PA_TIPPRO Tipo de atendimento 05    Consulta com referência para outra unida…
+#>  7 PA_TIPPRO Tipo de atendimento 06    Vacinação de rotina                      
+#>  8 PA_TIPPRO Tipo de atendimento 07    Vacinação de bloqueio (surto)            
+#>  9 PA_TIPPRO Tipo de atendimento 08    Vacinação de campanha                    
+#> 10 PA_TIPPRO Tipo de atendimento 09    Primeira consulta anual com referência p…
+#> 11 PA_TIPPRO Tipo de atendimento 10    Consulta subsequente anual com referênci…
 ```

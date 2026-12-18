@@ -7,13 +7,13 @@ outpatient procedures performed in the Brazilian public health system
 (SUS), including consultations, exams, and high-complexity procedures.
 It is managed by the Ministry of Health through DATASUS.
 
-| Feature     | Details                                 |
-|-------------|-----------------------------------------|
-| Coverage    | Per state (UF), all 27 states           |
-| Years       | 2008–2026                               |
-| Granularity | Monthly, by type and UF                 |
-| Unit        | One row per outpatient procedure record |
-| Format      | .dbc files from DATASUS FTP             |
+| Feature     | Details                                   |
+|-------------|-------------------------------------------|
+| Coverage    | Per state (UF), all 27 states             |
+| Years       | July 1994–2026 (type PA only before 2008) |
+| Granularity | Monthly, by type and UF                   |
+| Unit        | One row per outpatient procedure record   |
+| Format      | .dbc files from DATASUS FTP               |
 
 ## Getting started
 
@@ -153,6 +153,41 @@ so the filter is an error in them.
 \
 `# variables for a specific type`\
 [`sia_variables`](https://sidneybissoli.github.io/healthbR/reference/sia_variables.md)`(``type ``=`` ``"AM"``)`
+
+## July 1994 to December 2007
+
+Before 2008 DATASUS publishes type PA only, in another layout. The files
+are returned with their own columns and codes, which `year` describes:
+
+\
+[`sia_variables`](https://sidneybissoli.github.io/healthbR/reference/sia_variables.md)`(``year ``=`` ``2007``)`\
+[`sia_dictionary`](https://sidneybissoli.github.io/healthbR/reference/sia_dictionary.md)`(``"PA_TIPPRO"``, year ``=`` ``2007``)`\
+\
+`# labels of the procedures: 3 digits until October 1999, 7 digits after it`\
+[`sia_dictionary`](https://sidneybissoli.github.io/healthbR/reference/sia_dictionary.md)`(``"PA_CODPRO"``, year ``=`` ``2007``)`\
+\
+`# basic medical care (codes older than SIGTAP)`\
+`old`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(``year ``=`` ``2000``, month ``=`` ``1``, uf ``=`` ``"AC"``, procedure ``=`` ``"0201"``)`
+
+The quantities and values have the same names in the whole series, so
+totals can cross 2008:
+
+\
+`series`` ``<-`` `[`sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)`(`\
+`  year ``=`` ``2006``:``2009``,`\
+`  uf ``=`` ``"AC"``,`\
+`  vars ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"PA_QTDAPR"``, ``"PA_VALAPR"``)`\
+`)`\
+\
+`series`` ``|>`\
+`  `[`group_by`](https://dplyr.tidyverse.org/reference/group_by.html)`(``year``)`` ``|>`\
+`  `[`summarise`](https://dplyr.tidyverse.org/reference/summarise.html)`(``approved ``=`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``PA_QTDAPR``)``, value ``=`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``PA_VALAPR``)``)`
+
+There is no sex, race or residence before 2008, and the facility code
+has 6 digits: from August 2003 on it is the CNES without its last digit.
+See
+[`?sia_data`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md)
+for the other differences.
 
 ## Counting like TabNet
 
