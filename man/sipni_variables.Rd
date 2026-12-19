@@ -15,12 +15,8 @@ individual-level microdata (2020+).}
 \item{search}{Character. Optional search term to filter variables by
 name or description. Case-insensitive and accent-insensitive.}
 
-\item{source}{Character. Which source's column set to list for
-\code{type = "API"}: \code{"r2"} (default; 56 fields from the
-Ministry's JSON exports, served by the R2 mirror) or \code{"datasus"}
-(the OpenDataSUS CSV exports: the same 56 fields, seven of them with
-another name, such as \code{ds_nome} for \code{ds_vacina}). Ignored for DPNI/CPNI
-(identical in both sources).}
+\item{source}{Character. \code{"r2"} (default) or \code{"datasus"}. Both
+sources have the same columns, so the result is the same.}
 }
 \value{
 A tibble with columns: variable, description, type, section.

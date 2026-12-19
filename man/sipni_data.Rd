@@ -88,21 +88,16 @@ Attributes: \code{healthbr_source} (which source served each era) and,
 for R2 reads, \code{healthbr_provenance} (per-partition processing
 timestamp and Ministry source URL from the mirror manifests).
 
-\strong{Output differs by year range -- and, for 2020+, by source:}
+\strong{Output differs by year range, not by source:}
 \itemize{
 \item \strong{1994--2019 (aggregated)}: DPNI (12 columns; 7 until
 2003) or CPNI (7 columns; 9 until 2012). Identical for both
 sources.
-\item \strong{2020+ via R2 (default)}: 56 fields from the Ministry's JSON
-exports (\code{dt_vacina}, \code{ds_vacina},
-\code{sg_uf_paciente}, ...). Use \code{sipni_variables(type =
-      "API", source = "r2")} to see the list.
-\item \strong{2020+ via DATASUS CSV}: the same 56 fields, seven of them
-with another name (\code{ds_nome} for \code{ds_vacina},
-\code{ds_tipo_dose} for \code{ds_dose_vacina}, ...). Use
-\code{sipni_variables(type = "API", source = "datasus")}.
+\item \strong{2020+ (microdata)}: 56 columns (\code{dt_vacina},
+\code{ds_nome}, \code{sg_uf_paciente}, ...). Use
+\code{sipni_variables(type = "API")} to see the list.
 }
-Each source returns its columns exactly as published by the Ministry;
+Columns are returned exactly as published by the Ministry;
 healthbR does not rename or remap them.
 }
 \description{
@@ -171,6 +166,31 @@ mirror copies, has 5.9 million doses and the CSV has 32.7 million: use
 JSON 13.3 million: use the mirror. The function warns when it reads the
 incomplete one, until the Ministry republishes it.
 
+\strong{Three months incomplete in both sources.} August 2021 has about 60\% of
+the doses, and June and December 2020 about half. The function warns when it
+reads them.
+
+\strong{Agreement with the official tabulations.} Checked in December 2026,
+incomplete months aside.
+\itemize{
+\item \emph{From 2021 on}, the doses by month of the Ministry's
+vaccination panel are matched to within about 2\\%, except in the
+current month, which the panel updates daily. The panel leaves out doses
+copied from a vaccination card (\code{co_origem_registro == "01"}) and
+has routine vaccines only from 2023 on. The microdata have slightly more
+doses because some are recorded twice: one row per
+\code{co_paciente}, \code{co_vacina} and \code{co_dose_vacina} in the
+month gave the panel's count to within 0.03\\% in three of the four
+states checked.
+\item \emph{Routine vaccines in 2020 to 2022} do not match TabNet.
+Without influenza and card copies, the months of 2020 have 77\\% to
+101\\% of its doses, and those of 2021 and 2022 have 87\\% to 106\\%.
+TabNet has little influenza in these years: 0.8 million doses in 2021,
+against 11.6 million in the microdata.
+By year, the microdata have 140\\% to 145\\% of its hepatitis B doses and
+41\\% to 44\\% of its BCG doses, for reasons not known.
+}
+
 \strong{Lazy evaluation with R2:} with \code{lazy = TRUE} and the default
 source, the function returns the remote arrow dataset itself -- dplyr
 verbs are pushed down and only the touched partitions are transferred.
@@ -198,7 +218,7 @@ ac_api <- sipni_data(year = 2024, uf = "AC", month = 1)
 
 # API: select specific variables
 sipni_data(year = 2024, uf = "AC", month = 1,
-           vars = c("ds_vacina", "tp_sexo_paciente", "dt_vacina"))
+           vars = c("ds_nome", "tp_sexo_paciente", "dt_vacina"))
 \dontshow{\}) # examplesIf}
 }
 \seealso{

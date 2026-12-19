@@ -82,7 +82,7 @@ test_that("sipni_variables_microdados has expected key variables and types", {
   expect_true(all(
     c(
       "dt_vacina",
-      "ds_vacina",
+      "ds_nome",
       "co_vacina",
       "sg_uf_paciente",
       "tp_sexo_paciente",
@@ -93,18 +93,16 @@ test_that("sipni_variables_microdados has expected key variables and types", {
   ))
   expect_equal(v$type[v$variable == "dt_vacina"], "date")
   expect_equal(v$type[v$variable == "nu_idade_paciente"], "integer")
-  expect_equal(v$type[v$variable == "ds_vacina"], "character")
+  expect_equal(v$type[v$variable == "ds_nome"], "character")
 })
 
-test_that("sipni_variables selects the column set by source", {
+test_that("the microdata have the same variables in both sources", {
   r2 <- sipni_variables(type = "API")
-  csv <- sipni_variables(type = "API", source = "datasus")
-  expect_equal(nrow(r2), 56)
-  expect_true("dt_vacina" %in% r2$variable)
-  expect_true("ds_nome" %in% csv$variable)
-  expect_false("ds_nome" %in% r2$variable)
-  expect_equal(sum(csv$variable != r2$variable), 7)
-  expect_equal(csv$type, r2$type)
+  expect_identical(sipni_variables(type = "API", source = "datasus"), r2)
+  # names of the Ministry's PDF dictionary that no file has
+  pdf <- c("sg_vacina", "ds_vacina", "ds_dose_vacina")
+  expect_false(any(pdf %in% r2$variable))
+  expect_warning(.sipni_validate_vars("ds_vacina", "API"), "not in known")
 })
 
 
@@ -652,6 +650,32 @@ test_that("an incomplete month warns in its source until republished", {
   # source unreachable: the file is taken to be the same
   live <- NULL
   expect_warning(.sipni_warn_caveats(params(10L), ftp, csv), "incomplete")
+})
+
+test_that("a month short in both exports warns in both sources", {
+  params <- function(year, month) {
+    list(api_years = year, month_vals = month)
+  }
+  s <- sipni_short_months
+  live <- s$csv_etag[3]
+  local_mocked_bindings(.sipni_csv_source_etag = function(...) live)
+
+  for (i in seq_len(nrow(s))) {
+    etags <- stats::setNames(
+      s$json_etag[i],
+      sprintf("%d-%02d", s$year[i], s$month[i])
+    )
+    p <- params(s$year[i], s$month[i])
+    expect_warning(.sipni_warn_incomplete(p, "r2", etags), "both sources")
+    etags[] <- "republished"
+    expect_no_warning(.sipni_warn_incomplete(p, "r2", etags))
+  }
+  aug <- params(2021L, 8L)
+  expect_warning(.sipni_warn_incomplete(aug, "datasus"), "2021-08.*60%")
+  live <- "republished"
+  expect_no_warning(.sipni_warn_incomplete(aug, "datasus"))
+  expect_no_warning(.sipni_warn_incomplete(aug, NA_character_))
+  expect_no_warning(.sipni_warn_incomplete(params(2021L, 7L), "r2"))
 })
 
 test_that("lazy queries on the mirror carry the same warnings", {

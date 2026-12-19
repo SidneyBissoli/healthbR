@@ -9,10 +9,9 @@
 # All values are byte-identical to the source files; every Parquet carries a
 # `healthbr` provenance record and each dataset has a manifest.json.
 #
-# NOTE: the 2020+ microdata on R2 comes from the Ministry's JSON exports
-# (56 fields, names like `dt_vacina`, `ds_vacina`), NOT from the CSV exports
-# `source = "datasus"` reads (same 56 fields, seven with another name).
-# Each source returns its own column set, exactly as published.
+# NOTE: the 2020+ microdata on R2 comes from the Ministry's JSON exports, NOT
+# from the CSV exports that `source = "datasus"` reads. Both have the same 56
+# fields.
 
 # ============================================================================
 # constants
