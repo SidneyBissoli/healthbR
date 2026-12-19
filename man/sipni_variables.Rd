@@ -18,7 +18,8 @@ name or description. Case-insensitive and accent-insensitive.}
 \item{source}{Character. Which source's column set to list for
 \code{type = "API"}: \code{"r2"} (default; 56 fields from the
 Ministry's JSON exports, served by the R2 mirror) or \code{"datasus"}
-(~47 fields of the OpenDataSUS CSV exports). Ignored for DPNI/CPNI
+(the OpenDataSUS CSV exports: the same 56 fields, seven of them with
+another name, such as \code{ds_nome} for \code{ds_vacina}). Ignored for DPNI/CPNI
 (identical in both sources).}
 }
 \value{

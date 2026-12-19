@@ -44,7 +44,7 @@ The package currently supports **16 data sources** organized in three groups:
 | SIA | Outpatient procedures (14 file types; PA only before 2008) | Monthly/UF | 1994--2026 |
 | SINAN | Notifiable diseases (57 diseases) | Annual/National | 1999--2026 |
 | CNES | Health facility registry (13 file types) | Monthly/UF | 2005--2024 |
-| SI-PNI | Vaccination (aggregated FTP + microdata API) | Annual/UF | 1994--2025 |
+| SI-PNI | Vaccination (aggregates + microdata from 2020) | Annual or Monthly/UF | 1994--2026 |
 | SISAB | Primary care coverage indicators (REST API) | Monthly | 2007--present |
 
 **Regulatory agencies**

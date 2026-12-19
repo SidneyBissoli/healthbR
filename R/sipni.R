@@ -263,10 +263,34 @@
 }
 
 
+#' ETag of a national CSV at the Ministry, read once per session
+#' @return Character, or NULL if the source is unreachable.
+#' @noRd
+.sipni_csv_source_etag <- function(year, month) {
+  url <- .sipni_csv_build_url(year, month)
+  key <- stringr::str_c("etag:", url)
+  if (is.null(.r2_env[[key]])) {
+    .r2_env[[key]] <- .r2_head_etag(url)
+  }
+  .r2_env[[key]]
+}
+
+
 #' Check partitioned cache for SI-PNI CSV data
+#'
+#' A month the Ministry republished after it was cached counts as not found.
+#' @param etag Character or NULL. Current ETag of the source file; NULL
+#'   accepts whatever is cached.
 #' @return Cached tibble or NULL if not found.
 #' @noRd
-.sipni_csv_check_cache <- function(uf, year, month, cache, cache_dir) {
+.sipni_csv_check_cache <- function(
+  uf,
+  year,
+  month,
+  cache,
+  cache_dir,
+  etag = NULL
+) {
   dataset_name <- "sipni_csv_data"
   target_year <- as.integer(year)
   target_month <- as.integer(month)
@@ -275,6 +299,14 @@
     !isTRUE(cache) ||
       !.has_arrow() ||
       !.has_partitioned_cache(cache_dir, dataset_name)
+  ) {
+    return(NULL)
+  }
+
+  keys <- list(uf_source = uf, year = target_year, month = target_month)
+  if (
+    !dir.exists(.cache_partition_path(cache_dir, dataset_name, keys)) ||
+      !.cache_matches_source(cache_dir, dataset_name, keys, etag)
   ) {
     return(NULL)
   }
@@ -792,7 +824,8 @@
   cache_dir <- .sipni_cache_dir(cache_dir)
 
   # 1. check partitioned cache first (preferred path)
-  cached <- .sipni_csv_check_cache(uf, year, month, cache, cache_dir)
+  etag <- if (isTRUE(cache)) .sipni_csv_source_etag(year, month) else NULL
+  cached <- .sipni_csv_check_cache(uf, year, month, cache, cache_dir, etag)
   if (!is.null(cached)) {
     return(cached)
   }
@@ -808,7 +841,29 @@
   on.exit(unlink(zip_info$temp_dir, recursive = TRUE), add = TRUE)
 
   # 3. stream the CSV (arrow: all UFs into the cache; readr: requested UF only)
-  .sipni_csv_ingest(zip_info$csv_path, uf, year, month, cache, cache_dir)
+  result <- .sipni_csv_ingest(
+    zip_info$csv_path,
+    uf,
+    year,
+    month,
+    cache,
+    cache_dir
+  )
+  if (isTRUE(cache)) {
+    for (u in sipni_uf_list) {
+      .cache_stamp(
+        cache_dir,
+        "sipni_csv_data",
+        list(
+          uf_source = u,
+          year = as.integer(year),
+          month = as.integer(month)
+        ),
+        etag
+      )
+    }
+  }
+  result
 }
 
 
@@ -820,7 +875,8 @@
   cached_results <- list()
 
   for (m in months) {
-    cached <- .sipni_csv_check_cache(uf, year, m, cache, cache_dir)
+    etag <- if (isTRUE(cache)) .sipni_csv_source_etag(year, m) else NULL
+    cached <- .sipni_csv_check_cache(uf, year, m, cache, cache_dir, etag)
     if (!is.null(cached)) {
       cached_results <- c(cached_results, list(cached))
     } else {
@@ -1056,7 +1112,7 @@ sipni_info <- function() {
     "*" = "R2 healthbr-data (padr\u00e3o): Parquet id\u00eantico \u00e0 fonte, s\u00e9rie completa",
     "*" = "FTP DATASUS (1994\u20132019): Dados agregados (DPNI/CPNI) em .DBF",
     "*" = "OpenDataSUS CSV (2020+): Microdados individuais (1 linha por dose);",
-    " " = "  em 2026 o Minist\u00e9rio removeu 2020\u20132025 da fonte \u2014 use o espelho R2"
+    " " = "  arquivo nacional por m\u00eas, de 1 a 2 GB"
   ))
 
   cli::cli_h2("Dados dispon\u00edveis")
@@ -1081,7 +1137,9 @@ sipni_info <- function() {
     "  DOSE       Tipo de dose (1\u00aa, 2\u00aa, Refor\u00e7o, etc.)"
   )
   cli::cli_text("  FX_ETARIA  Faixa et\u00e1ria")
-  cli::cli_text("  MUNIC      Munic\u00edpio (IBGE 6 d\u00edgitos)")
+  cli::cli_text(
+    "  MUNIC      Munic\u00edpio (IBGE; 7 d\u00edgitos at\u00e9 2012, 6 depois)"
+  )
 
   cli::cli_h2("Vari\u00e1veis-chave (microdados 2020+, R2)")
   cli::cli_text("  ds_vacina          Nome da vacina")
@@ -1134,7 +1192,8 @@ sipni_info <- function() {
 #' @param source Character. Which source's column set to list for
 #'   \code{type = "API"}: \code{"r2"} (default; 56 fields from the
 #'   Ministry's JSON exports, served by the R2 mirror) or \code{"datasus"}
-#'   (~47 fields of the OpenDataSUS CSV exports). Ignored for DPNI/CPNI
+#'   (the OpenDataSUS CSV exports: the same 56 fields, seven of them with
+#'   another name, such as \code{ds_nome} for \code{ds_vacina}). Ignored for DPNI/CPNI
 #'   (identical in both sources).
 #'
 #' @return A tibble with columns: variable, description, type, section.
@@ -1249,7 +1308,9 @@ sipni_dictionary <- function(
   result <- NULL
   if ("r2" %in% sources && .has_arrow()) {
     result <- tryCatch(
-      .sipni_r2_dictionary(cache = cache, cache_dir = cache_dir),
+      .sipni_fix_dictionary(
+        .sipni_r2_dictionary(cache = cache, cache_dir = cache_dir)
+      ),
       error = function(e) NULL
     )
     if (is.null(result) && !"datasus" %in% sources) {
@@ -1385,6 +1446,31 @@ sipni_dictionary <- function(
     return(NULL)
   }
 
+  # a month republished since it was cached has to be downloaded again
+  combos <- expand.grid(
+    uf_source = target_ufs,
+    year = as.integer(api_years),
+    month = as.integer(month_vals %||% 1:12),
+    stringsAsFactors = FALSE
+  )
+  for (i in seq_len(nrow(combos))) {
+    keys <- as.list(combos[i, ])
+    cached <- dir.exists(
+      .cache_partition_path(cache_dir, "sipni_csv_data", keys)
+    )
+    if (
+      !cached ||
+        !.cache_matches_source(
+          cache_dir,
+          "sipni_csv_data",
+          keys,
+          .sipni_csv_source_etag(keys$year, keys$month)
+        )
+    ) {
+      return(NULL)
+    }
+  }
+
   csv_filters <- list(year = api_years, uf_source = target_ufs)
   if (!is.null(month_vals) && length(month_vals) < 12) {
     csv_filters$month <- as.integer(month_vals)
@@ -1423,6 +1509,7 @@ sipni_dictionary <- function(
     cache_dir_resolved
   )
   if (!is.null(ftp_ds) && length(params$api_years) == 0) {
+    .sipni_warn_lazy(params, "datasus")
     return(ftp_ds)
   }
 
@@ -1435,6 +1522,7 @@ sipni_dictionary <- function(
     cache_dir_resolved
   )
   if (!is.null(csv_ds) && length(params$ftp_years) == 0) {
+    .sipni_warn_lazy(params, "datasus")
     return(csv_ds)
   }
 
@@ -1769,6 +1857,118 @@ sipni_dictionary <- function(
 }
 
 
+#' Tell the user what the returned data cannot show by themselves
+#'
+#' Subtotal rows among the doses, states with no data in 1994-1996 and months
+#' whose file is incomplete at the Ministry.
+#' @param ftp,api Results of `.sipni_fetch_era()`.
+#' @param etags Result of `.sipni_r2_month_etags()` or NULL.
+#' @noRd
+.sipni_warn_caveats <- function(params, ftp, api, etags = NULL) {
+  .sipni_inform_no_data(params)
+
+  has_subtotals <- toupper(params$type) != "CPNI" &&
+    any(vapply(
+      ftp$results,
+      function(d) {
+        # from 2006 to 2011, except 2009, these rows have no quantity
+        all(c("IMUNO", "QT_DOSE") %in% names(d)) &&
+          any(
+            !is.na(d$QT_DOSE) &
+              (is.na(d$IMUNO) | d$IMUNO %in% sipni_subtotal_codes)
+          )
+      },
+      logical(1)
+    ))
+  if (has_subtotals) {
+    .sipni_warn_subtotals()
+  }
+
+  .sipni_warn_incomplete(params, api$source, etags)
+  invisible(NULL)
+}
+
+
+#' The same caveats for a lazy query, whose rows were not read yet
+#'
+#' What the files contain is known by year and month instead.
+#' @param source Source of the query, "r2" or "datasus".
+#' @inheritParams .sipni_warn_caveats
+#' @noRd
+.sipni_warn_lazy <- function(params, source, etags = NULL) {
+  .sipni_inform_no_data(params)
+  if (
+    toupper(params$type) != "CPNI" &&
+      any(params$ftp_years %in% sipni_subtotal_years)
+  ) {
+    .sipni_warn_subtotals()
+  }
+  .sipni_warn_incomplete(params, source, etags)
+  invisible(NULL)
+}
+
+
+#' Name the requested states with no data in 1994-1996
+#' @noRd
+.sipni_inform_no_data <- function(params) {
+  for (y in intersect(names(sipni_no_data_ufs), params$ftp_years)) {
+    ufs <- intersect(sipni_no_data_ufs[[y]], params$target_ufs)
+    if (length(ufs) > 0) {
+      cli::cli_inform(c(
+        "i" = "DATASUS has no SI-PNI data for {.val {ufs}} in {y}."
+      ))
+    }
+  }
+}
+
+
+#' Warn about subtotal rows among the doses
+#' @noRd
+.sipni_warn_subtotals <- function() {
+  cli::cli_warn(c(
+    "!" = "Some rows are subtotals that repeat doses counted in other rows.",
+    "i" = "They have no {.field IMUNO}, or a code not in {.code sipni_dictionary(\"IMUNO\", lookup = TRUE)}.",
+    "i" = "Remove them before adding up {.field QT_DOSE}: see Details in {.help sipni_data}."
+  ))
+}
+
+
+#' Warn about the months that are incomplete in the source being read
+#'
+#' The warning stops when the file at the source is no longer the one whose
+#' rows were counted. An unknown ETag (source unreachable) still warns.
+#' `etags` is evaluated only when a month of the list was requested.
+#' @inheritParams .sipni_warn_lazy
+#' @noRd
+.sipni_warn_incomplete <- function(params, source, etags = NULL) {
+  bad <- sipni_json_mismatch[
+    sipni_json_mismatch$incomplete %in%
+      source &
+      sipni_json_mismatch$year %in% params$api_years &
+      sipni_json_mismatch$month %in% params$month_vals,
+  ]
+  for (i in seq_len(nrow(bad))) {
+    m <- bad[i, ]
+    etag <- if (m$incomplete == "r2") {
+      .sipni_month_etag(etags, m$year, m$month)
+    } else {
+      .sipni_csv_source_etag(m$year, m$month)
+    }
+    if (!is.null(etag) && !is.na(etag) && !identical(etag, m$source_etag)) {
+      next
+    }
+    month <- sprintf("%d-%02d", m$year, m$month)
+    rows <- format(c(m$json_rows, m$csv_rows), big.mark = ",", trim = TRUE)
+    other <- setdiff(c("r2", "datasus"), m$incomplete)
+    cli::cli_warn(c(
+      "!" = "{month} is incomplete in {.code source = \"{m$incomplete}\"}.",
+      "i" = "The Ministry's JSON export, which the mirror copies, has {rows[1]} doses; its CSV export has {rows[2]}.",
+      "i" = "Use {.code source = \"{other}\"} for this month."
+    ))
+  }
+}
+
+
 #' Download SI-PNI Vaccination Data
 #'
 #' Downloads and returns vaccination data from SI-PNI. For years 1994--2019
@@ -1824,9 +2024,7 @@ sipni_dictionary <- function(
 #'   \code{"datasus"} (DATASUS FTP for 1994--2019, OpenDataSUS CSV for
 #'   2020+). The default \code{c("r2", "datasus")} tries the mirror first
 #'   and falls back to the official source automatically; pass a single
-#'   value to disable the fallback. Note: as of 2026 the Ministry removed
-#'   the 2020--2025 microdata files from OpenDataSUS, so those years are
-#'   only served by \code{"r2"}. The R2 backend requires the \pkg{arrow}
+#'   value to disable the fallback. The R2 backend requires the \pkg{arrow}
 #'   package.
 #' @param r2_credentials List or NULL. Credentials for the R2 backend. If
 #'   NULL (default), uses the public read-only token of the healthbr-data
@@ -1842,14 +2040,16 @@ sipni_dictionary <- function(
 #'
 #'   **Output differs by year range -- and, for 2020+, by source:**
 #'   \itemize{
-#'     \item **1994--2019 (aggregated)**: DPNI (12 vars) or CPNI (7 vars)
-#'       columns. Identical for both sources.
+#'     \item **1994--2019 (aggregated)**: DPNI (12 columns; 7 until
+#'       2003) or CPNI (7 columns; 9 until 2012). Identical for both
+#'       sources.
 #'     \item **2020+ via R2 (default)**: 56 fields from the Ministry's JSON
 #'       exports (\code{dt_vacina}, \code{ds_vacina},
 #'       \code{sg_uf_paciente}, ...). Use \code{sipni_variables(type =
 #'       "API", source = "r2")} to see the list.
-#'     \item **2020+ via DATASUS CSV**: ~47 fields with different names
-#'       (\code{data_vacina}, \code{descricao_vacina}, ...). Use
+#'     \item **2020+ via DATASUS CSV**: the same 56 fields, seven of them
+#'       with another name (\code{ds_nome} for \code{ds_vacina},
+#'       \code{ds_tipo_dose} for \code{ds_dose_vacina}, ...). Use
 #'       \code{sipni_variables(type = "API", source = "datasus")}.
 #'   }
 #'   Each source returns its columns exactly as published by the Ministry;
@@ -1860,7 +2060,30 @@ sipni_dictionary <- function(
 #' SI-PNI aggregated data (dose counts and coverage rates per municipality,
 #' vaccine, and age group). Two file types: DPNI (doses) and CPNI
 #' (coverage). Served from the R2 mirror as Parquet, or from DATASUS FTP
-#' as plain .DBF files.
+#' as plain .DBF files. The files have not changed since May 2019, so 2019
+#' stops in May, and TabNet has later corrections to 2017 and 2018.
+#'
+#' *Subtotals in the doses, 2004--2016.* Some rows do not count a vaccine but
+#' repeat doses of other rows, for the coverage calculation: \code{IMUNO} 73,
+#' 74, 75, 80, 95, 98, X150 to X160, XX or empty. They are in no DATASUS code
+#' table, and adding up \code{QT_DOSE} with them inflates the total by up to
+#' 69% (2016). Keep only the codes of the dictionary:
+#' \code{subset(x, IMUNO \%in\% sipni_dictionary("IMUNO", lookup = TRUE)$code)}.
+#' The result is the TabNet total of every state from 1994 to 2016 (two doses
+#' apart in Sergipe in 2008), except in 2004, 2005, 2009 and 2012, when TabNet
+#' also adds code 75, as "Ignorado".
+#' The rows are returned because they are in the files.
+#'
+#' *Coverage.* For more than one municipality use
+#' \code{100 * sum(QT_DOSE) / sum(POP)}, as TabNet does, and not the mean of
+#' \code{COBERT}.
+#'
+#' *Municipality codes.* \code{MUNIC} has seven digits until 2012 and six from
+#' 2013 on; use \code{substr(MUNIC, 1, 6)} to compare years.
+#'
+#' *States without data.* Twelve states sent nothing in 1994 (AL, AP, DF, MG,
+#' MS, PB, PR, RJ, RS, SE, SP, TO), three in 1995 (MG, MS, TO) and one in 1996
+#' (MG).
 #'
 #' **Microdata (2020+):**
 #' Individual-level microdata (one row per vaccination dose). The
@@ -1873,11 +2096,16 @@ sipni_dictionary <- function(
 #' \pkg{arrow} only the requested state is kept. Either way the file is
 #' never held whole in memory.
 #'
-#' **Availability note (2026):** the Ministry decommissioned the old
-#' OpenDataSUS host and removed the 2020--2025 files from the new one.
-#' The R2 mirror holds the complete series; use
-#' \code{\link{sipni_status}()} to see exactly which months are published
-#' and when they were processed.
+#' **Months are republished.** The Ministry rewrites the files of any month,
+#' old ones included. A cached month is compared with the source at each call
+#' and read again if it changed. \code{\link{sipni_status}()} shows which
+#' months the mirror has and when they were processed.
+#'
+#' **Two incomplete months.** In May 2025 the Ministry's JSON export, which the
+#' mirror copies, has 5.9 million doses and the CSV has 32.7 million: use
+#' \code{source = "datasus"}. In October 2025 the CSV has 10.0 million and the
+#' JSON 13.3 million: use the mirror. The function warns when it reads the
+#' incomplete one, until the Ministry republishes it.
 #'
 #' **Lazy evaluation with R2:** with \code{lazy = TRUE} and the default
 #' source, the function returns the remote arrow dataset itself -- dplyr
@@ -1910,8 +2138,7 @@ sipni_dictionary <- function(
 #'
 #' # API: select specific variables
 #' sipni_data(year = 2024, uf = "AC", month = 1,
-#'            vars = c("descricao_vacina", "tipo_sexo_paciente",
-#'                     "data_vacina"))
+#'            vars = c("ds_vacina", "tp_sexo_paciente", "dt_vacina"))
 sipni_data <- function(
   year,
   type = "DPNI",
@@ -1961,6 +2188,11 @@ sipni_data <- function(
       if (isTRUE(parse)) {
         cli::cli_inform("{.arg parse} is ignored when {.arg lazy} is TRUE.")
       }
+      .sipni_warn_lazy(
+        params,
+        "r2",
+        .sipni_r2_month_etags(.sipni_cache_dir(cache_dir), creds)
+      )
       return(ds)
     }
   }
@@ -1973,6 +2205,15 @@ sipni_data <- function(
   #    (aggregates 1994-2019; microdata 2020+)
   ftp <- .sipni_fetch_era("ftp", params, sources, cache, cache_dir, creds)
   api <- .sipni_fetch_era("api", params, sources, cache, cache_dir, creds)
+
+  .sipni_warn_caveats(
+    params,
+    ftp,
+    api,
+    if (identical(api$source, "r2")) {
+      .sipni_r2_month_etags(.sipni_cache_dir(cache_dir), creds)
+    }
+  )
 
   # 4. bind results (aggregates + microdata separately, then combine)
   combined <- .sipni_bind_results(ftp$results, api$results)

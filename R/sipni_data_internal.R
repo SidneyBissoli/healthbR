@@ -23,9 +23,8 @@ sipni_api_years <- 2020L:2026L
 #' SI-PNI OpenDataSUS CSV base URL (CKAN S3 bucket of dadosabertos.saude.gov.br)
 #'
 #' The previous host (arquivosdadosabertos.saude.gov.br) was decommissioned
-#' in 2026. Note: as of 2026-08 the Ministry only publishes the current
-#' year's CSVs here; 2020-2025 files were removed from the source and are
-#' available on the R2 mirror only.
+#' in 2026. The 2020-2025 files were missing from this one for some time and
+#' came back in August 2026; all months since January 2020 are published.
 #' @noRd
 sipni_csv_base_url <- "https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/PNI/csv"
 
@@ -144,7 +143,7 @@ sipni_variables_dpni <- tibble::tibble(
     "M\u00eas (01-12)",
     # localizacao
     "C\u00f3digo UF (IBGE 2 d\u00edgitos)",
-    "C\u00f3digo munic\u00edpio (IBGE 6 d\u00edgitos)",
+    "C\u00f3digo munic\u00edpio (IBGE; 7 d\u00edgitos at\u00e9 2012, 6 desde 2013)",
     # paciente
     "Faixa et\u00e1ria (codificada)",
     # vacinacao
@@ -198,8 +197,11 @@ sipni_variables_cpni <- tibble::tibble(
     # localizacao
     "UF",
     "MUNIC",
+    # paciente
+    "FX_ETARIA",
     # vacinacao
     "IMUNO",
+    "DOSE",
     "QT_DOSE",
     "POP",
     "COBERT"
@@ -209,9 +211,12 @@ sipni_variables_cpni <- tibble::tibble(
     "Ano de refer\u00eancia",
     # localizacao
     "C\u00f3digo UF (IBGE 2 d\u00edgitos)",
-    "C\u00f3digo munic\u00edpio (IBGE 6 d\u00edgitos)",
+    "C\u00f3digo munic\u00edpio (IBGE; 7 d\u00edgitos at\u00e9 2012, 6 desde 2013)",
+    # paciente
+    "Faixa et\u00e1ria (codificada; at\u00e9 2012)",
     # vacinacao
     "C\u00f3digo do imunobiol\u00f3gico",
+    "Tipo de dose (at\u00e9 2012)",
     "Quantidade de doses aplicadas",
     "Popula\u00e7\u00e3o alvo",
     "Cobertura vacinal (%)"
@@ -222,7 +227,10 @@ sipni_variables_cpni <- tibble::tibble(
     # localizacao
     "character",
     "character",
+    # paciente
+    "character",
     # vacinacao
+    "character",
     "character",
     "integer",
     "integer",
@@ -231,7 +239,8 @@ sipni_variables_cpni <- tibble::tibble(
   section = c(
     "temporal",
     rep("localizacao", 2),
-    rep("vacinacao", 4)
+    "paciente",
+    rep("vacinacao", 5)
   )
 )
 
@@ -240,193 +249,11 @@ sipni_variables_cpni <- tibble::tibble(
 # variables metadata (API type - individual-level microdata)
 # ============================================================================
 
-#' SI-PNI variables metadata tibble (API type - OpenDataSUS microdata)
-#' @noRd
-sipni_variables_api <- tibble::tibble(
-  variable = c(
-    # establishment
-    "sigla_uf_estabelecimento",
-    "nome_uf_estabelecimento",
-    "codigo_municipio_estabelecimento",
-    "nome_municipio_estabelecimento",
-    "codigo_cnes_estabelecimento",
-    "nome_razao_social_estabelecimento",
-    "nome_fantasia_estalecimento",
-    "codigo_tipo_estabelecimento",
-    "descricao_tipo_estabelecimento",
-    "codigo_natureza_estabelecimento",
-    "descricao_natureza_estabelecimento",
-    # patient
-    "codigo_paciente",
-    "tipo_sexo_paciente",
-    "numero_idade_paciente",
-    "codigo_raca_cor_paciente",
-    "nome_raca_cor_paciente",
-    "sigla_uf_paciente",
-    "nome_uf_paciente",
-    "codigo_municipio_paciente",
-    "nome_municipio_paciente",
-    "numero_cep_paciente",
-    "codigo_etnia_indigena_paciente",
-    "nome_etnia_indigena_paciente",
-    "codigo_pais_paciente",
-    "nome_pais_paciente",
-    "descricao_nacionalidade_paciente",
-    # vaccine
-    "codigo_vacina",
-    "sigla_vacina",
-    "descricao_vacina",
-    "codigo_dose_vacina",
-    "descricao_dose_vacina",
-    "codigo_lote_vacina",
-    "codigo_vacina_fabricante",
-    "descricao_vacina_fabricante",
-    "data_vacina",
-    # administration
-    "codigo_via_administracao",
-    "descricao_via_administracao",
-    "codigo_local_aplicacao",
-    "descricao_local_aplicacao",
-    # strategy
-    "codigo_estrategia_vacinacao",
-    "descricao_estrategia_vacinacao",
-    "codigo_vacina_grupo_atendimento",
-    "descricao_vacina_grupo_atendimento",
-    "codigo_vacina_categoria_atendimento",
-    "descricao_vacina_categoria_atendimento",
-    # maternal
-    "codigo_condicao_maternal",
-    "descricao_condicao_maternal"
-  ),
-  description = c(
-    # establishment
-    "Sigla UF do estabelecimento",
-    "Nome UF do estabelecimento",
-    "C\u00f3digo munic\u00edpio do estabelecimento (IBGE)",
-    "Nome munic\u00edpio do estabelecimento",
-    "C\u00f3digo CNES do estabelecimento",
-    "Raz\u00e3o social do estabelecimento",
-    "Nome fantasia do estabelecimento",
-    "C\u00f3digo tipo do estabelecimento",
-    "Descri\u00e7\u00e3o tipo do estabelecimento",
-    "C\u00f3digo natureza jur\u00eddica do estabelecimento",
-    "Descri\u00e7\u00e3o natureza jur\u00eddica do estabelecimento",
-    # patient
-    "C\u00f3digo anonimizado do paciente",
-    "Sexo do paciente (M/F)",
-    "Idade do paciente",
-    "C\u00f3digo ra\u00e7a/cor do paciente",
-    "Nome ra\u00e7a/cor do paciente",
-    "Sigla UF do paciente",
-    "Nome UF do paciente",
-    "C\u00f3digo munic\u00edpio do paciente (IBGE)",
-    "Nome munic\u00edpio do paciente",
-    "CEP do paciente",
-    "C\u00f3digo etnia ind\u00edgena do paciente",
-    "Nome etnia ind\u00edgena do paciente",
-    "C\u00f3digo pa\u00eds do paciente",
-    "Nome pa\u00eds do paciente",
-    "Descri\u00e7\u00e3o da nacionalidade do paciente",
-    # vaccine
-    "C\u00f3digo da vacina",
-    "Sigla da vacina",
-    "Descri\u00e7\u00e3o da vacina",
-    "C\u00f3digo da dose",
-    "Descri\u00e7\u00e3o da dose",
-    "C\u00f3digo do lote da vacina",
-    "C\u00f3digo do fabricante da vacina",
-    "Descri\u00e7\u00e3o do fabricante da vacina",
-    "Data da vacina\u00e7\u00e3o (AAAA-MM-DD)",
-    # administration
-    "C\u00f3digo via de administra\u00e7\u00e3o",
-    "Descri\u00e7\u00e3o via de administra\u00e7\u00e3o",
-    "C\u00f3digo local de aplica\u00e7\u00e3o",
-    "Descri\u00e7\u00e3o local de aplica\u00e7\u00e3o",
-    # strategy
-    "C\u00f3digo estrat\u00e9gia de vacina\u00e7\u00e3o",
-    "Descri\u00e7\u00e3o estrat\u00e9gia de vacina\u00e7\u00e3o",
-    "C\u00f3digo grupo de atendimento",
-    "Descri\u00e7\u00e3o grupo de atendimento",
-    "C\u00f3digo categoria de atendimento",
-    "Descri\u00e7\u00e3o categoria de atendimento",
-    # maternal
-    "C\u00f3digo condi\u00e7\u00e3o maternal",
-    "Descri\u00e7\u00e3o condi\u00e7\u00e3o maternal"
-  ),
-  type = c(
-    # establishment (11)
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    # patient (15)
-    "character",
-    "character",
-    "integer",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    # vaccine (9)
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "date",
-    # administration (4)
-    "character",
-    "character",
-    "character",
-    "character",
-    # strategy (6)
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    # maternal (2)
-    "character",
-    "character"
-  ),
-  section = c(
-    rep("estabelecimento", 11),
-    rep("paciente", 15),
-    rep("vacina", 9),
-    rep("administracao", 4),
-    rep("estrategia", 6),
-    rep("maternal", 2)
-  )
-)
-
-# ============================================================================
-# variables metadata (microdata via R2 mirror - JSON origin, 56 fields)
-# ============================================================================
-
 #' SI-PNI microdata variables (R2 backend, 2020+)
 #'
 #' The R2 mirror publishes the Ministry's JSON exports (56 fields, prefixes
-#' co_/no_/ds_/sg_/nu_/dt_/tp_/st_), which differ from the CSV export
-#' column names in `sipni_variables_api`. Reference: the Ministry's
+#' co_/no_/ds_/sg_/nu_/dt_/tp_/st_); seven of them have another name in the
+#' CSV exports (`sipni_csv_renamed`). Reference: the Ministry's
 #' Dicionario_tb_ria_rotina.pdf.
 #' @noRd
 sipni_variables_microdados <- tibble::tribble(
@@ -487,4 +314,142 @@ sipni_variables_microdados <- tibble::tribble(
   "no_uf_paciente"                  , "Nome UF de resid\u00eancia do paciente"                           , "character" , "paciente"        ,
   "no_uf_estabelecimento"           , "Nome UF do estabelecimento"                                       , "character" , "estabelecimento" ,
   "dt_deletado_rnds"                , "Data/hora de exclus\u00e3o do registro na RNDS"                   , "character" , "registro"
+)
+
+#' SI-PNI microdata variables (OpenDataSUS CSV, 2020+)
+#'
+#' The CSV exports have the same 56 fields as the JSON exports, in the same
+#' order; seven of them have another name. Checked in the header of the 84
+#' monthly files (2020-01 to 2026-12) in December 2026.
+#' @noRd
+sipni_csv_renamed <- c(
+  sg_vacina = "sg_imunobiologico",
+  ds_dose_vacina = "ds_tipo_dose",
+  ds_estrategia_vacinacao = "no_estrategia",
+  ds_vacina_grupo_atendimento = "no_grupo_atendimento",
+  co_vacina_categoria_atendimento = "co_categoria",
+  ds_vacina_categoria_atendimento = "ds_categoria",
+  ds_vacina = "ds_nome"
+)
+
+#' @noRd
+sipni_variables_api <- dplyr::mutate(
+  sipni_variables_microdados,
+  variable = dplyr::coalesce(
+    unname(sipni_csv_renamed[.data$variable]),
+    .data$variable
+  )
+)
+
+# ============================================================================
+# what the aggregated files have that the published tables do not explain
+# ============================================================================
+
+#' IMUNO codes of the dose files that are subtotals, not vaccines
+#'
+#' They are in no DATASUS code table and repeat doses counted in other rows.
+#' Without them (and without the rows with no IMUNO, 2013-2016) the files
+#' give the TabNet totals of every year and state from 1994 to 2016 (two
+#' doses apart in Sergipe in 2008), except
+#' 2004, 2005, 2009 and 2012, when TabNet adds code 75 as "Ignorado".
+#' @noRd
+sipni_subtotal_codes <- c(
+  "73",
+  "74",
+  "75",
+  "80",
+  "95",
+  "98",
+  stringr::str_c("X", 150:158),
+  "X160",
+  "XX"
+)
+
+#' Coverage codes missing from IMUNOCOB.DBF
+#'
+#' Labels of COBIMU.CNV (files until 2012), COBIMUNOW.CNV (2013 on) and the
+#' TabNet form (026, 046). Codes 002 and 076-079 mean something else in
+#' COBIMUNOW.CNV, but in the data they only occur until 2012.
+#' @noRd
+sipni_coverage_labels <- c(
+  "002" = "BCG",
+  "016" = "Poliomielite oral (VOP)",
+  "022" = "Influenza (campanha)",
+  "023" = "Dupla Viral (SR)",
+  "026" = "Tetravalente (DTP/Hib) (TETRA)",
+  "046" = "Varicela",
+  "050" = "Poliomielite oral (campanha 1\u00aa etapa) (VOP)",
+  "051" = "Poliomielite oral (campanha 2\u00aa etapa) (VOP)",
+  "056" = "Tr\u00edplice Viral (campanha) (SCR)",
+  "059" = "Meningococo C 9 anos",
+  "062" = "HPV Quadrivalente D1 10 anos - Feminino",
+  "063" = "HPV Quadrivalente D2 10 anos - Feminino",
+  "064" = "HPV Quadrivalente D1 11 anos - Feminino",
+  "065" = "HPV Quadrivalente D2 11 anos - Feminino",
+  "066" = "HPV Quadrivalente D1 12 anos - Feminino",
+  "067" = "HPV Quadrivalente D1 9 anos - Feminino",
+  "068" = "HPV Quadrivalente D2 9 anos - Feminino",
+  "069" = "HPV Quadrivalente D2 12 anos - Feminino",
+  "070" = "HPV Quadrivalente D1 13 anos - Feminino",
+  "071" = "HPV Quadrivalente D2 13 anos - Feminino",
+  "076" = "Totais das vacinas contra sarampo e rub\u00e9ola",
+  "077" = "Totais das vacinas contra difteria e t\u00e9tano",
+  "078" = "Totais das vacinas Hib+Tetra+Penta+Hexavalente",
+  "079" = "Totais das vacinas DTP+T.Cel+Tetra+Penta",
+  "081" = "HPV Quadrivalente D1 11 anos - Masculino",
+  "082" = "HPV Quadrivalente D2 11 anos - Masculino",
+  "083" = "HPV Quadrivalente D1 12 anos - Masculino",
+  "084" = "HPV Quadrivalente D2 12 anos - Masculino",
+  "085" = "HPV Quadrivalente D1 13 anos - Masculino",
+  "086" = "HPV Quadrivalente D2 13 anos - Masculino",
+  "087" = "Meningococo C 10 anos",
+  "088" = "Meningococo C 11 anos",
+  "089" = "Meningococo C 12 anos",
+  "090" = "Meningococo C 13 anos"
+)
+
+#' States with no aggregated data in the first years
+#'
+#' The files are empty at DATASUS, as its technical note says.
+#' @noRd
+sipni_no_data_ufs <- list(
+  "1994" = c(
+    "AL",
+    "AP",
+    "DF",
+    "MG",
+    "MS",
+    "PB",
+    "PR",
+    "RJ",
+    "RS",
+    "SE",
+    "SP",
+    "TO"
+  ),
+  "1995" = c("MG", "MS", "TO"),
+  "1996" = "MG"
+)
+
+#' Years whose subtotal rows have doses, in every state
+#' @noRd
+sipni_subtotal_years <- c(2004L, 2005L, 2009L, 2012:2016)
+
+#' Months whose JSON and CSV exports disagree at the Ministry
+#'
+#' Rows counted in both files in December 2026; the other 82 months have
+#' matching sizes. `incomplete` is the source that reads the smaller file and
+#' `source_etag` the ETag of that file: the warning stops when the Ministry
+#' republishes it.
+#' @noRd
+sipni_json_mismatch <- tibble::tibble(
+  year = 2025L,
+  month = c(5L, 10L),
+  incomplete = c("r2", "datasus"),
+  source_etag = c(
+    "\"94d3efa3a51e2e7525bb6e86743085e8-68\"",
+    "\"d6e6fb6cea130df4f77ea4d686e006eb-185\""
+  ),
+  json_rows = c(5895917, 13298741),
+  csv_rows = c(32666708, 9973489)
 )

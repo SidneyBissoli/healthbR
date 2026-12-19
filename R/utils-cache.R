@@ -694,6 +694,52 @@
   invisible(NULL)
 }
 
+#' Stamp a cached partition with the ETag of the source file it came from
+#'
+#' For sources that republish any file at any time, where no waiting period
+#' tells when a copy is final. The stamp is a `.source_etag` file inside the
+#' partition directory (arrow skips files starting with ".").
+#'
+#' @inheritParams .cache_mark_preliminary
+#' @param etag Character or NULL. ETag of the source file; NULL writes nothing.
+#' @return Invisible NULL.
+#' @noRd
+.cache_stamp <- function(cache_dir, dataset_name, keys, etag) {
+  path <- .cache_partition_path(cache_dir, dataset_name, keys)
+  if (!is.null(etag) && !is.na(etag) && dir.exists(path)) {
+    writeLines(etag, file.path(path, ".source_etag"))
+  }
+  invisible(NULL)
+}
+
+
+#' Does a cached partition still match its source file?
+#'
+#' @inheritParams .cache_stamp
+#' @param etag Character or NULL. Current ETag of the source file. When it is
+#'   unknown (source unreachable), the cached copy is used.
+#' @return Logical. FALSE for a partition without a stamp.
+#' @noRd
+.cache_matches_source <- function(cache_dir, dataset_name, keys, etag) {
+  if (is.null(etag) || is.na(etag)) {
+    return(TRUE)
+  }
+  stamp <- file.path(
+    .cache_partition_path(cache_dir, dataset_name, keys),
+    ".source_etag"
+  )
+  file.exists(stamp) && identical(readLines(stamp, warn = FALSE)[1], etag)
+}
+
+
+#' Directory of a cached partition
+#' @noRd
+.cache_partition_path <- function(cache_dir, dataset_name, keys) {
+  partition <- stringr::str_c(names(keys), "=", unlist(keys), collapse = "/")
+  file.path(cache_dir, dataset_name, partition)
+}
+
+
 #' Is a monthly competence still being rewritten by DATASUS?
 #'
 #' @param year,month Integer competence.

@@ -101,8 +101,10 @@ test_that("sipni_variables selects the column set by source", {
   csv <- sipni_variables(type = "API", source = "datasus")
   expect_equal(nrow(r2), 56)
   expect_true("dt_vacina" %in% r2$variable)
-  expect_true("data_vacina" %in% csv$variable)
-  expect_false("data_vacina" %in% r2$variable)
+  expect_true("ds_nome" %in% csv$variable)
+  expect_false("ds_nome" %in% r2$variable)
+  expect_equal(sum(csv$variable != r2$variable), 7)
+  expect_equal(csv$type, r2$type)
 })
 
 
@@ -482,4 +484,272 @@ test_that("sipni_dictionary reads the R2 dictionaries", {
       dict$variable
   ))
   expect_gt(nrow(dict), 200)
+})
+
+
+# ============================================================================
+# cache revalidation, subtotals and incomplete months
+# ============================================================================
+
+test_that("a cached partition is served only while its source is the same", {
+  tmp <- withr::local_tempdir()
+  keys <- list(uf_source = "AC", year = 2024L, month = 1L)
+  dir.create(.cache_partition_path(tmp, "ds", keys), recursive = TRUE)
+
+  # no stamp: cached before stamps existed
+  expect_false(.cache_matches_source(tmp, "ds", keys, "v1"))
+  .cache_stamp(tmp, "ds", keys, "v1")
+  expect_true(.cache_matches_source(tmp, "ds", keys, "v1"))
+  expect_false(.cache_matches_source(tmp, "ds", keys, "v2"))
+  # source unreachable: the cached copy is better than nothing
+  expect_true(.cache_matches_source(tmp, "ds", keys, NULL))
+  expect_true(.cache_matches_source(tmp, "ds", keys, NA_character_))
+})
+
+test_that("microdata republished by the mirror are read again", {
+  skip_if_not_installed("arrow")
+  bucket <- withr::local_tempdir()
+  tmp <- withr::local_tempdir()
+  version <- "v1"
+  publish <- function(doc) {
+    arrow::write_dataset(
+      tibble::tibble(co_documento = doc, mes = "01", uf = "AC"),
+      bucket,
+      partitioning = c("mes", "uf")
+    )
+  }
+  local_mocked_bindings(
+    .sipni_r2_month_etags = function(...) c("2024-01" = version),
+    .r2_open_dataset = function(...) {
+      arrow::open_dataset(
+        bucket,
+        partitioning = arrow::hive_partition(
+          mes = arrow::utf8(),
+          uf = arrow::utf8()
+        )
+      )
+    }
+  )
+  fetch <- function() {
+    res <- suppressMessages(
+      .sipni_r2_fetch_microdados(2024L, 1L, "AC", TRUE, tmp, NULL)
+    )
+    dplyr::bind_rows(res$results)$co_documento
+  }
+
+  publish("a")
+  expect_equal(fetch(), "a")
+  publish(c("b", "c"))
+  expect_equal(fetch(), "a")
+  version <- "v2"
+  expect_setequal(fetch(), c("b", "c"))
+  expect_setequal(fetch(), c("b", "c"))
+})
+
+test_that("a CSV month is cached with the ETag of its file", {
+  skip_if_not_installed("arrow")
+  tmp <- withr::local_tempdir()
+  row <- tibble::tibble(
+    dt_vacina = "2024-01-15",
+    uf_source = "AC",
+    year = 2024L,
+    month = 1L
+  )
+  .cache_append_partitioned(
+    row,
+    tmp,
+    "sipni_csv_data",
+    c("uf_source", "year", "month")
+  )
+  check <- function(etag) {
+    .sipni_csv_check_cache("AC", 2024, 1, TRUE, tmp, etag)
+  }
+  expect_null(check("v1"))
+  .cache_stamp(
+    tmp,
+    "sipni_csv_data",
+    list(uf_source = "AC", year = 2024L, month = 1L),
+    "v1"
+  )
+  expect_equal(nrow(check("v1")), 1)
+  expect_null(check("v2"))
+  expect_equal(nrow(check(NULL)), 1)
+})
+
+test_that("month ETags come from the public manifest only", {
+  local_mocked_bindings(
+    .r2_manifest = function(...) {
+      list(partitions = list("2025-05" = list(source_etag = "x")))
+    }
+  )
+  etags <- .sipni_r2_month_etags(tempdir(), .r2_credentials())
+  expect_equal(.sipni_month_etag(etags, 2025, 5), "x")
+  expect_null(.sipni_month_etag(etags, 2025, 6))
+  other <- list(endpoint = "https://example.com", bucket = "b")
+  expect_null(.sipni_r2_month_etags(tempdir(), other))
+})
+
+test_that("subtotal rows and states without data are announced", {
+  params <- list(
+    ftp_years = 2012L,
+    api_years = integer(0),
+    month_vals = 1:12,
+    target_ufs = "AC",
+    type = "DPNI"
+  )
+  era <- function(imuno, qt = "5") {
+    list(results = list(tibble::tibble(IMUNO = imuno, QT_DOSE = qt)))
+  }
+  none <- list(results = list(), source = NA_character_)
+
+  expect_warning(.sipni_warn_caveats(params, era("75"), none), "subtotals")
+  expect_warning(.sipni_warn_caveats(params, era(NA), none), "subtotals")
+  expect_no_warning(.sipni_warn_caveats(params, era("02"), none))
+  expect_no_warning(.sipni_warn_caveats(params, era("75", NA), none))
+  params$type <- "CPNI"
+  expect_no_warning(.sipni_warn_caveats(params, era("075"), none))
+
+  params$ftp_years <- 1994L
+  params$target_ufs <- c("AC", "SP")
+  expect_message(.sipni_warn_caveats(params, era("02"), none), "SP")
+})
+
+test_that("an incomplete month warns in its source until republished", {
+  params <- function(month) {
+    list(
+      ftp_years = integer(0),
+      api_years = 2025L,
+      month_vals = month,
+      target_ufs = "AC",
+      type = "DPNI"
+    )
+  }
+  ftp <- list(results = list())
+  r2 <- list(results = list(1), source = "r2")
+  csv <- list(results = list(1), source = "datasus")
+  etag <- sipni_json_mismatch$source_etag
+  live <- etag[2]
+  local_mocked_bindings(.sipni_csv_source_etag = function(...) live)
+
+  # May: the JSON, which the mirror copies, is the incomplete one
+  expect_warning(
+    .sipni_warn_caveats(params(5L), ftp, r2, c("2025-05" = etag[1])),
+    "2025-05 is incomplete.*5,895,917"
+  )
+  expect_no_warning(
+    .sipni_warn_caveats(params(5L), ftp, r2, c("2025-05" = "republished"))
+  )
+  expect_no_warning(.sipni_warn_caveats(params(5L), ftp, csv))
+
+  # October: the CSV is
+  expect_warning(
+    .sipni_warn_caveats(params(10L), ftp, csv),
+    "2025-10 is incomplete.*9,973,489"
+  )
+  expect_no_warning(.sipni_warn_caveats(params(10L), ftp, r2))
+  live <- "republished"
+  expect_no_warning(.sipni_warn_caveats(params(10L), ftp, csv))
+  # source unreachable: the file is taken to be the same
+  live <- NULL
+  expect_warning(.sipni_warn_caveats(params(10L), ftp, csv), "incomplete")
+})
+
+test_that("lazy queries on the mirror carry the same warnings", {
+  local_mocked_bindings(
+    .has_arrow = function() TRUE,
+    .sipni_r2_lazy = function(...) "query",
+    .sipni_r2_month_etags = function(...) NULL
+  )
+  lazy <- function(...) {
+    sipni_data(..., uf = "SP", lazy = TRUE, parse = FALSE, source = "r2")
+  }
+  for (y in sipni_subtotal_years) {
+    expect_warning(res <- lazy(y), "subtotals")
+    expect_equal(res, "query")
+  }
+  expect_no_warning(lazy(c(2003, 2006:2008, 2010, 2011, 2017)))
+  expect_no_warning(lazy(2016, type = "CPNI"))
+  expect_message(lazy(1994), "no SI-PNI data")
+  expect_warning(lazy(2025, month = 5), "2025-05 is incomplete")
+  expect_no_warning(lazy(2025, month = c(6, 10)))
+})
+
+test_that("the month ETags are asked for only when a listed month is", {
+  local_mocked_bindings(
+    .has_arrow = function() TRUE,
+    .sipni_r2_lazy = function(...) "query",
+    .sipni_r2_month_etags = function(...) stop("manifest read")
+  )
+  lazy <- function(m) {
+    sipni_data(
+      2025,
+      uf = "SP",
+      month = m,
+      lazy = TRUE,
+      parse = FALSE,
+      source = "r2"
+    )
+  }
+  expect_equal(lazy(6), "query")
+  expect_error(lazy(5), "manifest read")
+})
+
+test_that("lazy queries on the local cache carry the same warnings", {
+  skip_if_not_installed("arrow")
+  tmp <- withr::local_tempdir()
+  etag <- sipni_json_mismatch$source_etag[2]
+  local_mocked_bindings(.sipni_csv_source_etag = function(...) etag)
+  root <- .sipni_cache_dir(tmp)
+  .cache_append_partitioned(
+    tibble::tibble(IMUNO = "75", QT_DOSE = "5", uf_source = "AC", year = 2016L),
+    root,
+    "sipni_dpni_data",
+    c("uf_source", "year")
+  )
+  .cache_append_partitioned(
+    tibble::tibble(ds_nome = "x", uf_source = "AC", year = 2025L, month = 10L),
+    root,
+    "sipni_csv_data",
+    c("uf_source", "year", "month")
+  )
+  .cache_stamp(
+    root,
+    "sipni_csv_data",
+    list(uf_source = "AC", year = 2025L, month = 10L),
+    etag
+  )
+  lazy <- function(...) {
+    sipni_data(
+      ...,
+      uf = "AC",
+      lazy = TRUE,
+      parse = FALSE,
+      source = "datasus",
+      cache_dir = tmp
+    )
+  }
+  expect_warning(ds <- lazy(2016), "subtotals")
+  expect_equal(nrow(dplyr::collect(ds)), 1)
+  expect_warning(ds <- lazy(2025, month = 10), "2025-10 is incomplete")
+  expect_equal(nrow(dplyr::collect(ds)), 1)
+})
+
+test_that("the dictionary labels code 30 and the coverage codes", {
+  raw <- tibble::tibble(
+    variable = "IMUNO",
+    description = sipni_r2_dict_files$description[1:2],
+    code = c("57", "072"),
+    label = c("Imunoglobulina (IGHVZ) 30", "BCG"),
+    source_codes = NA_character_
+  )
+  lk <- .sipni_expand_dict_lookup(.sipni_fix_dictionary(raw))
+  expect_equal(lk$label[lk$code == "30"], "Imunoglobulina (IGHVZ)")
+  expect_false("57" %in% lk$code)
+  expect_equal(lk$label[lk$code == "076"], sipni_coverage_labels[["076"]])
+  expect_equal(sum(lk$code == "072"), 1)
+
+  # no subtotal of the dose files has a label of its own
+  built_in <- sipni_dictionary("IMUNO", source = "datasus", lookup = TRUE)
+  expect_true(all(c("30", "059", "076") %in% built_in$code))
+  expect_false(any(sipni_subtotal_codes %in% built_in$code))
 })

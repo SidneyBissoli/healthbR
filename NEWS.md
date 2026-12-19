@@ -1,5 +1,36 @@
 # healthbR 0.4.0.9000
 
+## SI-PNI: subtotals counted as doses, outdated cache, missing labels (important)
+
+* The dose files have rows that repeat doses of other rows (`IMUNO` 73, 74, 75,
+  80, 95, 98, X150 to X160, XX or empty). Adding up `QT_DOSE` with them
+  inflates the total by 12% to 69% in 2004, 2005, 2009 and 2012 to 2016: redo
+  totals made that way. `sipni_data()` now warns about them, also
+  with `lazy = TRUE`, and
+  `?sipni_data` shows how to leave them out. Without them the totals by
+  state are those of TabNet from 1994 to 2016 (two doses apart in Sergipe in
+  2008), except in 2004, 2005, 2009 and 2012, when TabNet itself adds one of
+  these codes.
+* The Ministry republishes months of the 2020+ microdata at any time, and a
+  cached month was never read again. It is now compared with the source at each
+  call. Months cached by earlier versions are read again once.
+* `sipni_data()` warns when it reads a month that is incomplete at the
+  Ministry: May 2025 from the mirror, which copies the JSON export (5.9 million
+  doses; the CSV has 32.7 million), and October 2025 with `source = "datasus"`,
+  which reads the CSV (10.0 million; the JSON has 13.3 million).
+* With `source = "datasus"`, dates and ages of the microdata were returned as
+  text, and `sipni_variables("API", source = "datasus")` listed 47 column names
+  that the files do not have. They have the 56 columns of the mirror, seven of
+  them with another name.
+* `sipni_dictionary("IMUNO")` gains 34 coverage codes (HPV, meningococcal C by
+  age, the totals until 2012) and dose code 30, from official tables.
+* `sipni_variables("CPNI")` describes `FX_ETARIA` and `DOSE`, which the coverage
+  files have until 2012.
+* States with no data at DATASUS in 1994 to 1996 are named in a message.
+* The documentation no longer says that the Ministry removed the files of 2020
+  to 2025: they are back. A vignette example joined `sipni_dictionary("IMUNO")`
+  without `lookup = TRUE`, which gives wrong vaccine names.
+
 ## SINAN: dates lost, wrong labels, 57 diseases from 1999 on (important)
 
 * `sinan_data()` with `parse = TRUE` (the default) turned every date it knew

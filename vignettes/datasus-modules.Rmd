@@ -27,7 +27,7 @@ The `healthbR` package provides access to eight DATASUS information systems, cov
 | SIA | `sia_data()` | BPA / APAC / RAAS | Monthly/type/UF | 1994--2026 (PA only before 2008) |
 | SINAN | `sinan_data()` | Ficha de Notificacao | Annual/National | 1999--2026 |
 | CNES | `cnes_data()` | Cadastro de Estabelecimentos | Monthly/type/UF | 2005--2026 |
-| SI-PNI | `sipni_data()` | PNI (doses, cobertura, microdados) | Annual/UF | 1994--2025 |
+| SI-PNI | `sipni_data()` | PNI (doses, cobertura, microdados) | Annual/UF; monthly from 2020 | 1994--2026 |
 | SISAB | `sisab_data()` | Cobertura da Atencao Primaria | Monthly | 2007--present |
 
 All seven modules share the same infrastructure:
@@ -425,7 +425,7 @@ estab |>
 The SI-PNI (Sistema de Informacao do Programa Nacional de Imunizacoes) provides vaccination data from two sources:
 
 - **FTP (1994--2019)**: Aggregated data with dose counts and coverage rates per municipality/vaccine/age group. Plain .DBF files (not DBC-compressed).
-- **OpenDataSUS API (2020--2025)**: Individual-level microdata with one row per vaccination dose (~47 fields per record).
+- **OpenDataSUS (2020 onwards)**: Individual-level microdata with one row per vaccination dose (56 fields per record), read by default from the healthbr-data mirror.
 
 `sipni_data()` transparently routes to the correct source based on the requested year.
 
@@ -460,7 +460,7 @@ micro_ac
 | `QT_DOSE` | Number of doses applied |
 | `DOSE` | Dose type (1st, 2nd, booster, etc.) |
 | `FX_ETARIA` | Age group (coded) |
-| `MUNIC` | Municipality (IBGE 6-digit code) |
+| `MUNIC` | Municipality (IBGE; 7 digits until 2012, 6 from 2013) |
 | `ANOMES` | Year and month (YYYYMM) |
 
 ### Key variables (CPNI)
@@ -471,7 +471,7 @@ micro_ac
 | `QT_DOSE` | Number of doses applied |
 | `POP` | Target population |
 | `COBERT` | Vaccination coverage (%) |
-| `MUNIC` | Municipality (IBGE 6-digit code) |
+| `MUNIC` | Municipality (IBGE; 7 digits until 2012, 6 from 2013) |
 
 ### Example: doses by vaccine
 
@@ -482,8 +482,10 @@ doses |>
   group_by(IMUNO) |>
   summarize(total_doses = sum(as.numeric(QT_DOSE), na.rm = TRUE)) |>
   arrange(desc(total_doses)) |>
-  left_join(
-    sipni_dictionary("IMUNO") |> select(code, label),
+  # lookup = TRUE gives the codes found in the data; inner_join() drops the
+  # subtotals that the files of 2004-2016 have
+  inner_join(
+    sipni_dictionary("IMUNO", lookup = TRUE) |> select(code, label),
     by = c("IMUNO" = "code")
   )
 ```
