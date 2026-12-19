@@ -99,6 +99,7 @@ DBF
 DCL
 DEMANDA
 DESCRICAO
+descricao
 DIAG
 DN
 DOFET
@@ -160,6 +161,7 @@ Gerenciamento
 Gestao
 Grande
 Grupo
+hantavirus
 HB
 HEPA
 HIER
@@ -198,6 +200,7 @@ Internacao
 Internacoes
 Janeiro
 JUR
+leishmaniases
 LEPT
 LINHAA
 LMR
@@ -303,6 +306,7 @@ SAIDA
 SALDO
 Sao
 SEGMENTACAO
+sem
 SEXO
 SG
 SHA
@@ -333,6 +337,7 @@ Suplementar
 São
 TFD
 TIPO
+toxoplasmosis
 TP
 TPGESTAO
 TURNO
@@ -355,6 +360,7 @@ URG
 URGEMERG
 UTI
 VALAPR
+varicella
 VIGITEL
 VINC
 VINCULO

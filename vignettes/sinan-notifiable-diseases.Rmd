@@ -24,8 +24,8 @@ The `healthbR` package provides access to SINAN microdata from the DATASUS FTP:
 | Feature | Details |
 |---------|---------|
 | Coverage | National (one file per disease per year) |
-| Diseases | 31 notifiable disease codes |
-| Years | 2007--2024 (final + preliminary) |
+| Diseases | 57 notifiable disease codes |
+| Years | 1999--2026 (final + preliminary), depending on the disease |
 | Unit | One row per notification record |
 | Format | .dbc files, decompressed internally |
 
@@ -40,10 +40,14 @@ library(dplyr)
 
 ```{r}
 sinan_years()
-#> [1] 2007 2008 2009 ... 2022
+#> [1] 2000 2001 2002 ... 2025
 
 sinan_years(status = "all")
-#> [1] 2007 2008 ... 2022 2023 2024
+#> [1] 2000 2001 ... 2025 2026
+
+# the default is dengue; each disease has its own years
+sinan_years(status = "final", disease = "TUBE")
+#> [1] 2001 2002 ... 2019
 ```
 
 ### Module information
@@ -54,7 +58,7 @@ sinan_info()
 
 ## Exploring diseases
 
-SINAN covers 31 notifiable diseases. Use `sinan_diseases()` to browse them:
+SINAN covers 57 notifiable diseases. Use `sinan_diseases()` to browse them:
 
 ```{r}
 # all available diseases
@@ -93,7 +97,7 @@ dengue_2022
 ### Multiple years
 
 ```{r}
-tb <- sinan_data(year = 2020:2022, disease = "TUBE")
+tb <- sinan_data(year = 2017:2019, disease = "TUBE")
 tb
 ```
 
@@ -114,7 +118,7 @@ dengue_key <- sinan_data(
 ```{r}
 sinan_variables()
 sinan_variables(search = "sexo")
-sinan_variables(search = "municipio")
+sinan_variables(disease = "TUBE", search = "tratamento")
 ```
 
 ## Filtering by state
@@ -142,11 +146,11 @@ dengue_rj_capital <- sinan_data(year = 2022) |>
 | SG_UF_NOT | UF of notification (IBGE code) |
 | ID_MUNICIP | Municipality of notification (IBGE 6 digits) |
 | CS_SEXO | Sex (M/F/I) |
-| NU_IDADE_N | Age (encoded: 1st digit = unit, digits 2-3 = value) |
+| NU_IDADE_N | Age (encoded: 1st digit = unit, digits 2-4 = value; 4025 = 25 years) |
 | CS_RACA | Race/color (1=White, 2=Black, 3=Yellow, 4=Brown, 5=Indigenous) |
-| CLASSI_FIN | Final classification (1=Confirmed, 2=Discarded) |
-| EVOLUCAO | Outcome (1=Cured, 2=Death by disease, 3=Death other causes) |
-| CRITERIO | Confirmation criteria (1=Lab, 2=Clinical-epi) |
+| CLASSI_FIN | Final classification (codes depend on the disease) |
+| EVOLUCAO | Outcome (codes depend on the disease) |
+| CRITERIO | Confirmation criteria (codes depend on the disease) |
 
 ### Using the dictionary
 
@@ -156,9 +160,17 @@ sinan_dictionary()
 
 # specific variable
 sinan_dictionary("CS_SEXO")
-sinan_dictionary("EVOLUCAO")
 sinan_dictionary("CLASSI_FIN")
+
+# the codes of another disease
+sinan_dictionary("CLASSI_FIN", disease = "HEPA")
 ```
+
+The same code can mean opposite things in two diseases. In dengue,
+`CLASSI_FIN` `"5"` is a **discarded** case, and confirmed cases are `"10"`,
+`"11"` and `"12"` (files until 2013 also have `"1"` to `"4"`). In most other diseases `"1"` is
+confirmed and `"2"` discarded, but in viral hepatitis `"2"` is also a confirmed
+case. Always ask for the dictionary of the disease you are reading.
 
 ## Preliminary vs. final data
 
@@ -176,14 +188,23 @@ sinan_years(status = "preliminary")
 sinan_years(status = "all")
 ```
 
-Preliminary data (2023--2024) may still be revised by the Ministry of Health.
+Each disease closes its years on its own schedule. In December 2026 dengue was
+final up to 2025 and tuberculosis up to 2019, while AIDS, HIV, viral hepatitis
+and syphilis had only preliminary files. `sinan_diseases()` shows the years of
+all of them.
+
+Preliminary data may still be revised by the Ministry of Health, so they are
+read only when you ask for them, and always downloaded again:
+
+```{r}
+hepatitis <- sinan_data(year = 2022, disease = "HEPA", preliminary = TRUE)
+```
 
 ## Example: confirmed dengue cases by month
 
 ```{r}
 dengue <- sinan_data(year = 2022, disease = "DENG") |>
-  filter(CLASSI_FIN %in% c("1", "5")) |>  # confirmed cases
-
+  filter(CLASSI_FIN %in% c("10", "11", "12")) |>  # confirmed cases
   mutate(month = as.integer(format(DT_NOTIFIC, "%m")))
 
 cases_by_month <- dengue |>
@@ -196,14 +217,15 @@ cases_by_month
 ## Example: tuberculosis by sex and age group
 
 ```{r}
-tb <- sinan_data(year = 2022, disease = "TUBE")
+tb <- sinan_data(year = 2019, disease = "TUBE")
 
-# decode age: 4th digit means years
+# every row is a tuberculosis case, except when the diagnosis was changed
+# (SITUA_ENCE 6). Age: the first digit is the unit (4 = years)
 tb_age <- tb |>
-  filter(CLASSI_FIN == "1") |>
+  filter(!SITUA_ENCE %in% c("6", "06")) |>
   mutate(
     age_unit = substr(NU_IDADE_N, 1, 1),
-    age_value = as.integer(substr(NU_IDADE_N, 2, 3)),
+    age_value = as.integer(substr(NU_IDADE_N, 2, 4)),
     age_years = ifelse(age_unit == "4", age_value, NA_integer_),
     age_group = cut(age_years,
                     breaks = c(0, 15, 30, 45, 60, Inf),
@@ -224,7 +246,7 @@ Combine SINAN data with Census population to calculate incidence rates:
 ```{r}
 # step 1: confirmed dengue by UF
 dengue_uf <- sinan_data(year = 2022, disease = "DENG") |>
-  filter(CLASSI_FIN %in% c("1", "5")) |>
+  filter(CLASSI_FIN %in% c("10", "11", "12")) |>
   count(SG_UF_NOT, name = "cases")
 
 # step 2: population from Census 2022
@@ -276,7 +298,7 @@ faster loading. You can also use lazy evaluation:
 # lazy query (requires arrow)
 dengue_lazy <- sinan_data(year = 2022, disease = "DENG", lazy = TRUE)
 dengue_lazy |>
-  filter(CLASSI_FIN == "1") |>
+  filter(CLASSI_FIN %in% c("10", "11", "12")) |>
   select(DT_NOTIFIC, CS_SEXO, NU_IDADE_N, ID_MUNICIP) |>
   collect()
 ```

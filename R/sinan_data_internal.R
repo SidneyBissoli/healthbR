@@ -1,475 +1,95 @@
 # sinan internal data definitions for healthbR package
-# constants, metadata, and dictionary data for the SINAN module
+# constants for the SINAN module. The variables and the dictionary of each
+# disease are in sinan_variables_data.R and sinan_dictionary_data.R
 
 # ============================================================================
-# available years
+# diseases (agravos) and their years
 # ============================================================================
 
-#' SINAN available years by status
+#' SINAN disease (agravo) codes, with the years published for each
+#'
+#' Codes and years are those of the files on the DATASUS FTP (FINAIS and
+#' PRELIM, listed on 2026-12-18). Each disease closes its years on its own
+#' schedule, and several were never moved out of PRELIM.
+#' @noRd
+# fmt: skip
+sinan_valid_diseases <- tibble::tribble(
+  ~code, ~name, ~description, ~final, ~preliminary,
+  "ACBI", "Acidente Biologico", "Acidente de trabalho com exposi\u00e7\u00e3o a material biol\u00f3gico", "2006-2022", "2023-2026",
+  "ACGR", "Acidente Grave", "Acidente de trabalho (grave, at\u00e9 2022)", "2006-2022", "2023-2026",
+  "AIDA", "Aids Adulto", "Aids em adultos (13 anos ou mais)", "", "2007-2024",
+  "AIDC", "Aids Crianca", "Aids em crian\u00e7as (menores de 13 anos)", "", "2007-2024",
+  "ANIM", "Animais Peconhentos", "Acidentes por animais pe\u00e7onhentos", "2007-2022", "2023-2026",
+  "ANTR", "Atendimento Antirrabico", "Atendimento antirr\u00e1bico humano", "2006-2024", "2025-2026",
+  "BOTU", "Botulismo", "Botulismo", "2007-2025", "2026",
+  "CANC", "Cancer Trabalho", "C\u00e2ncer relacionado ao trabalho", "2007-2022", "2023-2026",
+  "CHAG", "Chagas", "Doen\u00e7a de Chagas aguda", "2000-2022", "2023-2025",
+  "CHIK", "Chikungunya", "Febre de chikungunya", "2014-2025", "2026",
+  "COLE", "Colera", "C\u00f3lera", "2007-2022", "2024-2025",
+  "COQU", "Coqueluche", "Coqueluche (pertussis)", "2007-2022", "2023-2026",
+  "DCRJ", "Creutzfeldt-Jakob", "Doen\u00e7a de Creutzfeldt-Jakob", "2007-2022", "2023-2024",
+  "DENG", "Dengue", "Dengue", "2000-2025", "2026",
+  "DERM", "Dermatoses Trabalho", "Dermatoses ocupacionais", "2006-2022", "2023-2026",
+  "DIFT", "Difteria", "Difteria", "2007-2023", "2024-2026",
+  "ESPO", "Epizootia", "Epizootias (animais doentes ou mortos)", "2013-2022", "",
+  "ESQU", "Esquistossomose", "Esquistossomose", "2007-2022", "2023-2026",
+  "EXAN", "Exantematicas", "Doen\u00e7as exantem\u00e1ticas (sarampo e rub\u00e9ola)", "", "2007-2026",
+  "FMAC", "Febre Maculosa", "Febre maculosa e outras riquetsioses", "2007-2021", "2022-2026",
+  "FTIF", "Febre Tifoide", "Febre tifoide", "2007-2024", "2025-2026",
+  "HANS", "Hanseniase", "Hansen\u00edase", "2001-2023", "2024-2026",
+  "HANT", "Hantavirose", "Hantavirose", "1999-2025", "2026",
+  "HEPA", "Hepatites Virais", "Hepatites virais", "", "2007-2023",
+  "HIVA", "HIV Adulto", "Infec\u00e7\u00e3o pelo HIV em adultos (13 anos ou mais)", "", "2007-2024",
+  "HIVC", "HIV Crianca", "Infec\u00e7\u00e3o pelo HIV em crian\u00e7as (menores de 13 anos)", "", "2007-2024",
+  "HIVE", "HIV Exposta", "Crian\u00e7a exposta ao HIV", "", "2015-2024",
+  "HIVG", "HIV Gestante", "Infec\u00e7\u00e3o pelo HIV em gestante", "", "2007-2024",
+  "IEXO", "Intox. Exogena", "Intoxica\u00e7\u00e3o ex\u00f3gena", "2006-2022", "2023-2026",
+  "LEIV", "Leishmaniose Visceral", "Leishmaniose visceral", "2000-2025", "2026",
+  "LEPT", "Leptospirose", "Leptospirose", "2000-2024", "2025-2026",
+  "LERD", "LER/DORT", "LER/DORT relacionada ao trabalho", "2006-2022", "2023-2026",
+  "LTAN", "Leishmaniose Tegumentar", "Leishmaniose tegumentar americana", "2000-2025", "2026",
+  "MALA", "Malaria", "Mal\u00e1ria (notifica\u00e7\u00f5es fora da regi\u00e3o amaz\u00f4nica)", "2004-2023", "2024-2026",
+  "MENI", "Meningite", "Meningite", "2007-2022", "2023-2026",
+  "MENT", "Transtorno Mental Trabalho", "Transtorno mental relacionado ao trabalho", "2006-2022", "2023-2026",
+  "NTRA", "Tracoma (notificacao)", "Tracoma (ficha de notifica\u00e7\u00e3o)", "2010-2024", "2025-2026",
+  "PAIR", "PAIR", "Perda auditiva induzida por ru\u00eddo relacionada ao trabalho", "2006-2022", "2023-2026",
+  "PEST", "Peste", "Peste", "2007-2024", "2025",
+  "PFAN", "Paralisia Flacida", "Paralisia fl\u00e1cida aguda / poliomielite", "2007-2022", "2023-2026",
+  "PNEU", "Pneumoconioses", "Pneumoconioses relacionadas ao trabalho", "2006-2022", "2023-2026",
+  "RAIV", "Raiva", "Raiva humana", "2007-2024", "2025-2026",
+  "ROTA", "Rotavirus", "Rotav\u00edrus", "2009-2024", "2025-2026",
+  "SDTA", "Surto DTA", "Surto de doen\u00e7a transmitida por \u00e1gua e alimentos", "2007-2013 2015-2018", "2019-2026",
+  "SIFA", "Sifilis Adquirida", "S\u00edfilis adquirida", "", "2010-2025",
+  "SIFC", "Sifilis Congenita", "S\u00edfilis cong\u00eanita", "", "2007-2025",
+  "SIFG", "Sifilis Gestacional", "S\u00edfilis em gestante", "", "2007-2025",
+  "SRC", "Rubeola Congenita", "S\u00edndrome da rub\u00e9ola cong\u00eanita", "", "2007-2026",
+  "TETA", "Tetano Acidental", "T\u00e9tano acidental", "2007-2023", "2024-2026",
+  "TETN", "Tetano Neonatal", "T\u00e9tano neonatal", "2007-2022", "2023-2026",
+  "TOXC", "Toxoplasmose Congenita", "Toxoplasmose cong\u00eanita", "2019-2023", "2024-2026",
+  "TOXG", "Toxoplasmose Gestacional", "Toxoplasmose gestacional", "2019-2023", "2024-2026",
+  "TRAC", "Tracoma (inquerito)", "Tracoma (boletim de inqu\u00e9rito)", "2009-2024", "2025-2026",
+  "TUBE", "Tuberculose", "Tuberculose", "2001-2019", "2020-2026",
+  "VARC", "Varicela", "Varicela (casos graves e \u00f3bitos)", "", "2007-2026",
+  "VIOL", "Violencia", "Viol\u00eancia interpessoal/autoprovocada", "2009-2024", "2025",
+  "ZIKA", "Zika", "Zika v\u00edrus", "2015-2025", "2026"
+)
+
+#' Codes that are not diseases of their own
+#'
+#' FETI and LEIT were accepted up to version 0.4.0 and never matched a file.
+#' LER repeats the 2019 file of LERD. PFA is the name of the PFAN files from
+#' 2024 on (see `.sinan_file_code()`).
+#' @noRd
+sinan_disease_aliases <- c(
+  FETI = "FTIF",
+  LEIT = "LTAN",
+  LER = "LERD",
+  PFA = "PFAN"
+)
+
+#' SINAN available years of dengue, the default disease
 #' @noRd
 sinan_available_years <- list(
-  final = 2007L:2025L,
+  final = 2000L:2025L,
   preliminary = 2026L
-)
-
-# ============================================================================
-# valid diseases (agravos)
-# ============================================================================
-
-#' SINAN valid disease (agravo) codes
-#' @noRd
-sinan_valid_diseases <- tibble::tibble(
-  code = c(
-    "ACBI",
-    "ACGR",
-    "ANIM",
-    "BOTU",
-    "CHAG",
-    "CHIK",
-    "COQU",
-    "DENG",
-    "DIFT",
-    "ESQU",
-    "FEAM",
-    "FETI",
-    "FMAC",
-    "HANS",
-    "HANT",
-    "HEPA",
-    "IEXO",
-    "LEIV",
-    "LEIT",
-    "LEPT",
-    "MALA",
-    "MENI",
-    "PEST",
-    "RAIV",
-    "SIFA",
-    "SIFC",
-    "SIFG",
-    "TETA",
-    "TUBE",
-    "VIOL",
-    "ZIKA"
-  ),
-  name = c(
-    "Acidente Biologico",
-    "Acidente Grave",
-    "Animais Peconhentos",
-    "Botulismo",
-    "Chagas",
-    "Chikungunya",
-    "Coqueluche",
-    "Dengue",
-    "Difteria",
-    "Esquistossomose",
-    "Febre Amarela",
-    "Febre Tifoide",
-    "Febre Maculosa",
-    "Hanseniase",
-    "Hantavirose",
-    "Hepatites Virais",
-    "Intox. Exogena",
-    "Leishmaniose Visceral",
-    "Leishmaniose Tegumentar",
-    "Leptospirose",
-    "Malaria",
-    "Meningite",
-    "Peste",
-    "Raiva",
-    "Sifilis Adquirida",
-    "Sifilis Congenita",
-    "Sifilis Gestacional",
-    "Tetano",
-    "Tuberculose",
-    "Violencia",
-    "Zika"
-  ),
-  description = c(
-    "Acidente de trabalho com material biologico",
-    "Acidente de trabalho grave",
-    "Acidentes por animais pe\u00e7onhentos",
-    "Botulismo",
-    "Doen\u00e7a de Chagas",
-    "Febre de Chikungunya",
-    "Coqueluche (pertussis)",
-    "Dengue",
-    "Difteria",
-    "Esquistossomose",
-    "Febre amarela",
-    "Febre tifoide",
-    "Febre maculosa e rickettsioses",
-    "Hansen\u00edase (lepra)",
-    "S\u00edndrome pulmonar por hantav\u00edrus",
-    "Hepatites virais",
-    "Intoxica\u00e7\u00e3o ex\u00f3gena",
-    "Leishmaniose visceral",
-    "Leishmaniose tegumentar",
-    "Leptospirose",
-    "Mal\u00e1ria",
-    "Meningite",
-    "Peste",
-    "Atendimento antirr\u00e1bico",
-    "S\u00edfilis adquirida",
-    "S\u00edfilis cong\u00eanita",
-    "S\u00edfilis em gestante",
-    "T\u00e9tano acidental",
-    "Tuberculose",
-    "Viol\u00eancia dom\u00e9stica/sexual",
-    "Zika v\u00edrus"
-  )
-)
-
-# ============================================================================
-# variables metadata
-# ============================================================================
-
-#' SINAN variables metadata tibble
-#' @noRd
-sinan_variables_metadata <- tibble::tibble(
-  variable = c(
-    # notificacao
-    "NU_NOTIFIC",
-    "TP_NOT",
-    "ID_AGRAVO",
-    "DT_NOTIFIC",
-    "SEM_NOT",
-    "NU_ANO",
-    "DT_SIN_PRI",
-    "SEM_PRI",
-    # paciente
-    "NM_PACIENT",
-    "DT_NASC",
-    "NU_IDADE_N",
-    "CS_SEXO",
-    "CS_GESTANT",
-    "CS_RACA",
-    "CS_ESCOL_N",
-    # residencia
-    "SG_UF_NOT",
-    "ID_MUNICIP",
-    "ID_REGIONA",
-    "ID_UNIDADE",
-    "SG_UF",
-    "ID_MN_RESI",
-    "ID_RG_RESI",
-    # investigacao
-    "CLASSI_FIN",
-    "CRITERIO",
-    "EVOLUCAO",
-    "DT_OBITO",
-    "DT_ENCERRA",
-    "DT_INVEST",
-    # temporal
-    "DT_DIGITA",
-    "CS_FLXRET",
-    "FLXRECEBI",
-    "TPUNINOT"
-  ),
-  description = c(
-    # notificacao
-    "N\u00famero da notifica\u00e7\u00e3o",
-    "Tipo de notifica\u00e7\u00e3o (1=Negativa, 2=Individual, 3=Surto, 4=Agregado)",
-    "C\u00f3digo do agravo notificado (CID-10)",
-    "Data da notifica\u00e7\u00e3o (dd/mm/aaaa)",
-    "Semana epidemiol\u00f3gica da notifica\u00e7\u00e3o",
-    "Ano da notifica\u00e7\u00e3o",
-    "Data dos primeiros sintomas",
-    "Semana epidemiol\u00f3gica dos primeiros sintomas",
-    # paciente
-    "Nome do paciente",
-    "Data de nascimento",
-    "Idade (codificada: 1=hora, 2=dia, 3=m\u00eas, 4=ano)",
-    "Sexo (M=Masculino, F=Feminino, I=Ignorado)",
-    "Gesta\u00e7\u00e3o (1=1\u00ba tri, 2=2\u00ba tri, 3=3\u00ba tri, 4=IG desconhecida, 5=N\u00e3o, 6=N/A, 9=Ignorado)",
-    "Ra\u00e7a/cor (1=Branca, 2=Preta, 3=Amarela, 4=Parda, 5=Ind\u00edgena, 9=Ignorado)",
-    "Escolaridade (0=Analfabeto, 1=1\u00aa-4\u00aa, 2=5\u00aa-8\u00aa, 3=EM incompleto, 4=EM completo, 5=ES incompleta, 6=ES completa, 7=N/A, 8=Ignorado, 9=Ignorado, 10=1\u00aa-4\u00aa incompleta, 11=4\u00aa completa, 12=5\u00aa-8\u00aa incompleta, 13=Fundamental completo)",
-    # residencia
-    "UF de notifica\u00e7\u00e3o (sigla)",
-    "Munic\u00edpio de notifica\u00e7\u00e3o (c\u00f3digo IBGE 6 d\u00edgitos)",
-    "Regional de notifica\u00e7\u00e3o",
-    "Unidade notificadora (CNES)",
-    "UF de resid\u00eancia (sigla)",
-    "Munic\u00edpio de resid\u00eancia (c\u00f3digo IBGE 6 d\u00edgitos)",
-    "Regional de resid\u00eancia",
-    # investigacao
-    "Classifica\u00e7\u00e3o final",
-    "Crit\u00e9rio de confirma\u00e7\u00e3o/descarte",
-    "Evolu\u00e7\u00e3o (1=Cura, 2=\u00d3bito pelo agravo, 3=\u00d3bito por outras causas, 9=Ignorado)",
-    "Data do \u00f3bito",
-    "Data de encerramento da investiga\u00e7\u00e3o",
-    "Data da investiga\u00e7\u00e3o",
-    # temporal
-    "Data de digita\u00e7\u00e3o",
-    "Fluxo de retorno",
-    "Fluxo recebimento",
-    "Tipo da unidade notificadora"
-  ),
-  type = c(
-    # notificacao
-    "character",
-    "character",
-    "character",
-    "date_dmy",
-    "character",
-    "integer",
-    "date_dmy",
-    "character",
-    # paciente
-    "character",
-    "date_dmy",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    # residencia
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    "character",
-    # investigacao
-    "character",
-    "character",
-    "character",
-    "date_dmy",
-    "date_dmy",
-    "date_dmy",
-    # temporal
-    "date_dmy",
-    "character",
-    "character",
-    "character"
-  ),
-  section = c(
-    # notificacao
-    rep("notificacao", 8),
-    # paciente
-    rep("paciente", 7),
-    # residencia
-    rep("residencia", 7),
-    # investigacao
-    rep("investigacao", 6),
-    # temporal
-    rep("temporal", 4)
-  )
-)
-
-# ============================================================================
-# dictionary data
-# ============================================================================
-
-#' SINAN data dictionary tibble
-#' @noRd
-sinan_dictionary_data <- tibble::tibble(
-  variable = c(
-    # TP_NOT
-    rep("TP_NOT", 4),
-    # CS_SEXO
-    rep("CS_SEXO", 3),
-    # CS_RACA
-    rep("CS_RACA", 6),
-    # CS_GESTANT
-    rep("CS_GESTANT", 7),
-    # CS_ESCOL_N
-    rep("CS_ESCOL_N", 14),
-    # CLASSI_FIN
-    rep("CLASSI_FIN", 5),
-    # EVOLUCAO
-    rep("EVOLUCAO", 4),
-    # CRITERIO
-    rep("CRITERIO", 4),
-    # NU_IDADE_N
-    rep("NU_IDADE_N", 4)
-  ),
-  description = c(
-    rep("Tipo de notifica\u00e7\u00e3o", 4),
-    rep("Sexo", 3),
-    rep("Ra\u00e7a/cor", 6),
-    rep("Gesta\u00e7\u00e3o", 7),
-    rep("Escolaridade", 14),
-    rep("Classifica\u00e7\u00e3o final", 5),
-    rep("Evolu\u00e7\u00e3o do caso", 4),
-    rep("Crit\u00e9rio de confirma\u00e7\u00e3o/descarte", 4),
-    rep("Idade (1\u00ba d\u00edgito = unidade)", 4)
-  ),
-  code = c(
-    # TP_NOT
-    "1",
-    "2",
-    "3",
-    "4",
-    # CS_SEXO
-    "M",
-    "F",
-    "I",
-    # CS_RACA
-    "1",
-    "2",
-    "3",
-    "4",
-    "5",
-    "9",
-    # CS_GESTANT
-    "1",
-    "2",
-    "3",
-    "4",
-    "5",
-    "6",
-    "9",
-    # CS_ESCOL_N
-    "0",
-    "1",
-    "2",
-    "3",
-    "4",
-    "5",
-    "6",
-    "7",
-    "8",
-    "9",
-    "10",
-    "11",
-    "12",
-    "13",
-    # CLASSI_FIN
-    "1",
-    "2",
-    "3",
-    "5",
-    "8",
-    # EVOLUCAO
-    "1",
-    "2",
-    "3",
-    "9",
-    # CRITERIO
-    "1",
-    "2",
-    "3",
-    "4",
-    # NU_IDADE_N
-    "1",
-    "2",
-    "3",
-    "4"
-  ),
-  label = c(
-    # TP_NOT
-    "Negativa",
-    "Individual",
-    "Surto",
-    "Agregado",
-    # CS_SEXO
-    "Masculino",
-    "Feminino",
-    "Ignorado",
-    # CS_RACA
-    "Branca",
-    "Preta",
-    "Amarela",
-    "Parda",
-    "Ind\u00edgena",
-    "Ignorado",
-    # CS_GESTANT
-    "1\u00ba trimestre",
-    "2\u00ba trimestre",
-    "3\u00ba trimestre",
-    "Idade gestacional desconhecida",
-    "N\u00e3o",
-    "N\u00e3o se aplica",
-    "Ignorado",
-    # CS_ESCOL_N
-    "Analfabeto",
-    "1\u00aa a 4\u00aa s\u00e9rie incompleta do EF",
-    "4\u00aa s\u00e9rie completa do EF",
-    "5\u00aa a 8\u00aa s\u00e9rie incompleta do EF",
-    "Ensino fundamental completo",
-    "Ensino m\u00e9dio incompleto",
-    "Ensino m\u00e9dio completo",
-    "Educa\u00e7\u00e3o superior incompleta",
-    "Educa\u00e7\u00e3o superior completa",
-    "Ignorado",
-    "1\u00aa a 4\u00aa s\u00e9rie incompleta do EF (antigo)",
-    "4\u00aa s\u00e9rie completa do EF (antigo)",
-    "5\u00aa a 8\u00aa s\u00e9rie incompleta do EF (antigo)",
-    "Ensino fundamental completo (antigo)",
-    # CLASSI_FIN
-    "Confirmado",
-    "Descartado",
-    "Inconclusivo",
-    "Confirmado por crit\u00e9rio cl\u00ednico-epidemiol\u00f3gico",
-    "Inconclusivo",
-    # EVOLUCAO
-    "Cura",
-    "\u00d3bito pelo agravo notificado",
-    "\u00d3bito por outras causas",
-    "Ignorado",
-    # CRITERIO
-    "Laboratorial",
-    "Cl\u00ednico-epidemiol\u00f3gico",
-    "Cl\u00ednico",
-    "Em investiga\u00e7\u00e3o",
-    # NU_IDADE_N
-    "Hora",
-    "Dia",
-    "M\u00eas",
-    "Ano"
-  )
-)
-
-# ============================================================================
-# label maps for categorical variables
-# ============================================================================
-
-#' Label maps for SINAN categorical variables
-#' @noRd
-sinan_label_maps <- list(
-  CS_SEXO = c("M" = "Masculino", "F" = "Feminino", "I" = "Ignorado"),
-  CS_RACA = c(
-    "1" = "Branca",
-    "2" = "Preta",
-    "3" = "Amarela",
-    "4" = "Parda",
-    "5" = "Ind\u00edgena",
-    "9" = "Ignorado"
-  ),
-  TP_NOT = c(
-    "1" = "Negativa",
-    "2" = "Individual",
-    "3" = "Surto",
-    "4" = "Agregado"
-  ),
-  CS_GESTANT = c(
-    "1" = "1\u00ba trimestre",
-    "2" = "2\u00ba trimestre",
-    "3" = "3\u00ba trimestre",
-    "4" = "Idade gestacional desconhecida",
-    "5" = "N\u00e3o",
-    "6" = "N\u00e3o se aplica",
-    "9" = "Ignorado"
-  ),
-  CLASSI_FIN = c(
-    "1" = "Confirmado",
-    "2" = "Descartado",
-    "3" = "Inconclusivo",
-    "5" = "Confirmado por crit\u00e9rio cl\u00ednico-epidemiol\u00f3gico",
-    "8" = "Inconclusivo"
-  ),
-  EVOLUCAO = c(
-    "1" = "Cura",
-    "2" = "\u00d3bito pelo agravo notificado",
-    "3" = "\u00d3bito por outras causas",
-    "9" = "Ignorado"
-  ),
-  CRITERIO = c(
-    "1" = "Laboratorial",
-    "2" = "Cl\u00ednico-epidemiol\u00f3gico",
-    "3" = "Cl\u00ednico",
-    "4" = "Em investiga\u00e7\u00e3o"
-  )
 )
