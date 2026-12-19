@@ -51,7 +51,7 @@ Returns a tibble with the data dictionary for the SI-PNI aggregated data
 The dictionary covers aggregated data variables (DPNI/CPNI, 1994--2019):
 IMUNO (separately for doses and coverage), DOSE, FX_ETARIA, ANO, MES.
 API microdata (2020+) has description fields embedded in the data
-itself (e.g., \code{ds_vacina}, \code{no_raca_cor_paciente}),
+itself (e.g., \code{ds_nome}, \code{no_raca_cor_paciente}),
 so a separate dictionary is not needed.
 
 \strong{code vs source_codes.} In the Ministry's .cnv dictionary files,

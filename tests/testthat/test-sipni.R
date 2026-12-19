@@ -80,14 +80,13 @@ test_that("sipni_variables CPNI has expected variables", {
 })
 
 test_that("sipni_variables API has expected variables", {
-  # default (R2 mirror): 56 JSON-export fields
   vars <- sipni_variables(type = "API")
   expect_s3_class(vars, "tbl_df")
   expect_true(all(
     c("variable", "description", "type", "section") %in% names(vars)
   ))
   expect_equal(nrow(vars), 56)
-  # DATASUS CSV exports: the same 56 fields, seven renamed
+  # the CSV exports have the same fields
   vars_csv <- sipni_variables(type = "API", source = "datasus")
   expect_equal(nrow(vars_csv), 56)
 })
@@ -590,9 +589,8 @@ test_that("sipni_data downloads API data for single month", {
   expect_true("uf_source" %in% names(data))
   expect_equal(unique(data$year), 2024L)
   expect_equal(unique(data$uf_source), "AC")
-  # default source is the R2 mirror -> JSON export column names
   expect_true("dt_vacina" %in% names(data))
-  expect_true("ds_vacina" %in% names(data))
+  expect_true("ds_nome" %in% names(data))
   # provenance attributes
   expect_equal(unname(attr(data, "healthbr_source")["microdata"]), "r2")
 })
@@ -682,7 +680,7 @@ test_that("sipni parse converts mock API data correctly", {
     nu_idade_paciente = "30",
     tp_sexo_paciente = "F"
   )
-  spec <- .build_type_spec(sipni_variables_api)
+  spec <- .build_type_spec(sipni_variables_microdados)
   parsed <- .parse_columns(mock_data, spec)
 
   expect_s3_class(parsed$dt_vacina, "Date")

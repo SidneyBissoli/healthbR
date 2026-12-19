@@ -249,12 +249,12 @@ sipni_variables_cpni <- tibble::tibble(
 # variables metadata (API type - individual-level microdata)
 # ============================================================================
 
-#' SI-PNI microdata variables (R2 backend, 2020+)
+#' SI-PNI microdata variables (2020+)
 #'
-#' The R2 mirror publishes the Ministry's JSON exports (56 fields, prefixes
-#' co_/no_/ds_/sg_/nu_/dt_/tp_/st_); seven of them have another name in the
-#' CSV exports (`sipni_csv_renamed`). Reference: the Ministry's
-#' Dicionario_tb_ria_rotina.pdf.
+#' The Ministry's JSON exports, which the R2 mirror copies, and its CSV exports
+#' have the same 56 fields with the same names. Checked in December 2026 in the
+#' header of the 84 CSV files, in three JSON files and in one mirror file per
+#' year. Seven names differ from the Ministry's Dicionario_tb_ria_rotina.pdf.
 #' @noRd
 sipni_variables_microdados <- tibble::tribble(
   ~variable                         , ~description                                                       , ~type       , ~section          ,
@@ -280,10 +280,10 @@ sipni_variables_microdados <- tibble::tribble(
   "sg_uf_estabelecimento"           , "Sigla UF do estabelecimento"                                      , "character" , "estabelecimento" ,
   "co_troca_documento"              , "C\u00f3digo de troca do documento"                                , "character" , "registro"        ,
   "co_vacina"                       , "C\u00f3digo da vacina"                                            , "character" , "vacina"          ,
-  "sg_vacina"                       , "Sigla da vacina"                                                  , "character" , "vacina"          ,
+  "sg_imunobiologico"               , "Sigla da vacina"                                                  , "character" , "vacina"          ,
   "dt_vacina"                       , "Data da vacina\u00e7\u00e3o (AAAA-MM-DD)"                         , "date"      , "vacina"          ,
   "co_dose_vacina"                  , "C\u00f3digo da dose"                                              , "character" , "vacina"          ,
-  "ds_dose_vacina"                  , "Descri\u00e7\u00e3o da dose"                                      , "character" , "vacina"          ,
+  "ds_tipo_dose"                    , "Descri\u00e7\u00e3o da dose"                                      , "character" , "vacina"          ,
   "co_local_aplicacao"              , "C\u00f3digo local de aplica\u00e7\u00e3o"                         , "character" , "administracao"   ,
   "ds_local_aplicacao"              , "Descri\u00e7\u00e3o local de aplica\u00e7\u00e3o"                 , "character" , "administracao"   ,
   "co_via_administracao"            , "C\u00f3digo via de administra\u00e7\u00e3o"                       , "character" , "administracao"   ,
@@ -295,15 +295,15 @@ sipni_variables_microdados <- tibble::tribble(
   "ds_sistema_origem"               , "Descri\u00e7\u00e3o do sistema de origem"                         , "character" , "registro"        ,
   "st_documento"                    , "Situa\u00e7\u00e3o do documento"                                  , "character" , "registro"        ,
   "co_estrategia_vacinacao"         , "C\u00f3digo estrat\u00e9gia de vacina\u00e7\u00e3o"               , "character" , "estrategia"      ,
-  "ds_estrategia_vacinacao"         , "Descri\u00e7\u00e3o estrat\u00e9gia de vacina\u00e7\u00e3o"       , "character" , "estrategia"      ,
+  "no_estrategia"                   , "Descri\u00e7\u00e3o estrat\u00e9gia de vacina\u00e7\u00e3o"       , "character" , "estrategia"      ,
   "co_origem_registro"              , "C\u00f3digo origem do registro"                                   , "character" , "registro"        ,
   "ds_origem_registro"              , "Descri\u00e7\u00e3o origem do registro"                           , "character" , "registro"        ,
   "co_vacina_grupo_atendimento"     , "C\u00f3digo grupo de atendimento"                                 , "character" , "estrategia"      ,
-  "ds_vacina_grupo_atendimento"     , "Descri\u00e7\u00e3o grupo de atendimento"                         , "character" , "estrategia"      ,
-  "co_vacina_categoria_atendimento" , "C\u00f3digo categoria de atendimento"                             , "character" , "estrategia"      ,
-  "ds_vacina_categoria_atendimento" , "Descri\u00e7\u00e3o categoria de atendimento"                     , "character" , "estrategia"      ,
+  "no_grupo_atendimento"            , "Descri\u00e7\u00e3o grupo de atendimento"                         , "character" , "estrategia"      ,
+  "co_categoria"                    , "C\u00f3digo categoria de atendimento"                             , "character" , "estrategia"      ,
+  "ds_categoria"                    , "Descri\u00e7\u00e3o categoria de atendimento"                     , "character" , "estrategia"      ,
   "co_vacina_fabricante"            , "C\u00f3digo do fabricante da vacina"                              , "character" , "vacina"          ,
-  "ds_vacina"                       , "Descri\u00e7\u00e3o da vacina"                                    , "character" , "vacina"          ,
+  "ds_nome"                         , "Descri\u00e7\u00e3o da vacina"                                    , "character" , "vacina"          ,
   "ds_condicao_maternal"            , "Descri\u00e7\u00e3o condi\u00e7\u00e3o maternal"                  , "character" , "maternal"        ,
   "co_tipo_estabelecimento"         , "C\u00f3digo tipo do estabelecimento"                              , "character" , "estabelecimento" ,
   "ds_tipo_estabelecimento"         , "Descri\u00e7\u00e3o tipo do estabelecimento"                      , "character" , "estabelecimento" ,
@@ -314,31 +314,6 @@ sipni_variables_microdados <- tibble::tribble(
   "no_uf_paciente"                  , "Nome UF de resid\u00eancia do paciente"                           , "character" , "paciente"        ,
   "no_uf_estabelecimento"           , "Nome UF do estabelecimento"                                       , "character" , "estabelecimento" ,
   "dt_deletado_rnds"                , "Data/hora de exclus\u00e3o do registro na RNDS"                   , "character" , "registro"
-)
-
-#' SI-PNI microdata variables (OpenDataSUS CSV, 2020+)
-#'
-#' The CSV exports have the same 56 fields as the JSON exports, in the same
-#' order; seven of them have another name. Checked in the header of the 84
-#' monthly files (2020-01 to 2026-12) in December 2026.
-#' @noRd
-sipni_csv_renamed <- c(
-  sg_vacina = "sg_imunobiologico",
-  ds_dose_vacina = "ds_tipo_dose",
-  ds_estrategia_vacinacao = "no_estrategia",
-  ds_vacina_grupo_atendimento = "no_grupo_atendimento",
-  co_vacina_categoria_atendimento = "co_categoria",
-  ds_vacina_categoria_atendimento = "ds_categoria",
-  ds_vacina = "ds_nome"
-)
-
-#' @noRd
-sipni_variables_api <- dplyr::mutate(
-  sipni_variables_microdados,
-  variable = dplyr::coalesce(
-    unname(sipni_csv_renamed[.data$variable]),
-    .data$variable
-  )
 )
 
 # ============================================================================
@@ -452,4 +427,29 @@ sipni_json_mismatch <- tibble::tibble(
   ),
   json_rows = c(5895917, 13298741),
   csv_rows = c(32666708, 9973489)
+)
+
+#' Months that are short in both exports of the Ministry
+#'
+#' Found in December 2026 by comparison with the official tabulations, since
+#' the JSON and the CSV agree. August 2021 has 61% of the COVID-19 doses of the
+#' vaccination panel (the other months of 2021 and 2022 have 100% to 101%).
+#' June and December 2020 have, without influenza, 51% and 49% of the doses of
+#' TabNet (the months next to them, 78% to 90%). In the three the doses are
+#' missing in every state. ETags as in `sipni_json_mismatch`.
+#' @noRd
+sipni_short_months <- tibble::tibble(
+  year = c(2020L, 2020L, 2021L),
+  month = c(6L, 12L, 8L),
+  share = c("about half", "about half", "about 60%"),
+  json_etag = c(
+    "\"607d4fb2a5c2d92a96f8621cb7fbaa5a-124\"",
+    "\"ed6b468aba0eb4376a1b13f3825d403a-63\"",
+    "\"d8fa576389ea35f51b68e1e178b17919-399\""
+  ),
+  csv_etag = c(
+    "\"850fdabaeb8216d8d8e8ed5f13ffdd45-96\"",
+    "\"20b7846df25cfb2d486259ee0b0c142d-50\"",
+    "\"1e937b101209e7e6a7fa0672e70037a3-309\""
+  )
 )

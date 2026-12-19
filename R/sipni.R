@@ -64,9 +64,7 @@
   meta <- switch(
     type,
     "CPNI" = sipni_variables_cpni,
-    # API era: accept both the R2 (JSON) and the DATASUS CSV column names --
-    # which set comes back depends on the source that ends up serving the call
-    "API" = dplyr::bind_rows(sipni_variables_microdados, sipni_variables_api),
+    "API" = sipni_variables_microdados,
     sipni_variables_dpni
   )
   known_vars <- meta$variable
@@ -1142,8 +1140,8 @@ sipni_info <- function() {
   )
 
   cli::cli_h2("Vari\u00e1veis-chave (microdados 2020+, R2)")
-  cli::cli_text("  ds_vacina          Nome da vacina")
-  cli::cli_text("  ds_dose_vacina     Descri\u00e7\u00e3o da dose")
+  cli::cli_text("  ds_nome            Nome da vacina")
+  cli::cli_text("  ds_tipo_dose       Descri\u00e7\u00e3o da dose")
   cli::cli_text("  tp_sexo_paciente   Sexo do paciente (M/F)")
   cli::cli_text("  nu_idade_paciente  Idade do paciente")
   cli::cli_text("  dt_vacina          Data da vacina\u00e7\u00e3o")
@@ -1169,7 +1167,7 @@ sipni_info <- function() {
     n_types = nrow(sipni_valid_types),
     n_variables_dpni = nrow(sipni_variables_dpni),
     n_variables_cpni = nrow(sipni_variables_cpni),
-    n_variables_api = nrow(sipni_variables_api),
+    n_variables_api = nrow(sipni_variables_microdados),
     n_variables_microdados = nrow(sipni_variables_microdados),
     url_r2 = stringr::str_c(healthbr_r2_pub_domain, "/sipni/"),
     url_ftp = "ftp://ftp.datasus.gov.br/dissemin/publicos/PNI/",
@@ -1189,12 +1187,8 @@ sipni_info <- function() {
 #'   individual-level microdata (2020+).
 #' @param search Character. Optional search term to filter variables by
 #'   name or description. Case-insensitive and accent-insensitive.
-#' @param source Character. Which source's column set to list for
-#'   \code{type = "API"}: \code{"r2"} (default; 56 fields from the
-#'   Ministry's JSON exports, served by the R2 mirror) or \code{"datasus"}
-#'   (the OpenDataSUS CSV exports: the same 56 fields, seven of them with
-#'   another name, such as \code{ds_nome} for \code{ds_vacina}). Ignored for DPNI/CPNI
-#'   (identical in both sources).
+#' @param source Character. \code{"r2"} (default) or \code{"datasus"}. Both
+#'   sources have the same columns, so the result is the same.
 #'
 #' @return A tibble with columns: variable, description, type, section.
 #'
@@ -1217,11 +1211,7 @@ sipni_variables <- function(
   result <- switch(
     type,
     "CPNI" = sipni_variables_cpni,
-    "API" = if (source == "r2") {
-      sipni_variables_microdados
-    } else {
-      sipni_variables_api
-    },
+    "API" = sipni_variables_microdados,
     sipni_variables_dpni
   )
 
@@ -1265,7 +1255,7 @@ sipni_variables <- function(
 #' The dictionary covers aggregated data variables (DPNI/CPNI, 1994--2019):
 #' IMUNO (separately for doses and coverage), DOSE, FX_ETARIA, ANO, MES.
 #' API microdata (2020+) has description fields embedded in the data
-#' itself (e.g., \code{ds_vacina}, \code{no_raca_cor_paciente}),
+#' itself (e.g., \code{ds_nome}, \code{no_raca_cor_paciente}),
 #' so a separate dictionary is not needed.
 #'
 #' **code vs source_codes.** In the Ministry's .cnv dictionary files,
@@ -1825,8 +1815,7 @@ sipni_dictionary <- function(
   type,
   parse,
   col_types,
-  lazy,
-  api_source = "datasus"
+  lazy
 ) {
   if (!isTRUE(parse) || isTRUE(lazy)) {
     return(combined)
@@ -1842,12 +1831,7 @@ sipni_dictionary <- function(
     all_specs <- c(all_specs, .build_type_spec(ftp_meta))
   }
   if (has_api) {
-    api_meta <- if (identical(api_source, "r2")) {
-      sipni_variables_microdados
-    } else {
-      sipni_variables_api
-    }
-    all_specs <- c(all_specs, .build_type_spec(api_meta))
+    all_specs <- c(all_specs, .build_type_spec(sipni_variables_microdados))
   }
   if (length(all_specs) > 0) {
     combined <- .parse_columns(combined, all_specs, col_types = col_types)
@@ -1949,12 +1933,7 @@ sipni_dictionary <- function(
   ]
   for (i in seq_len(nrow(bad))) {
     m <- bad[i, ]
-    etag <- if (m$incomplete == "r2") {
-      .sipni_month_etag(etags, m$year, m$month)
-    } else {
-      .sipni_csv_source_etag(m$year, m$month)
-    }
-    if (!is.null(etag) && !is.na(etag) && !identical(etag, m$source_etag)) {
+    if (.sipni_republished(m, m$incomplete, m$source_etag, etags)) {
       next
     }
     month <- sprintf("%d-%02d", m$year, m$month)
@@ -1966,6 +1945,43 @@ sipni_dictionary <- function(
       "i" = "Use {.code source = \"{other}\"} for this month."
     ))
   }
+
+  short <- sipni_short_months[
+    sipni_short_months$year %in%
+      params$api_years &
+      sipni_short_months$month %in% params$month_vals,
+  ]
+  # no source: every download failed, so there is no month to warn about
+  if (!isTRUE(source %in% c("r2", "datasus"))) {
+    return(invisible(NULL))
+  }
+  for (i in seq_len(nrow(short))) {
+    m <- short[i, ]
+    known <- if (source == "r2") m$json_etag else m$csv_etag
+    if (.sipni_republished(m, source, known, etags)) {
+      next
+    }
+    month <- sprintf("%d-%02d", m$year, m$month)
+    cli::cli_warn(c(
+      "!" = "{month} is incomplete in both sources.",
+      "i" = "The files of the Ministry have {m$share} of the doses of its own tabulations, in every state."
+    ))
+  }
+}
+
+
+#' Is the file at the source no longer the one that was examined?
+#' @param m One row with `year` and `month`.
+#' @param known ETag of the file that was examined.
+#' @inheritParams .sipni_warn_lazy
+#' @noRd
+.sipni_republished <- function(m, source, known, etags) {
+  etag <- if (source == "r2") {
+    .sipni_month_etag(etags, m$year, m$month)
+  } else {
+    .sipni_csv_source_etag(m$year, m$month)
+  }
+  !is.null(etag) && !is.na(etag) && !identical(etag, known)
 }
 
 
@@ -2038,21 +2054,16 @@ sipni_dictionary <- function(
 #'   for R2 reads, \code{healthbr_provenance} (per-partition processing
 #'   timestamp and Ministry source URL from the mirror manifests).
 #'
-#'   **Output differs by year range -- and, for 2020+, by source:**
+#'   **Output differs by year range, not by source:**
 #'   \itemize{
 #'     \item **1994--2019 (aggregated)**: DPNI (12 columns; 7 until
 #'       2003) or CPNI (7 columns; 9 until 2012). Identical for both
 #'       sources.
-#'     \item **2020+ via R2 (default)**: 56 fields from the Ministry's JSON
-#'       exports (\code{dt_vacina}, \code{ds_vacina},
-#'       \code{sg_uf_paciente}, ...). Use \code{sipni_variables(type =
-#'       "API", source = "r2")} to see the list.
-#'     \item **2020+ via DATASUS CSV**: the same 56 fields, seven of them
-#'       with another name (\code{ds_nome} for \code{ds_vacina},
-#'       \code{ds_tipo_dose} for \code{ds_dose_vacina}, ...). Use
-#'       \code{sipni_variables(type = "API", source = "datasus")}.
+#'     \item **2020+ (microdata)**: 56 columns (\code{dt_vacina},
+#'       \code{ds_nome}, \code{sg_uf_paciente}, ...). Use
+#'       \code{sipni_variables(type = "API")} to see the list.
 #'   }
-#'   Each source returns its columns exactly as published by the Ministry;
+#'   Columns are returned exactly as published by the Ministry;
 #'   healthbR does not rename or remap them.
 #'
 #' @details
@@ -2107,6 +2118,31 @@ sipni_dictionary <- function(
 #' JSON 13.3 million: use the mirror. The function warns when it reads the
 #' incomplete one, until the Ministry republishes it.
 #'
+#' **Three months incomplete in both sources.** August 2021 has about 60% of
+#' the doses, and June and December 2020 about half. The function warns when it
+#' reads them.
+#'
+#' **Agreement with the official tabulations.** Checked in December 2026,
+#' incomplete months aside.
+#' \itemize{
+#'   \item \emph{From 2021 on}, the doses by month of the Ministry's
+#'     vaccination panel are matched to within about 2\%, except in the
+#'     current month, which the panel updates daily. The panel leaves out doses
+#'     copied from a vaccination card (\code{co_origem_registro == "01"}) and
+#'     has routine vaccines only from 2023 on. The microdata have slightly more
+#'     doses because some are recorded twice: one row per
+#'     \code{co_paciente}, \code{co_vacina} and \code{co_dose_vacina} in the
+#'     month gave the panel's count to within 0.03\% in three of the four
+#'     states checked.
+#'   \item \emph{Routine vaccines in 2020 to 2022} do not match TabNet.
+#'     Without influenza and card copies, the months of 2020 have 77\% to
+#'     101\% of its doses, and those of 2021 and 2022 have 87\% to 106\%.
+#'     TabNet has little influenza in these years: 0.8 million doses in 2021,
+#'     against 11.6 million in the microdata.
+#'     By year, the microdata have 140\% to 145\% of its hepatitis B doses and
+#'     41\% to 44\% of its BCG doses, for reasons not known.
+#' }
+#'
 #' **Lazy evaluation with R2:** with \code{lazy = TRUE} and the default
 #' source, the function returns the remote arrow dataset itself -- dplyr
 #' verbs are pushed down and only the touched partitions are transferred.
@@ -2138,7 +2174,7 @@ sipni_dictionary <- function(
 #'
 #' # API: select specific variables
 #' sipni_data(year = 2024, uf = "AC", month = 1,
-#'            vars = c("ds_vacina", "tp_sexo_paciente", "dt_vacina"))
+#'            vars = c("ds_nome", "tp_sexo_paciente", "dt_vacina"))
 sipni_data <- function(
   year,
   type = "DPNI",
@@ -2241,8 +2277,7 @@ sipni_data <- function(
     type = params$type,
     parse = parse,
     col_types = col_types,
-    lazy = lazy,
-    api_source = api$source
+    lazy = lazy
   )
 
   # 7. select variables if requested
