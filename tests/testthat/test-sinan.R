@@ -127,7 +127,8 @@ test_that("sinan_variables has expected sections", {
     "paciente",
     "residencia",
     "investigacao",
-    "temporal"
+    "conclusao",
+    "controle"
   )
   expect_true(all(expected_sections %in% vars$section))
 })
@@ -202,8 +203,11 @@ test_that(".sinan_build_ftp_url constructs correct preliminary URLs", {
 })
 
 test_that(".sinan_build_ftp_url works with different diseases", {
+  # tuberculosis closes its years long after dengue
+  url_tube <- .sinan_build_ftp_url(2019, "TUBE")
+  expect_match(url_tube, "FINAIS/TUBEBR19\\.dbc$")
   url_tube <- .sinan_build_ftp_url(2020, "TUBE")
-  expect_match(url_tube, "FINAIS/TUBEBR20\\.dbc$")
+  expect_match(url_tube, "PRELIM/TUBEBR20\\.dbc$")
 
   url_hans <- .sinan_build_ftp_url(2015, "HANS")
   expect_match(url_hans, "FINAIS/HANSBR15\\.dbc$")
@@ -212,9 +216,16 @@ test_that(".sinan_build_ftp_url works with different diseases", {
   expect_match(url_chik, "FINAIS/CHIKBR22\\.dbc$")
 })
 
-test_that(".sinan_build_ftp_url errors on pre-2007 years", {
-  expect_error(.sinan_build_ftp_url(2006, "DENG"), "not supported")
-  expect_error(.sinan_build_ftp_url(2000, "TUBE"), "not supported")
+test_that(".sinan_build_ftp_url reads years before 2007", {
+  expect_match(.sinan_build_ftp_url(2000, "DENG"), "FINAIS/DENGBR00\\.dbc$")
+  expect_match(.sinan_build_ftp_url(1999, "HANT"), "FINAIS/HANTBR99\\.dbc$")
+  expect_error(.sinan_build_ftp_url(2000, "TUBE"), "not available")
+})
+
+test_that(".sinan_build_ftp_url uses the PFA files from 2024 on", {
+  expect_match(.sinan_build_ftp_url(2022, "PFAN"), "FINAIS/PFANBR22\\.dbc$")
+  expect_match(.sinan_build_ftp_url(2023, "PFAN"), "PRELIM/PFANBR23\\.dbc$")
+  expect_match(.sinan_build_ftp_url(2024, "PFAN"), "PRELIM/PFABR24\\.dbc$")
 })
 
 # ============================================================================
@@ -254,7 +265,8 @@ test_that(".sinan_validate_year accepts valid years", {
 })
 
 test_that(".sinan_validate_year errors on invalid years", {
-  expect_error(.sinan_validate_year(2000), "not available")
+  expect_error(.sinan_validate_year(1999), "not available")
+  expect_error(.sinan_validate_year(2000, disease = "TUBE"), "not available")
   expect_error(.sinan_validate_year(2050), "not available")
 })
 
@@ -290,24 +302,6 @@ test_that("sinan_valid_diseases has expected structure", {
   expect_true("DENG" %in% sinan_valid_diseases$code)
   expect_true("TUBE" %in% sinan_valid_diseases$code)
   expect_true("ZIKA" %in% sinan_valid_diseases$code)
-})
-
-# ============================================================================
-# sinan_label_maps
-# ============================================================================
-
-test_that("sinan_label_maps has expected variables", {
-  expect_type(sinan_label_maps, "list")
-  expect_true("CS_SEXO" %in% names(sinan_label_maps))
-  expect_true("CS_RACA" %in% names(sinan_label_maps))
-  expect_true("EVOLUCAO" %in% names(sinan_label_maps))
-  expect_true("CLASSI_FIN" %in% names(sinan_label_maps))
-
-  # check CS_SEXO values
-  expect_equal(
-    sinan_label_maps$CS_SEXO[["M"]],
-    "Masculino"
-  )
 })
 
 # ============================================================================
@@ -408,7 +402,7 @@ test_that("sinan_data works with different disease", {
   skip_if_no_integration()
 
   data <- tryCatch(
-    sinan_data(year = 2022, disease = "TUBE", cache_dir = tempdir()),
+    sinan_data(year = 2019, disease = "TUBE", cache_dir = tempdir()),
     error = function(e) {
       skip(paste("DATASUS FTP unavailable for TUBE:", conditionMessage(e)))
     }
@@ -445,9 +439,9 @@ test_that("sinan_data cache works (second call faster)", {
 test_that("sinan_variables type column has non-character types", {
   vars <- sinan_variables()
   types <- unique(vars$type)
-  expect_true("date_dmy" %in% types)
+  expect_true("date" %in% types)
   expect_true("integer" %in% types)
-  expect_equal(vars$type[vars$variable == "DT_NOTIFIC"], "date_dmy")
+  expect_equal(vars$type[vars$variable == "DT_NOTIFIC"], "date")
   expect_equal(vars$type[vars$variable == "NU_ANO"], "integer")
   expect_equal(vars$type[vars$variable == "CS_SEXO"], "character")
 })
@@ -456,15 +450,15 @@ test_that("sinan parse converts mock data correctly", {
   mock_data <- tibble::tibble(
     year = 2022L,
     disease = "DENG",
-    DT_NOTIFIC = "15012022",
+    DT_NOTIFIC = "2022-01-15",
     NU_ANO = "2022",
     CS_SEXO = "M",
     NU_IDADE_N = "4025"
   )
-  spec <- .build_type_spec(sinan_variables_metadata)
+  spec <- .build_type_spec(sinan_variables("DENG"))
   parsed <- .parse_columns(mock_data, spec)
 
-  expect_s3_class(parsed$DT_NOTIFIC, "Date")
+  expect_equal(parsed$DT_NOTIFIC, as.Date("2022-01-15"))
   expect_type(parsed$NU_ANO, "integer")
   expect_type(parsed$CS_SEXO, "character")
   expect_type(parsed$NU_IDADE_N, "character")
@@ -485,7 +479,7 @@ test_that("sinan_data reports partial download failures", {
       tibble::tibble(
         year = as.integer(year),
         disease = disease,
-        DT_NOTIFIC = "01012022"
+        DT_NOTIFIC = "2022-01-01"
       )
     }
   )
@@ -496,4 +490,176 @@ test_that("sinan_data reports partial download failures", {
   failures <- attr(result, "download_failures")
   expect_false(is.null(failures))
   expect_equal(failures, "DENG 9999")
+})
+
+# ============================================================================
+# years, variables and dictionary of each disease
+# ============================================================================
+
+test_that("every disease has years, variables and a valid URL", {
+  expect_equal(anyDuplicated(sinan_valid_diseases$code), 0L)
+  for (code in sinan_valid_diseases$code) {
+    years <- sinan_years("all", code)
+    expect_gt(length(years), 0)
+    expect_equal(anyDuplicated(years), 0L)
+    expect_match(.sinan_build_ftp_url(max(years), code), "\\.dbc$")
+    expect_gt(nrow(sinan_variables(code)), 10)
+  }
+})
+
+test_that("sinan_available_years repeats the years of dengue", {
+  # the source monitor reads this symbol from the file
+  expect_equal(sinan_years("final"), sinan_available_years$final)
+  expect_equal(sinan_years("preliminary"), sinan_available_years$preliminary)
+})
+
+test_that("sinan_years depends on the disease", {
+  expect_equal(max(sinan_years("final", "TUBE")), 2019L)
+  expect_length(sinan_years("final", "HEPA"), 0)
+  expect_true(2022L %in% sinan_years("preliminary", "HEPA"))
+  # no 2014 file was published
+  expect_false(2014L %in% sinan_years("all", "SDTA"))
+  expect_error(sinan_years(disease = "XYZ"), "Invalid")
+})
+
+test_that("codes that repeat another disease are replaced", {
+  expect_message(expect_equal(.sinan_validate_disease("FETI"), "FTIF"), "FTIF")
+  expect_message(expect_equal(.sinan_validate_disease("leit"), "LTAN"), "LTAN")
+  expect_error(.sinan_validate_disease("FEAM"), "yellow fever")
+  expect_error(.sinan_validate_disease(c("DENG", "TUBE")), "single")
+})
+
+test_that("variables and dictionary have no repeated rows in a disease", {
+  for (code in sinan_valid_diseases$code) {
+    vars <- sinan_variables(code)
+    dict <- sinan_dictionary(disease = code)
+    expect_equal(anyDuplicated(vars$variable), 0L, info = code)
+    expect_equal(anyDuplicated(dict[c("variable", "code")]), 0L, info = code)
+    expect_true(all(dict$variable %in% vars$variable), info = code)
+  }
+  expect_false(anyNA(sinan_dictionary_data))
+  expect_false(anyNA(sinan_all_variables_metadata))
+})
+
+test_that("sinan_dictionary labels follow the disease", {
+  label <- function(disease, code, variable = "CLASSI_FIN") {
+    dict <- sinan_dictionary(variable, disease = disease)
+    dict$label[dict$code == code]
+  }
+  expect_equal(label("DENG", "5"), "Descartado")
+  expect_equal(label("DENG", "8"), "Inconclusivo")
+  expect_equal(label("DENG", "10"), "Dengue")
+  expect_equal(label("CHIK", "13"), "Chikungunya")
+  expect_equal(label("LEPT", "2"), "Descartado")
+  expect_match(label("HEPA", "2"), "^Confirma")
+  expect_equal(
+    label("DENG", "4", "EVOLUCAO"),
+    "\u00d3bito em investiga\u00e7\u00e3o"
+  )
+  expect_match(label("DENG", "10", "CS_ESCOL_N"), "se aplica")
+})
+
+# ============================================================================
+# dates, preliminary years and cache
+# ============================================================================
+
+test_that(".sinan_iso_dates rewrites the two text layouts", {
+  data <- tibble::tibble(
+    a = c("20040102", "0", NA, "2022-01-15"),
+    b = c("1/2/2024", "12/31/2023", NA, ""),
+    c = "20040102"
+  )
+  out <- .sinan_iso_dates(data, c("a", "b", "absent"))
+  expect_equal(out$a, c("2004-01-02", "0", NA, "2022-01-15"))
+  expect_equal(out$b, c("2024-01-02", "2023-12-31", NA, ""))
+  expect_equal(out$c, data$c)
+})
+
+test_that("sinan_data parses dates and honours col_types", {
+  local_mocked_bindings(
+    .sinan_download_and_read = function(year, disease, ...) {
+      tibble::tibble(
+        year = as.integer(year),
+        disease = disease,
+        DT_NOTIFIC = "20040102",
+        TRA_DT_INT = "0"
+      )
+    }
+  )
+  parsed <- sinan_data(2004, "HANT")
+  expect_equal(parsed$DT_NOTIFIC, as.Date("2004-01-02"))
+  expect_true(is.na(parsed$TRA_DT_INT))
+  kept <- sinan_data(2004, "HANT", col_types = list(DT_NOTIFIC = "character"))
+  expect_equal(kept$DT_NOTIFIC, "20040102")
+})
+
+test_that("sinan_data asks for preliminary = TRUE by disease", {
+  local_mocked_bindings(
+    .sinan_download_and_read = function(year, disease, ...) {
+      tibble::tibble(year = as.integer(year), disease = disease)
+    }
+  )
+  expect_error(sinan_data(2022, "HEPA"), "preliminary")
+  expect_error(sinan_data(2019:2020, "TUBE"), "2020")
+  expect_message(
+    result <- sinan_data(2022, "HEPA", preliminary = TRUE),
+    "preliminary"
+  )
+  expect_equal(result$disease, "HEPA")
+  expect_no_error(sinan_data(2022, "DENG"))
+})
+
+test_that("preliminary SINAN years are never served from the cache", {
+  skip_if_not_installed("arrow")
+  cache_dir <- withr::local_tempdir()
+  downloads <- 0
+  local_mocked_bindings(
+    .datasus_download = function(url, destfile, ...) {
+      downloads <<- downloads + 1
+      writeLines(strrep("x", 200), destfile)
+    },
+    .read_dbc = function(path, ...) {
+      data.frame(CS_SEXO = "M", EDITION = as.character(downloads))
+    }
+  )
+  read <- function(year, ...) {
+    suppressMessages(
+      sinan_data(year, "TUBE", cache_dir = cache_dir, preliminary = TRUE, ...)
+    )
+  }
+
+  read(2019)
+  read(2019)
+  expect_equal(downloads, 1)
+
+  read(2020)
+  expect_equal(read(2020)$EDITION, "3")
+  expect_equal(downloads, 3)
+
+  # the lazy query follows the same rule, and reads the same rows
+  lazy <- dplyr::collect(read(2020, lazy = TRUE))
+  expect_equal(downloads, 4)
+  expect_equal(lazy$EDITION, "4")
+  read(2019, lazy = TRUE)
+  expect_equal(downloads, 4)
+})
+
+test_that("a lazy query has only the columns of its disease", {
+  skip_if_not_installed("arrow")
+  cache_dir <- withr::local_tempdir()
+  local_mocked_bindings(
+    .datasus_download = function(url, destfile, ...) {
+      writeLines(c(url, strrep("x", 200)), destfile)
+    },
+    .read_dbc = function(path, ...) {
+      disease <- sub(".*/([A-Z]+)BR.*", "\\1", readLines(path, n = 1))
+      stats::setNames(data.frame("1"), stringr::str_c("ONLY_", disease))
+    }
+  )
+  suppressMessages({
+    sinan_data(2019, "DENG", cache_dir = cache_dir)
+    sinan_data(2019, "TUBE", cache_dir = cache_dir)
+    lazy <- sinan_data(2019, "TUBE", cache_dir = cache_dir, lazy = TRUE)
+  })
+  expect_setequal(names(lazy), c("year", "disease", "ONLY_TUBE"))
 })

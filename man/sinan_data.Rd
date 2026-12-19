@@ -13,11 +13,13 @@ sinan_data(
   cache = TRUE,
   cache_dir = NULL,
   lazy = FALSE,
-  backend = c("arrow", "duckdb")
+  backend = c("arrow", "duckdb"),
+  preliminary = FALSE
 )
 }
 \arguments{
-\item{year}{Integer. Year(s) of the data. Required.}
+\item{year}{Integer. Year(s) of the data. Required. See \code{\link[=sinan_years]{sinan_years()}}
+for the years of each disease.}
 
 \item{disease}{Character. Disease code to download. Default: \code{"DENG"}
 (Dengue). Use \code{\link[=sinan_diseases]{sinan_diseases()}} to see all available codes.}
@@ -52,6 +54,11 @@ to the query engine before collecting into memory. Call
 \item{backend}{Character. Backend for lazy evaluation: \code{"arrow"}
 (default) or \code{"duckdb"}. Only used when \code{lazy = TRUE}.
 DuckDB backend requires the \pkg{duckdb} package.}
+
+\item{preliminary}{Logical. If FALSE (default), only final years are
+accepted and asking for a preliminary year is an error. Set to TRUE to
+read preliminary years too (see \code{\link[=sinan_years]{sinan_years()}} with
+\code{status = "preliminary"}).}
 }
 \value{
 A tibble with notifiable disease microdata. Includes columns
@@ -67,12 +74,39 @@ decompressed internally, and returned as a tibble.
 \details{
 SINAN files are national (not per-state). Each file contains all
 notifications for a given disease in a given year across all of Brazil.
-To filter by state, use the \code{SG_UF_NOT} (UF of notification) or
-\code{ID_MUNICIP} (municipality code) columns after download.
+To filter by state, use the \code{SG_UF_NOT} (IBGE code of the state of
+notification, such as \code{"35"}) or \code{ID_MUNICIP} (municipality code) columns
+after download.
+
+Rows are notifications, not confirmed cases: most files include
+discarded and inconclusive ones (the dengue files have the inconclusive
+but not the discarded ones). Use \code{CLASSI_FIN} with the labels of
+\code{\link[=sinan_dictionary]{sinan_dictionary()}} for the same disease to select cases.
+\subsection{Preliminary years}{
+
+The Ministry of Health closes the years of each disease on its own
+schedule, and rewrites the preliminary files without notice. Some
+diseases (AIDS, HIV, viral hepatitis, syphilis, varicella and others)
+have only preliminary files. Preliminary years are read only with
+\code{preliminary = TRUE}; they are always downloaded again (the cache never
+serves them), and a partition cached while a year was preliminary is
+downloaded again once the year turns final.
+}
+
+\subsection{Files up to 2006}{
+
+Dengue, Chagas disease, hantavirus, both leishmaniases, leptospirosis and
+malaria have files from before SINAN NET, in another layout, returned as
+published: several columns have other names (\code{NU_IDADE}, \code{CS_ESCOLAR},
+\code{CON_EVOLUC}, \code{CON_CRITER}, \code{CON_DT_OBI} instead of \code{NU_IDADE_N},
+\code{CS_ESCOL_N}, \code{EVOLUCAO}, \code{CRITERIO}, \code{DT_OBITO}) and codes may differ
+from those in \code{\link[=sinan_dictionary]{sinan_dictionary()}}.
 
 Data is downloaded from DATASUS FTP as .dbc files. The .dbc format is
 decompressed internally using vendored C code from the blast library.
 No external dependencies are required.
+}
+
 \subsection{Parallel downloads}{
 
 When downloading multiple files (e.g., several years or diseases), install
@@ -86,8 +120,11 @@ When downloading multiple files (e.g., several years or diseases), install
 # dengue notifications, 2022
 dengue_2022 <- sinan_data(year = 2022)
 
-# tuberculosis, 2020-2022
-tb <- sinan_data(year = 2020:2022, disease = "TUBE")
+# tuberculosis, 2018-2019
+tb <- sinan_data(year = 2018:2019, disease = "TUBE")
+
+# viral hepatitis has only preliminary files
+hepatitis <- sinan_data(year = 2022, disease = "HEPA", preliminary = TRUE)
 
 # only key variables
 sinan_data(year = 2022, disease = "DENG",

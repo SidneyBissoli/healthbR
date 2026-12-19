@@ -4,23 +4,40 @@
 \alias{sinan_dictionary}
 \title{SINAN Data Dictionary}
 \usage{
-sinan_dictionary(variable = NULL)
+sinan_dictionary(variable = NULL, disease = "DENG")
 }
 \arguments{
 \item{variable}{Character. If provided, returns dictionary for a specific
 variable only. Default: NULL (returns all variables).}
+
+\item{disease}{Character. Disease code. Default: \code{"DENG"} (dengue).
+See \code{\link[=sinan_diseases]{sinan_diseases()}}.}
 }
 \value{
 A tibble with columns: variable, description, code, label.
 }
 \description{
-Returns a tibble with the complete data dictionary for the SINAN,
-including variable descriptions and category labels.
+Returns a tibble with the codes and labels of the categorical variables of
+a disease, from the code tables DATASUS publishes for TabWin.
+}
+\details{
+The same code means different things in different diseases.
+\code{CLASSI_FIN} \code{"2"} is a discarded case in most of them, but a
+case confirmed by clinical and epidemiological criteria in viral
+hepatitis; in dengue and chikungunya, discarded cases are \code{"5"}.
+Always pass the disease of the data being read.
+
+The tables describe the forms in use since 2007. In dengue, confirmed
+cases are \code{CLASSI_FIN} 10 to 12 since 2014. Until 2013 they are 1 to
+4, and some files also have a few 10 to 12, so select both sets.
+\code{CRITERIO} \code{"3"} meant clinical criterion until 2010.
+In \code{NU_IDADE_N} the first digit is the unit and the other three the
+amount: \code{"4025"} is 25 years.
 }
 \examples{
-sinan_dictionary()
-sinan_dictionary("CS_SEXO")
-sinan_dictionary("EVOLUCAO")
+sinan_dictionary("CLASSI_FIN")
+sinan_dictionary("CLASSI_FIN", disease = "HEPA")
+sinan_dictionary(disease = "TUBE")
 }
 \seealso{
 Other sinan:

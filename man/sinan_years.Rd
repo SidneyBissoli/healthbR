@@ -4,7 +4,7 @@
 \alias{sinan_years}
 \title{List Available SINAN Years}
 \usage{
-sinan_years(status = "final")
+sinan_years(status = "final", disease = "DENG")
 }
 \arguments{
 \item{status}{Character. Filter by data status. One of:
@@ -13,17 +13,27 @@ sinan_years(status = "final")
 \item \code{"preliminary"}: Preliminary data only.
 \item \code{"all"}: All available data (definitive + preliminary).
 }}
+
+\item{disease}{Character. Disease code. Default: \code{"DENG"} (dengue).
+See \code{\link[=sinan_diseases]{sinan_diseases()}}.}
 }
 \value{
 An integer vector of available years.
 }
 \description{
-Returns an integer vector with years for which notifiable diseases microdata
-are available from DATASUS FTP.
+Returns an integer vector with the years for which microdata of a
+notifiable disease are available from DATASUS FTP.
+}
+\details{
+Each disease closes its years on its own schedule: in December 2026
+dengue was final up to 2025 and tuberculosis up to 2019. Some diseases
+(AIDS, HIV, viral hepatitis, syphilis and others) have only preliminary
+files, so their final years are an empty vector.
 }
 \examples{
 sinan_years()
 sinan_years(status = "all")
+sinan_years(status = "preliminary", disease = "TUBE")
 }
 \seealso{
 Other sinan:

@@ -11,11 +11,13 @@ sinan_diseases(search = NULL)
 code, name, or description. Case-insensitive and accent-insensitive.}
 }
 \value{
-A tibble with columns: code, name, description.
+A tibble with columns: code, name, description, final and
+preliminary (the years with definitive and with preliminary files, such
+as \code{"2007-2022"}; empty when there are none).
 }
 \description{
 Returns a tibble with all notifiable diseases (agravos) available in SINAN,
-including codes, names, and descriptions.
+including codes, names, descriptions and the years of each one.
 }
 \examples{
 sinan_diseases()

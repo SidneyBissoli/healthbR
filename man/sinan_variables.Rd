@@ -7,9 +7,8 @@
 sinan_variables(disease = "DENG", search = NULL)
 }
 \arguments{
-\item{disease}{Character. Disease code (e.g., "DENG"). Currently not used
-for filtering but reserved for future disease-specific variables.
-Default: "DENG".}
+\item{disease}{Character. Disease code. Default: \code{"DENG"} (dengue).
+See \code{\link[=sinan_diseases]{sinan_diseases()}}.}
 
 \item{search}{Character. Optional search term to filter variables by
 name or description. Case-insensitive and accent-insensitive.}
@@ -18,13 +17,21 @@ name or description. Case-insensitive and accent-insensitive.}
 A tibble with columns: variable, description, type, section.
 }
 \description{
-Returns a tibble with available variables in the SINAN microdata,
+Returns a tibble with the variables in the SINAN files of a disease,
 including descriptions and value types.
+}
+\details{
+Each disease has its own investigation form, so most variables are
+specific to it. The list covers every year published for the disease:
+files up to 2006 have other names for several columns (see
+\code{\link[=sinan_data]{sinan_data()}}). Descriptions come from the data dictionaries and the
+TabWin package of the Ministry of Health. The columns that neither
+describes say so (search for "sem descricao").
 }
 \examples{
 sinan_variables()
 sinan_variables(search = "sexo")
-sinan_variables(search = "municipio")
+sinan_variables(disease = "TUBE", search = "tratamento")
 }
 \seealso{
 Other sinan:

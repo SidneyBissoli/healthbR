@@ -25,7 +25,7 @@ The `healthbR` package provides access to eight DATASUS information systems, cov
 | SINASC | `sinasc_data()` | Declaracao de Nascido Vivo (DN) | Annual/UF | 1994--2024 (+ preliminary) |
 | SIH | `sih_data()` | AIH (Autorizacao de Internacao Hospitalar) | Monthly/UF | 1992--2024 (R2 mirror; FTP from 2008) |
 | SIA | `sia_data()` | BPA / APAC / RAAS | Monthly/type/UF | 1994--2026 (PA only before 2008) |
-| SINAN | `sinan_data()` | Ficha de Notificacao | Annual/National | 2007--2024 |
+| SINAN | `sinan_data()` | Ficha de Notificacao | Annual/National | 1999--2026 |
 | CNES | `cnes_data()` | Cadastro de Estabelecimentos | Monthly/type/UF | 2005--2026 |
 | SI-PNI | `sipni_data()` | PNI (doses, cobertura, microdados) | Annual/UF | 1994--2025 |
 | SISAB | `sisab_data()` | Cobertura da Atencao Primaria | Monthly | 2007--present |
@@ -287,21 +287,19 @@ ambul |>
 
 ## SINAN -- Notifiable diseases
 
-The SINAN (Sistema de Informacao de Agravos de Notificacao) contains individual notification records for 31 compulsorily notifiable diseases. Unlike other DATASUS modules, SINAN files are **national** (one file per disease per year, covering all of Brazil).
+The SINAN (Sistema de Informacao de Agravos de Notificacao) contains individual notification records for 57 compulsorily notifiable diseases. Unlike other DATASUS modules, SINAN files are **national** (one file per disease per year, covering all of Brazil).
 
 ### Available diseases
 
-SINAN covers 31 diseases. Use `sinan_diseases()` to see all available codes:
+SINAN covers 57 diseases. Use `sinan_diseases()` to see the codes and the years of each one:
 
 ```{r}
 sinan_diseases()
-#> # A tibble: 31 x 3
-#>    code  name                      description
-#>    <chr> <chr>                     <chr>
-#>  1 DENG  Dengue                    Dengue
-#>  2 CHIK  Chikungunya               Febre de Chikungunya
-#>  3 ZIKA  Zika                      Zika virus
-#>  4 TUBE  Tuberculose               Tuberculose
+#> # A tibble: 57 x 5
+#>    code  name               description               final     preliminary
+#>    <chr> <chr>              <chr>                     <chr>     <chr>
+#>  1 ACBI  Acidente Biologico Acidente de trabalho com~ 2006-2022 2023-2026
+#>  2 ACGR  Acidente Grave     Acidente de trabalho (gr~ 2006-2022 2023-2026
 #>  ...
 
 # search for a specific disease
@@ -314,8 +312,9 @@ sinan_diseases(search = "sifilis")
 # dengue notifications, 2022 (default disease)
 dengue <- sinan_data(year = 2022)
 
-# tuberculosis notifications, 2020-2022
-tb <- sinan_data(year = 2020:2022, disease = "TUBE")
+# tuberculosis notifications, 2020-2022: each disease closes its years on its
+# own schedule, and these are still preliminary
+tb <- sinan_data(year = 2020:2022, disease = "TUBE", preliminary = TRUE)
 
 # select specific variables
 sinan_data(year = 2022, disease = "DENG",
@@ -348,7 +347,7 @@ dengue_rio <- dengue |>
 | `CS_SEXO` | Sex (M = Male, F = Female, I = Unknown) |
 | `NU_IDADE_N` | Age (encoded: 1st digit = unit, digits 2-4 = value) |
 | `ID_MUNICIP` | Municipality of notification (IBGE code) |
-| `CLASSI_FIN` | Final classification (1 = Confirmed, 2 = Discarded) |
+| `CLASSI_FIN` | Final classification; codes depend on the disease (see `sinan_dictionary()`) |
 | `EVOLUCAO` | Outcome (1 = Cure, 2 = Death from disease) |
 
 ### Example: confirmed dengue by month
@@ -357,8 +356,8 @@ dengue_rio <- dengue |>
 dengue <- sinan_data(year = 2022, disease = "DENG")
 
 dengue |>
-  filter(CLASSI_FIN %in% c("1", "5")) |>  # confirmed cases
-  mutate(month = substr(DT_NOTIFIC, 4, 5)) |>
+  filter(CLASSI_FIN %in% c("10", "11", "12")) |>  # confirmed cases
+  mutate(month = format(DT_NOTIFIC, "%m")) |>
   count(month, sort = TRUE)
 ```
 

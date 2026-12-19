@@ -1,5 +1,38 @@
 # healthbR 0.4.0.9000
 
+## SINAN: dates lost, wrong labels, 57 diseases from 1999 on (important)
+
+* `sinan_data()` with `parse = TRUE` (the default) turned every date it knew
+  into `NA`: `DT_NOTIFIC`, `DT_SIN_PRI`, `DT_OBITO` and the others. The files
+  have them as `yyyy-mm-dd`, not `ddmmyyyy`. All date columns of all diseases
+  are now parsed.
+* `sinan_dictionary("CLASSI_FIN")` labeled code `"5"` as confirmed, and in dengue
+  and chikungunya it is a **discarded** case. The vignettes selected confirmed
+  dengue with `c("1", "5")`: redo any count made with that filter. It finds no
+  case from 2014 on, misses the severe cases until 2013, and in chikungunya
+  counts the discarded cases (99,579 in 2022). Confirmed dengue is `"10"`,
+  `"11"` and `"12"`, plus `"1"` to `"4"` until 2013. `EVOLUCAO`, `CRITERIO` and
+  `CS_ESCOL_N` also had wrong codes.
+* The same code means different things in different diseases, so
+  `sinan_dictionary()` gains `disease` and covers the coded variables of every
+  disease, from the code tables DATASUS publishes for TabWin.
+* `sinan_variables()` ignored `disease` and described 32 columns. It now
+  describes every column of the files of each disease.
+* Viral hepatitis, tuberculosis from 2020, congenital and acquired syphilis and
+  many others could not be downloaded, because final and preliminary years were
+  the same for all diseases. Each disease now has its own years:
+  `sinan_years()` gains `disease`, and `sinan_diseases()` shows them.
+* 27 diseases and events were missing, such as AIDS, HIV, rabies
+  post-exposure care, measles and rubella, neonatal tetanus, toxoplasmosis and
+  work-related diseases. `"FETI"` and `"LEIT"` never matched a file and now read
+  `"FTIF"` and `"LTAN"`; `"FEAM"` was removed, as DATASUS has no such file.
+* Files from before 2007 are read, starting in 1999 for hantavirus and 2000 for
+  dengue. See `?sinan_data` for their layout.
+* **Breaking:** preliminary years need `preliminary = TRUE`, as in `sim_data()`
+  and `sinasc_data()`, and are never served from the cache. Data cached by
+  earlier versions is not reused, since it did not record which years were
+  preliminary; `sinan_clear_cache()` removes it.
+
 ## SIA: outpatient production from 1994 to 2007
 
 * `sia_data()` reads the PA files from July 1994 to December 2007, which follow

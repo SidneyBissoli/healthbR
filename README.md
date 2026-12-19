@@ -36,7 +36,7 @@ If you already use [microdatasus](https://CRAN.R-project.org/package=microdatasu
 | **SINASC** | Live Birth Information System | Annual/UF | 1994--2024 |
 | **SIH** | Hospital Information System (admissions) | Monthly/UF | 1992--2026 |
 | **SIA** | Outpatient Information System (14 file types; PA only before 2008) | Monthly/UF | 1994--2026 |
-| **SINAN** | Notifiable Diseases Surveillance (31 diseases) | Annual/UF | 2007--2026 |
+| **SINAN** | Notifiable Diseases Surveillance (57 diseases) | Annual/National | 1999--2026 |
 | **CNES** | National Health Facility Registry (13 file types) | Monthly/UF | 2005--2026 |
 | **SI-PNI** | National Immunization Program (aggregates 1994--2019, microdata 2020+; served from the healthbr-data R2 mirror with automatic DATASUS fallback) | Annual or Monthly/UF | 1994--2026 |
 
@@ -56,7 +56,7 @@ Three R routes read DATASUS microdata, at different layers: read.dbc reads a `.d
 
 | | healthbR | microdatasus | read.dbc |
 |---|---|---|---|
-| DATASUS systems | SIM, SINASC, SIH, SIA, SINAN (31 diseases), CNES, SI-PNI | SIM, SINASC, SIH, SIA, SINAN (8 diseases), CNES | any `.dbc` you download |
+| DATASUS systems | SIM, SINASC, SIH, SIA, SINAN (57 diseases), CNES, SI-PNI | SIM, SINASC, SIH, SIA, SINAN (8 diseases), CNES | any `.dbc` you download |
 | Beyond DATASUS | VIGITEL, PNS, PNAD Continua, POF, Censo, SISAB, ANS, ANVISA | SIGTAP, CADGER and municipality tables | -- |
 | `.dbc` reader | vendored C (blast) | the same code, adapted from healthbR in 3.0.0 | its own C; also writes `.dbc` |
 | Codes | kept as codes; typed (`Date`, integer, double); labels via `*_dictionary()` | replaced by labels by `process_*()`; all columns character | as the DBF declares them |

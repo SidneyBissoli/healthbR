@@ -101,6 +101,7 @@ jobs:
           probe_ftp "SIH"       "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/"
           probe_ftp "SIA"       "ftp://ftp.datasus.gov.br/dissemin/publicos/SIASUS/200801_/Dados/"
           probe_ftp "SINAN"     "ftp://ftp.datasus.gov.br/dissemin/publicos/SINAN/DADOS/FINAIS/"
+          probe_ftp "SINAN PRELIM" "ftp://ftp.datasus.gov.br/dissemin/publicos/SINAN/DADOS/PRELIM/"
           probe_ftp "CNES"      "ftp://ftp.datasus.gov.br/dissemin/publicos/CNES/200508_/Dados/ST/"
           probe_ftp "SI-PNI FTP" "ftp://ftp.datasus.gov.br/dissemin/publicos/PNI/DADOS/"
 

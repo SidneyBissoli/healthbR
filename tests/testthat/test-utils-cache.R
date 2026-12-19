@@ -971,7 +971,7 @@ test_that("each module returns all columns of a cached partition", {
       function() ns$.sinasc_download_and_read(2020, "AC", TRUE, cache_dir)
     ),
     list(
-      "sinan_data",
+      "sinan_deng_data",
       list(disease = "DENG"),
       function() ns$.sinan_download_and_read(2020, "DENG", TRUE, cache_dir)
     ),

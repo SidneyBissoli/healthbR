@@ -1,0 +1,2401 @@
+# columns of the SINAN files on the DATASUS FTP, all diseases and years
+# (listed on 2026-12-18): variable | diseases | description | type | section
+# descriptions: data dictionaries of the Ministry of Health (Docs_TAB_SINAN.zip)
+# and labels of the TabWin package; "Sem descrição oficial" when neither has one
+DT_DIAG|AIDA AIDC CANC DERM HANS HEPA HIVA HIVC HIVE HIVG LERD LTAN MENT PAIR PNEU SIFA SIFC SIFG SRC TUBE|Data do diagnóstico ou dos primeiros sintomas|date|notificacao
+DT_NOTIFIC|all|Data da notificação|date|notificacao
+DT_SIN_PRI|ANIM ANTR BOTU CHAG CHIK COLE COQU DCRJ DENG DIFT ESQU EXAN FMAC FTIF HANT IEXO LEIV LEPT MALA MENI PEST PFAN RAIV ROTA SDTA TETA TETN TOXC TOXG VARC ZIKA|Data dos primeiros sintomas|date|notificacao
+ID_AGRAVO|ACBI ACGR AIDA AIDC ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT HEPA HIVA HIVC HIVE HIVG IEXO LEIV LEPT LERD LTAN MALA MENI MENT NTRA PAIR PEST PFAN PNEU RAIV ROTA SDTA SIFA SIFC SIFG SRC TETA TETN TOXC TOXG TRAC TUBE VARC VIOL ZIKA|Código do agravo (CID-10)|character|notificacao
+ID_MUNICIP|all|Município de notificação (IBGE 6 dígitos)|character|notificacao
+ID_REGIONA|ACBI ACGR AIDA AIDC ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT HEPA HIVA HIVC HIVE HIVG IEXO LEIV LEPT LERD LTAN MALA MENI MENT NTRA PAIR PEST PFAN PNEU RAIV ROTA SDTA SIFA SIFC SIFG SRC TETA TETN TOXC TOXG TRAC TUBE VARC ZIKA|Regional de saúde de notificação|character|notificacao
+ID_UNIDADE|ACBI ACGR ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT IEXO LEIV LEPT LERD LTAN MALA MENI MENT NTRA PAIR PEST PFAN PNEU RAIV ROTA SDTA SRC TETA TETN TOXC TOXG TRAC VARC ZIKA|Unidade de saúde notificadora (CNES)|character|notificacao
+NU_ANO|all|Ano da notificação|integer|notificacao
+NU_NOTIFIC|NTRA TRAC|Número da notificação|character|notificacao
+SEM_DIAG|AIDA AIDC CANC DERM HANS HEPA HIVA HIVC HIVE HIVG LERD LTAN MENT PAIR PNEU SIFA SIFC SIFG SRC|Semana epidemiológica do diagnóstico (AAAASS)|character|notificacao
+SEM_NOT|ACBI ACGR ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESPO ESQU EXAN FMAC FTIF HANT HEPA HIVE IEXO LEIV LEPT LERD LTAN MALA MENI MENT NTRA PAIR PEST PFAN PNEU RAIV ROTA SDTA SIFA SIFC SRC TETA TETN TOXC TOXG TRAC VARC VIOL ZIKA|Semana epidemiológica da notificação (AAAASS)|character|notificacao
+SEM_PRI|ANIM ANTR BOTU CHAG CHIK COLE COQU DCRJ DENG DIFT ESPO ESQU EXAN FMAC FTIF HANT IEXO LEIV LEPT LTAN MALA MENI PEST PFAN RAIV ROTA TETA TETN TOXC TOXG VARC VIOL ZIKA|Semana epidemiológica dos primeiros sintomas (AAAASS)|character|notificacao
+SEM_PRI|SDTA|Semana epidemiológica dos primeiros sintomas (AAAASS)|date|notificacao
+SG_UF_NOT|all|UF de notificação (código IBGE)|character|notificacao
+TP_NOT|ACBI ACGR AIDA AIDC ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT HEPA HIVA HIVC HIVE HIVG IEXO LEIV LEPT LERD LTAN MALA MENI MENT PAIR PEST PFAN PNEU RAIV ROTA SDTA SIFA SIFC SIFG SRC TETA TETN TOXC TOXG TUBE VARC VIOL ZIKA|Tipo de notificação|character|notificacao
+ANO_NASC|ACBI ACGR ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT IEXO LEIV LEPT LERD LTAN MALA MENI MENT PAIR PEST PFAN PNEU RAIV ROTA SRC TETA TETN TOXC TOXG TUBE VARC VIOL ZIKA|Ano de nascimento|character|paciente
+CS_ESCOLAR|CHAG DENG HANT LEIV LEPT LTAN MALA|Escolaridade do paciente (arquivos até 2006)|character|paciente
+CS_ESCOL_N|ACBI ACGR AIDA AIDC ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT HEPA HIVA HIVC HIVE HIVG IEXO LEIV LEPT LERD LTAN MALA MENI MENT PAIR PEST PFAN PNEU RAIV ROTA SIFA SIFC SIFG SRC TETA TETN TOXC TOXG TUBE VARC VIOL ZIKA|Escolaridade do paciente|character|paciente
+CS_GESTANT|ACBI ACGR AIDA AIDC ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT HEPA HIVA HIVC HIVE HIVG IEXO LEIV LEPT LERD LTAN MALA MENI MENT PAIR PEST PFAN PNEU RAIV ROTA SIFA SIFC SIFG SRC TETA TETN TOXC TOXG TUBE VARC VIOL ZIKA|Gestante (trimestre)|character|paciente
+CS_RACA|ACBI ACGR AIDA AIDC ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT HEPA HIVA HIVC HIVE HIVG IEXO LEIV LEPT LERD LTAN MALA MENI MENT PAIR PEST PFAN PNEU RAIV SIFA SIFC SIFG SRC TETA TETN TOXC TOXG TUBE VARC VIOL ZIKA|Raça/cor|character|paciente
+CS_SEXO|ACBI ACGR AIDA AIDC ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT HEPA HIVA HIVC HIVE HIVG IEXO LEIV LEPT LERD LTAN MALA MENI MENT PAIR PEST PFAN PNEU RAIV ROTA SIFA SIFC SIFG SRC TETA TETN TOXC TOXG TRAC TUBE VARC VIOL ZIKA|Sexo (M, F, I=Ignorado)|character|paciente
+DT_NASC|BOTU COLE DERM IEXO SIFC TETN|Data de nascimento|date|paciente
+ID_OCUPACA|LTAN|Ocupação do paciente (arquivos até 2006)|character|paciente
+ID_OCUPA_N|ACBI ACGR AIDA ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT HEPA HIVA HIVE IEXO LEIV LEPT LERD LTAN MALA MENI MENT PAIR PEST PNEU RAIV SIFA SIFC SIFG TETA TETN TOXC TOXG TUBE VARC VIOL ZIKA|Ocupação do paciente (CBO)|character|paciente
+NU_IDADE|CHAG DENG HANT LEIV LEPT LTAN MALA|Idade codificada (arquivos até 2006)|character|paciente
+NU_IDADE_N|ACBI ACGR AIDA AIDC ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT HEPA HIVA HIVC HIVE HIVG IEXO LEIV LEPT LERD LTAN MALA MENI MENT PAIR PEST PFAN PNEU RAIV ROTA SIFA SIFC SIFG SRC TETA TETN TOXC TOXG TRAC TUBE VARC VIOL ZIKA|Idade: 1º dígito é a unidade (1=hora, 2=dia, 3=mês, 4=ano), os outros 3 a quantidade|character|paciente
+OCUPACAO|CHAG DENG LEIV MALA|Ocupação do paciente (arquivos até 2006)|character|paciente
+ID_MN_RESI|ACBI ACGR AIDA AIDC ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT HEPA HIVA HIVC HIVE HIVG IEXO LEIV LEPT LERD LTAN MALA MENI MENT PAIR PEST PFAN PNEU RAIV ROTA SIFA SIFC SIFG SRC TETA TETN TOXC TOXG TUBE VARC VIOL ZIKA|Município de residência (IBGE 6 dígitos)|character|residencia
+ID_PAIS|ACBI ACGR AIDA AIDC ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT HEPA HIVA HIVC HIVE HIVG IEXO LEIV LEPT LERD LTAN MALA MENI MENT PAIR PEST PFAN PNEU RAIV ROTA SDTA SIFA SIFC SIFG SRC TETA TETN TOXC TOXG TUBE VARC VIOL ZIKA|País de residência|character|residencia
+ID_RG_RESI|ACBI ACGR AIDA AIDC ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT HEPA HIVA HIVC HIVE HIVG IEXO LEIV LEPT LERD LTAN MALA MENI MENT PAIR PEST PFAN PNEU RAIV ROTA SDTA SIFA SIFC SIFG SRC TETA TETN TOXC TOXG TUBE VARC ZIKA|Regional de saúde de residência|character|residencia
+SG_UF|ACBI ACGR AIDA AIDC ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANS HANT HEPA HIVA HIVC HIVE HIVG IEXO LEIV LEPT LERD LTAN MALA MENI MENT PAIR PEST PFAN PNEU RAIV ROTA SDTA SIFA SIFC SIFG SRC TETA TETN TOXC TOXG TRAC TUBE VARC VIOL ZIKA|UF de residência (código IBGE)|character|residencia
+ABDOMINAL|DENG FMAC|Sinais e Sintomas Dor Abdominal|character|investigacao
+ACIDO_PEPT|CHIK DENG|Pré-ex:Ácido-pépt|character|investigacao
+ACONDIC|ROTA|Acondicionamento da amostra|character|investigacao
+ACUPUNTURA|HEPA|O paciente foi submetido ou exposto à: Acupuntura|character|investigacao
+AEROFOBIA|RAIV|Principais sinais/ sintomas Aerofobia|character|investigacao
+AFASTAMENT|DERM LERD PAIR|Houve afastamento do trabalho para tratamento?|character|investigacao
+AFAST_DESG|MENT|Conduta geral Afastamento da situação de desgaste mental|character|investigacao
+AFAST_RISC|DERM LERD PAIR PNEU|Conduta geral afastamento do agente do risco com mudança de função e/ (Conduta afast. agente)|character|investigacao
+AFAST_TRAB|DERM LERD MENT PAIR PNEU|Conduta geral Afastamento do local de trabalho|character|investigacao
+AFIRMATIVO|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+AGENTE|ACBI FMAC|Agente|character|investigacao
+AGENTE|DERM|Principal agente causador da Dermatose|character|investigacao
+AGENTE_1|IEXO|Agente tóxico (nome comercial / popular) 1|character|investigacao
+AGENTE_2|IEXO|Agente tóxico (nome comercial / popular) 2|character|investigacao
+AGENTE_3|IEXO|Agente tóxico (nome comercial / popular) 3|character|investigacao
+AGENTE_DES|DERM|Principal agente causador da Dermatose Se Outro Especificar|character|investigacao
+AGENTE_ET0|SDTA|Sem descrição oficial|character|investigacao
+AGENTE_ET1|SDTA|Sem descrição oficial|character|investigacao
+AGENTE_ET2|SDTA|Sem descrição oficial|character|investigacao
+AGENTE_ET3|SDTA|Sem descrição oficial|character|investigacao
+AGENTE_ETI|SDTA|Sem descrição oficial|character|investigacao
+AGENTE_OUT|BOTU|Se descartado, (especificar outro agente)|character|investigacao
+AGENTE_TOX|IEXO|Grupo do agente tóxico / classificação geral|character|investigacao
+AGHBE|HEPA|Resultados sorológicos / Virológicos: HBeAg|character|investigacao
+AGHBS|HEPA|Resultados sorológicos / Virológicos: HBsAg|character|investigacao
+AGITACAO|RAIV|Principais sinais/ sintomas Agitação Psicomotora|character|investigacao
+AGRAVAIDS|TUBE|Aids|character|investigacao
+AGRAVALCOO|TUBE|Doenças e agravos associados Alcoolismo|character|investigacao
+AGRAVDIABE|TUBE|Doenças e agravos associados Diabetes|character|investigacao
+AGRAVDOENC|TUBE|Doenças e agravos associados Doença Mental|character|investigacao
+AGRAVDROGA|TUBE|Drogas ilícitas|character|investigacao
+AGRAVOUTDE|TUBE|Doenças e agravos associados|character|investigacao
+AGRAVOUTRA|TUBE|Doenças e agravos associados Outras|character|investigacao
+AGRAVO_DES|DERM LERD PAIR|Agravos associados se outros especificar|character|investigacao
+AGRAVTABAC|TUBE|Tabagismo|character|investigacao
+AGRESSIVI|RAIV|Principais sinais/ sintomas Agressividade|character|investigacao
+AGUA_ALIME|HEPA|O paciente foi submetido ou exposto à: Água/ Alimento contaminado|character|investigacao
+AG_AMEACA|VIOL|Meio de Agressão Ameaça|character|investigacao
+AG_CORTE|VIOL|Meio de Agressão Objeto perfuro-cortante|character|investigacao
+AG_ENFOR|VIOL|Meio de Agressão Enforcamento|character|investigacao
+AG_ENVEN|VIOL|Meio de Agressão Envenenamento, Intoxicação|character|investigacao
+AG_ESPEC|VIOL|Meio de Agressão Outro meio de agressão (especificar)|character|investigacao
+AG_FOGO|VIOL|Meio de Agressão Arma de fogo|character|investigacao
+AG_FORCA|VIOL|Meio de Agressão Força corporal/ espancamento|character|investigacao
+AG_OBJETO|VIOL|Meio de Agressão Objeto contundente|character|investigacao
+AG_OUTROS|VIOL|Meio de Agressão Outro|character|investigacao
+AG_QUENTE|VIOL|Meio de Agressão Substancia/objeto|character|investigacao
+ALCATRAO|CANC|Exposição no trabalho: Alcatrão, breu, betume, hulha mineral, parafina e produtos ou resíduos dessas substâncias|character|investigacao
+ALCOOL|MENT|Hábitos Álcool|character|investigacao
+ALIMENTO_C|SDTA|Sem descrição oficial|character|investigacao
+ALRM_ABDOM|CHIK DENG|Dengue com sinais de alarme|character|investigacao
+ALRM_HEMAT|CHIK DENG|Dengue com sinais de alarme (Aumento hematócrito)|character|investigacao
+ALRM_HEPAT|CHIK DENG|Dengue com sinais de alarme (Hepatomegalia)|character|investigacao
+ALRM_HIPOT|CHIK DENG|Dengue com sinais de alarme (Hipotensão)|character|investigacao
+ALRM_LETAR|CHIK DENG|Dengue com sinais de alarme (Letargia ou irritabilidade)|character|investigacao
+ALRM_LIQ|CHIK DENG|Dengue com sinais de alarme (Acúmulo de líquidos)|character|investigacao
+ALRM_PLAQ|CHIK DENG|Dengue com sinais de alarme (Queda abrupta de plaquetas)|character|investigacao
+ALRM_SANG|CHIK DENG|Dengue com sinais de alarme (Sangramento de mucosa/outras hemorragias)|character|investigacao
+ALRM_VOM|CHIK DENG|Dengue com sinais de alarme (Vômitos persistentes)|character|investigacao
+AMALARIA|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+AMBIENTE|FMAC|Característica do Local Provável de Infecção Ambiente|character|investigacao
+AMINA|CANC|Houve exposição nos locais de trabalho (Aminas)|character|investigacao
+AMOS_OUT|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+AMOS_PCR|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+AMPICILINA|FTIF|Antibióticos utilizados no tratamento Ampicilina|character|investigacao
+AMPOLAS|LEIV|Nº total de ampolas prescritas|integer|investigacao
+AM_SANGUE|HANT|Colheu amostra de sangue para exames cllínicos/ bioquímicos|character|investigacao
+ANIMAL|ANTR|Espécie do animal agressor|character|investigacao
+ANIM_ESP|FMAC|Teve contato com animais? Outros (especificar)|character|investigacao
+ANI_ARANHA|ANIM|Aranha - Tipo de acidente|character|investigacao
+ANI_LAGART|ANIM|Lagarta - Tipo de acidente|character|investigacao
+ANI_SERPEN|ANIM|Serpente - Tipo de acidente|character|investigacao
+ANI_TIPO_1|ANIM|No caso de Outros especificar|character|investigacao
+ANO|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANOREXIA|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANO_DT_SIN|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANTDTTRANS|AIDA AIDC HIVA HIVC|Data da transfusão / acidente|date|investigacao
+ANTEC_POS|RAIV|Tem antecedentes de tratamento anti- rábico ? Pós-exposição|character|investigacao
+ANTEC_PRE|RAIV|Tem antecedentes de tratamento anti- rábico ? Pré-exposição|character|investigacao
+ANTIBIOTIC|FTIF|Uso de antibiótico antes da coleta do material|character|investigacao
+ANTIB_DES|COLE|Caso afirmativo, qual|character|investigacao
+ANTIHAVIGM|HEPA|Resultados sorológicos/ virológicos: Anti- HAV IgM|character|investigacao
+ANTIHBCIGM|HEPA|Resultados sorológicos / Virológicos: Anti-HBc IgM|character|investigacao
+ANTIHBE|HEPA|Resultados sorológicos / Virológicos: Anti-HBe|character|investigacao
+ANTIHBS|HEPA|Resultados sorológicos / Virológicos: Anti- HBs|character|investigacao
+ANTIHCV|HEPA|Resultados sorológicos / Virológicos: Anti-HCV|character|investigacao
+ANTIHDV|HEPA|Resultados sorológicos / Virológicos: Anti- HDV total|character|investigacao
+ANTIHDVIGM|HEPA|Resultados sorológicos / Virológicos: Anti- HDV IgM|character|investigacao
+ANTIHEVIGM|HEPA|Resultados sorológicos / Virológicos: Anti- HEV-IgM|character|investigacao
+ANTI_HBS|ACBI|Resultados de exame do acidentado (no momento do acidente - Data Zero) Anti - Hbs|character|investigacao
+ANTI_HCV|ACBI|Resultados de exame do acidentado (no momento do acidente - Data Zero) Anti - HCV|character|investigacao
+ANTI_HIV|ACBI|Resultados de exame do acidentado (no momento do acidente - Data Zero) Anti - HIV|character|investigacao
+ANTI_RAB|RAIV|Aplicação de vacina anti-rábica atualmente|character|investigacao
+ANTMUNTRAN|AIDA HIVA|Município onde foi realizada a transfusão/acidente|character|investigacao
+ANTMUNTRAN|AIDC HIVC|Município onde ocorreu transfusão / acidente|character|investigacao
+ANTRELSE_N|AIDA HIVA|Sexual|character|investigacao
+ANTSIFIL_N|SIFC|Diagnóstico de sífilis materna|character|investigacao
+ANTTRANS_M|AIDA HIVA|Sanguínea Transfusão sanguínea|character|investigacao
+ANTUFTRANS|AIDA AIDC HIVA HIVC|UF: UF Transfusão|character|investigacao
+ANT_30_DIA|PFAN|Viajou ou recebeu visitas provenientes de áreas endêmicas de poliomielite nos 30 dias Anteriores ao início da Deficiência motora?|character|investigacao
+ANT_AC|MENI|Vacinação (Polissacarídica A/C)|character|investigacao
+ANT_ACIDEN|AIDA HIVA|Sanguínea Acidente com material biológico com posterior soroconversão até 6 meses|character|investigacao
+ANT_ACIDEN|AIDC HIVC|Transmissão sanguínea Acidente com material biológico com posterior soroconversão até 6 meses|character|investigacao
+ANT_AIDS|MENI|Doenças Pré-Existentes - AIDS/HIV|character|investigacao
+ANT_ANEMIA|AIDA HIVA|Critério Rio de Janeiro/Caracas Anemia e/ou linfopenia e/ou trombocitopenia (2)|character|investigacao
+ANT_ANIMAI|LEPT|Casos anteriores de leptospirose no local provável de infecção nos últimos 2 meses Casos Animais|character|investigacao
+ANT_ARAGEM|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_ARRANH|ANTR|Tipo de exposição ao vírus rábico Arranhadura|character|investigacao
+ANT_ARRUMO|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_ASTERI|AIDA HIVA|Critério Rio de Janeiro/Caracas Astenia maior ou igual a 1 mês (2)|character|investigacao
+ANT_BC|MENI|Vacinação (Polissacarídica B/C)|character|investigacao
+ANT_BCG|MENI|Vacinação (Bcg)|character|investigacao
+ANT_CABECA|ANTR|Localização Cabeça/pescoço|character|investigacao
+ANT_CANCER|AIDA HIVA|Critério CDC adaptado Câncer cervical invasivo|character|investigacao
+ANT_CANDID|AIDA HIVA|Critério Rio de Janeiro/Caracas Candidose oral ou leucoplasia pilosa (5)|character|investigacao
+ANT_CAQUEX|AIDA HIVA|Critério Rio de Janeiro/Caracas Caquexia ou perda de peso maior que 10% (2)|character|investigacao
+ANT_CAT_EX|AIDC HIVC|Categoria de exposição|character|investigacao
+ANT_CB_CAI|LEPT|Situações de risco ocorrida nos 30 dias que antecederam os primeiros sintomas Caixa d´água|character|investigacao
+ANT_CB_CAR|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_CB_COR|LEPT|Situações de risco ocorrida nos 30 dias que antecederam os primeiros sintomas Rio, córrego, lagoa ou represa|character|investigacao
+ANT_CB_CRI|LEPT|Situações de risco ocorrida nos 30 dias que antecederam os primeiros sintomas Criação de animais|character|investigacao
+ANT_CB_FOS|LEPT|Situações de risco ocorrida nos 30 dias que antecederam os primeiros sintomas Fossa, caixa de gordura ou esgoto|character|investigacao
+ANT_CB_GRA|LEPT|Situações de risco ocorrida nos 30 dias que antecederam os primeiros sintomas Armazenamento de grãos/alimentos|character|investigacao
+ANT_CB_LAM|LEPT|Situações de risco ocorrida nos 30 dias que antecederam os primeiros sintomas Água ou lama de enchente|character|investigacao
+ANT_CB_LAV|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_CB_LIM|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_CB_LIX|LEPT|Situações de risco ocorrida nos 30 dias que antecederam os primeiros sintomas Lixo/Entulho|character|investigacao
+ANT_CB_OUT|LEPT|Situações de risco ocorrida nos 30 dias que antecederam os primeiros sintomas Outras|character|investigacao
+ANT_CB_PLA|LEPT|Situações de risco ocorrida nos 30 dias que antecederam os primeiros sintomas Plantio/colheita (lavoura)|character|investigacao
+ANT_CB_ROE|LEPT|Situações de risco ocorrida nos 30 dias que antecederam os primeiros sintomas Roedores diretamente|character|investigacao
+ANT_CB_SIN|LEPT|Situações de risco ocorrida nos 30 dias que antecederam os primeiros sintomas|character|investigacao
+ANT_CB_TER|LEPT|Situações de risco ocorrida nos 30 dias que antecederam os primeiros sintomas Terreno baldio|character|investigacao
+ANT_CHAGAS|AIDA HIVA|Critério CDC/ adaptado Reativação de doença de Chagas (meningoencefalite e/ou miocardite)|character|investigacao
+ANT_CITO|AIDA HIVA|Critério CDC/ adaptado Citomegalovirose (exceto fígado, baço ou linfonodos)|character|investigacao
+ANT_COLHEI|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_CONJ_C|MENI|Vacinação (Conjugada Meningo C)|character|investigacao
+ANT_CONTAG|AIDA HIVA|Critério CDC/ adaptado Contagem de linfócitos T CD4+ menor que 350 cel/mm3|character|investigacao
+ANT_CONTAT|ANTR HANT|Tipo de exposição ao vírus rábico Contato indireto|character|investigacao
+ANT_CONT_N|MENI|Contato compatível|character|investigacao
+ANT_CORTE|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_CRIPTO|AIDA HIVA|Critério CDC/ adaptado Criptococose extrapulmonar|character|investigacao
+ANT_CRIP_1|AIDA HIVA|Critério CDC/ adaptado Criptosporidiose intestinal crônica >1 mês|character|investigacao
+ANT_DERMAT|AIDA HIVA|Critério Rio de Janeiro/Caracas Dermatite persistente (2)|character|investigacao
+ANT_DESMAT|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_DIARRE|AIDA HIVA|Critério Rio de Janeiro/Caracas Diarréia igual ou maior a 1 mês (2)|character|investigacao
+ANT_DILACE|ANTR|Tipo de ferimento Dilacerante|character|investigacao
+ANT_DISFUN|AIDA HIVA|Critério Rio de Janeiro/Caracas Disfunção do sistema nervoso central (5)|character|investigacao
+ANT_DOSES|PFAN|Número de doses válidas|character|investigacao
+ANT_DOSES_|MENI|Numero de Doses (Polissacarídica B/C)|character|investigacao
+ANT_DOSE_3|MENI|Numero de Doses (Polissacarídica A/C)|character|investigacao
+ANT_DOSE_4|MENI|Numero de Doses (Contra Bcg)|character|investigacao
+ANT_DOSE_5|MENI|Numero de Doses (Tríplice Viral)|character|investigacao
+ANT_DOSE_7|MENI|Numero de Doses (Pneumococo)|character|investigacao
+ANT_DOSE_C|MENI|Numero de Doses (Conjugada Meningo C)|character|investigacao
+ANT_DOSE_T|MENI|Numero de Doses (Hemófilo)|character|investigacao
+ANT_DOS_N|DIFT|N.º de Doses da Vacina Tríplice (DTP) ou Tetravalente (DTP+Hib)|character|investigacao
+ANT_DROGA|AIDA HIVA|Sanguínea Uso de Droga injetável|character|investigacao
+ANT_DROGA|AIDC HIVC|Transmissão sanguínea Uso de drogas injetáveis|character|investigacao
+ANT_DTULT_|MENI|Data da Ultima Dose (Polissacarídica B/C)|date|investigacao
+ANT_DTUL_3|MENI|Data da Ultima Dose (Polissacarídica A/C)|date|investigacao
+ANT_DTUL_4|MENI|Data da Ultima Dose (Contra Bcg)|date|investigacao
+ANT_DTUL_5|MENI|Data da Ultima Dose (Tríplice Viral)|date|investigacao
+ANT_DTUL_7|MENI|Data da Ultima Dose (Pneumococo)|date|investigacao
+ANT_DTUL_8|MENI|Data da Ultima Dose (Outra)|date|investigacao
+ANT_DTUL_C|MENI|Data da Ultima Dose (Conjugada Meningo C)|date|investigacao
+ANT_DTUL_T|MENI|Data da Ultima Dose (Hemófilo)|date|investigacao
+ANT_DT_ACI|ANIM|Data do acidente|date|investigacao
+ANT_DT_EXP|ANTR|Data da exposição|date|investigacao
+ANT_DT_INV|CHAG DENG LEIV LEPT LTAN MALA|Data da investigação (arquivos até 2006)|date|investigacao
+ANT_DT_INV|HANT|Data da investigação (arquivos até 2006)|character|investigacao
+ANT_DT_VAC|PFAN|Data da Última Dose da Vacina|date|investigacao
+ANT_ESOF_N|AIDA|Critério CDC/ adaptado|character|investigacao
+ANT_ESOF_N|HIVA|Critério CDC/ adaptado Candidose Esôfago|character|investigacao
+ANT_EVLABO|HIVG|Evidência laboratorial do HIV|character|investigacao
+ANT_EXPOSI|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_FEBRE|AIDA HIVA|Critério Rio de Janeiro/Caracas Febre maior ou igual a 38ºC por tempo maior ou igual a 1 mês (2)|character|investigacao
+ANT_HEMOLF|AIDA HIVA|Sanguínea Tratamento/hemotransfusão para hemofilia|character|investigacao
+ANT_HEMO_T|MENI|Vacinação (Hemófilo - Tetravalente Ou Hib)|character|investigacao
+ANT_HERPES|AIDA HIVA|Critério Rio de Janeiro/Caracas Herpes Zoster em indivíduo menor ou igual a 60 anos (5)|character|investigacao
+ANT_HISTO|AIDA HIVA|Critério CDC/ adaptado Histoplasmose Disseminada|character|investigacao
+ANT_HUMANO|LEPT|Casos anteriores de leptospirose no local provável de infecção nos últimos 2 meses Casos Humanos|character|investigacao
+ANT_H_SIMP|AIDA HIVA|Critério CDC/ adaptado Herpes Simples mucocutâneo > 1 Mês|character|investigacao
+ANT_IDADE|SIFC|Idade da mãe|integer|investigacao
+ANT_IMUNO|MENI|Doenças Pré-Existentes - Outras Doenças Imunodepressoras|character|investigacao
+ANT_INF_HO|MENI|Doenças Pré-Existentes - Infecção Hospitalar|character|investigacao
+ANT_INVEST|AIDA AIDC HIVA HIVC|Após investigação realizada conforme algoritmo do PN DST/AIDS, a transfusão / acidente com material biológico foi considerada causa da infecção pelo HIV|character|investigacao
+ANT_IRA|MENI|Doenças Pré-Existentes - IRA|character|investigacao
+ANT_ISOPOR|AIDA|Critério CDC/ adaptado Isosporidiose intestinal crônica > 1 mês|character|investigacao
+ANT_ISOPOR|HIVA|Critério CDC/ adaptado|character|investigacao
+ANT_LAMBED|ANTR|Tipo de exposição ao vírus rábico Lambedura|character|investigacao
+ANT_LAZER|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_LEUCO|AIDA HIVA|Critério CDC/ adaptado Leucoencefalopatia Multifocal Progressiva|character|investigacao
+ANT_LIMPEZ|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_LINFO|AIDA HIVA|Critério Rio de Janeiro/Caracas Linfadenopatia Maior ou Igual a 1 cm, Maior ou Igual a 2 sítios extra-inquinais por tempo maior ou igual a 1 mês (2)|character|investigacao
+ANT_LINFOM|AIDA HIVA|Critério CDC/ adaptado Linfoma Não Hodgkin e outros linfomas|character|investigacao
+ANT_LINFO_|AIDA HIVA|Critério CDC/ adaptado Linfoma Primário do Cérebro|character|investigacao
+ANT_LOCA_1|ANIM|Local da Picada|character|investigacao
+ANT_MAOS|ANTR|Localização Mãos/pés|character|investigacao
+ANT_MEMBRO|ANTR|Localização Membros superiores|character|investigacao
+ANT_MEMB_1|ANTR|Localização Membros inferiores|character|investigacao
+ANT_MICRO|AIDA HIVA|Critério CDC/ adaptado Microbacteriose disseminada exceto tuberculose e hanseníase|character|investigacao
+ANT_MOAGEM|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_MORDED|ANTR|Tipo de exposição ao vírus rábico Mordedura|character|investigacao
+ANT_MUCOSA|ANTR|Localização Mucosa|character|investigacao
+ANT_MUNIC_|ANIM|Município de Ocorrência do Acidente|character|investigacao
+ANT_MUNI_C|SIFC|Município do Nascimento/ Aborto/Nati morto|character|investigacao
+ANT_OCUPAC|HANT LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_OUTR|FTIF|Antibióticos utilizados no tratamento Outro|character|investigacao
+ANT_OUTRA|MENI|Vacinação (Outra)|character|investigacao
+ANT_OUTRO|MENI|Doenças Pré-Existentes - Outro|character|investigacao
+ANT_OUTROS|DIFT|Se Outro contato (Especificar)|character|investigacao
+ANT_OUTRO_|ANTR|Tipo de exposição ao vírus rábico Outro|character|investigacao
+ANT_OUTR_D|MENI|Doenças Pré-Existentes (Outro) Especificar|character|investigacao
+ANT_OUT_D|FTIF|Se outros, especificar|character|investigacao
+ANT_OU_DE|MENI|Vacinação (Outra) Se outra especificar|character|investigacao
+ANT_OU_DES|LEPT|Situações de risco|character|investigacao
+ANT_PAIS|PFAN|Se sim, País origem|character|investigacao
+ANT_PERINA|AIDC HIVC|Transmissão vertical|character|investigacao
+ANT_PLANTI|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_PNEUMO|AIDA HIVA|Critério CDC/ adaptado Pneumonia por Pneumocystis carinii|character|investigacao
+ANT_PNEUMO|MENI|Vacinação (Pneumococo)|character|investigacao
+ANT_PRE_NA|SIFC|Realizou pré-natal na gestação|character|investigacao
+ANT_PROFUN|ANTR|Tipo de ferimento Profundo|character|investigacao
+ANT_PULMON|AIDA HIVA|Critério Rio de Janeiro/Caracas Tuberculose pulmonar cavitária ou não especificada (5)|character|investigacao
+ANT_PULM_N|AIDA HIVA|Critério CDC/ adaptado Candidose Traquéia, Brônquio, Pulmão|character|investigacao
+ANT_RACA|SIFC|Raça/cor da mãe|character|investigacao
+ANT_REL_N|AIDC HIVC|Transmissão sexual|character|investigacao
+ANT_RETRO|TUBE|Antirretroviral|character|investigacao
+ANT_ROEDOR|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ANT_SALMO|AIDA HIVA|Critério CDC/ adaptado Salmonelose (Septicemia Recorrente não-tifóide)|character|investigacao
+ANT_SARCOM|AIDA HIVA|Critério Rio de Janeiro/Caracas Sarcoma de Kaposi (10)|character|investigacao
+ANT_SECUND|MENI|Caso Secundário|character|investigacao
+ANT_SENTIN|COQU|A Unidade Notificante É Sentinela?|character|investigacao
+ANT_SUPERF|ANTR|Tipo de ferimento Superficial|character|investigacao
+ANT_TEMPO_|ANIM|Tempo Decorrido Picada/Atendimento|character|investigacao
+ANT_TIPOCO|DIFT|Contato Com Caso Suspeito ou Confirmado de Difteria (Até 14 Dias Antes do Início dos Sinais E Sintomas)|character|investigacao
+ANT_TOSSE|AIDA HIVA|Critério Rio de Janeiro/Caracas Tosse persistente ou qualquer pneumonia (2)|character|investigacao
+ANT_TOXO|AIDA HIVA|Critério CDC/ adaptado Toxoplasmose Cerebral|character|investigacao
+ANT_TRANS_|AIDC HIVC|Transmissão sanguínea Transfusão sanguínea|character|investigacao
+ANT_TRASMI|AIDA HIVA|Transmissão Vertical|character|investigacao
+ANT_TRATAD|SIFC|Parceiro (s) tratado(s) concomitant|character|investigacao
+ANT_TRAUMA|MENI|Doenças Pré-Existentes - Traumatismo|character|investigacao
+ANT_TRIPLI|MENI|Vacinação (Tríplice Viral)|character|investigacao
+ANT_TRONCO|ANTR|Localização|character|investigacao
+ANT_TUBE|MENI|Doenças Pré-Existentes - Tuberculose|character|investigacao
+ANT_TUBERC|AIDA HIVA|Critério Rio de Janeiro/Caracas Tuberculose disseminada/ extra-pulmonar/ não cavitária (10)|character|investigacao
+ANT_T_HEMO|AIDC HIVC|Transmissão sanguínea Tratamento para hemofilia|character|investigacao
+ANT_UF|ANIM|Uf|character|investigacao
+ANT_UF_1|CHAG|Deslocamento UF 1|character|investigacao
+ANT_UF_2|CHAG|Deslocamento UF 2|character|investigacao
+ANT_UF_3|CHAG|Deslocamento UF 3|character|investigacao
+ANT_UF_CRI|SIFC|Uf|character|investigacao
+ANT_ULTI_D|DIFT|Data da última dose|date|investigacao
+ANT_VACINA|PFAN|Tomou Vacina Contra Poliomielite|character|investigacao
+AN_QUALI|ESQU|Análise Qualitativa|character|investigacao
+AN_QUANT|ESQU|Análise Quantitativa|character|investigacao
+ARRANHAO|RAIV|Tipo de exposição ao vírus rábico Arranhão|character|investigacao
+ARRITMIAS|CHAG|Sinais e sintomas taquicardia persistente|character|investigacao
+ARTEI|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ARTEM|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ARTEMI|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ARTESU|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ARTRALGIA|CHIK DENG|Sinais clínicos (Artralgia intensa)|character|investigacao
+ARTRITE|CHIK DENG|Sinais clínicos (Artrite)|character|investigacao
+ARTRITE|PNEU|Agravos associados Artrite reumatóide|character|investigacao
+ASBESTO|CANC|Exposição no trabalho: Asbesto ou Amianto|character|investigacao
+ASBESTO|PNEU|Agentes de Exposição Asbesto|character|investigacao
+ASCITE|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ASMA|DERM LERD PAIR|Agravos associados Asma|character|investigacao
+ASSINTOM|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ASSINTOMA|CHAG|Sinais e sintomas assintomático|character|investigacao
+ASSINTOMAT|FTIF|Sinais e sintomas Assintomático|character|investigacao
+ASSIST_SOC|VIOL|Encaminhamento - Rede da Assistencia Social|character|investigacao
+ASTENIA|CHAG FTIF|Sinais e sintomas Astenia|character|investigacao
+ATENDE_MED|ACGR|Ocorreu Atendimento Médico ?|character|investigacao
+ATENDIMENT|FTIF|Tipo de atendimento|character|investigacao
+ATEND_MULH|VIOL|Rede Atend Mulher|character|investigacao
+ATE_DT_ALT|LEPT|Data de Alta|date|investigacao
+ATE_DT_INT|LEPT|Data da Internação|date|investigacao
+ATE_DT_INT|PFAN|Data de internação|date|investigacao
+ATE_HIPOTE|PFAN|Hipótese diagnóstica (vide tabela anexa)|character|investigacao
+ATE_HOSP|LEPT PFAN|Ocorreu Hospitalização|character|investigacao
+ATE_HOSPIT|DIFT MENI|Ocorreu Hospitalização|character|investigacao
+ATE_INTERN|DIFT MENI|Data da Internação|date|investigacao
+ATE_MUNICI|DIFT LEPT PFAN|Município do Hospital|character|investigacao
+ATE_MUNICI|MENI|Nome do Município do Hospital|character|investigacao
+ATE_UF|LEPT PFAN|Uf|character|investigacao
+ATE_UF_HOS|MENI|UF Hospital|character|investigacao
+ATE_UF_INT|DIFT|Uf|character|investigacao
+ATIVIDA_1|IEXO|Se agrotóxico, quais as atividades exercidas na exposição atual (1ª opção)|character|investigacao
+ATIVIDA_2|IEXO|Se agrotóxico, quais as atividades exercidas na exposição atual (2ª opção)|character|investigacao
+ATIVIDA_3|IEXO|Se agrotóxico, quais as atividades exercidas na exposição atual (3ª opção)|character|investigacao
+AT_ATIVIDA|MALA|Principal atividade nos últimos 15 dias|character|investigacao
+AT_LAMINA|MALA|Tipo de lâmina|character|investigacao
+AT_SINTOMA|MALA|Sintomas|character|investigacao
+AUDITIVA|SRC|Sinais Maiores: Grupo I-Deficiência auditiva|character|investigacao
+AUMENTO|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+AUTOR_ALCO|VIOL|Suspeita de uso de álcool|character|investigacao
+AUTOR_SEXO|VIOL|Sexo do provável autor da violência|character|investigacao
+AUTO_IMUNE|CHIK DENG|Doenças pré-existentes (Doenças auto-imunes)|character|investigacao
+AVALIA_N|HANS|Avaliação do Grau de Incapacidade Física no Diagnóstico|character|investigacao
+AVAL_ATU_N|HANS|Avaliação de incapacidade física no momento da cura|character|investigacao
+AVENTAL|ACBI|Uso de EPI (aceita mais de uma opção) Avental|character|investigacao
+AZT3TC|ACBI|Conduta no momento do acidente AZT+3TC|character|investigacao
+AZT3TC_IND|ACBI|Conduta no momento do acidente AZT+3TC+Indinavir|character|investigacao
+AZT3TC_NFV|ACBI|Conduta no momento do acidente AZT+3TC+Nelfinavir|character|investigacao
+BACILOSCOP|HANS|Baciloscopia|character|investigacao
+BACILOSC_1|TUBE|Baciloscopia no 1º mês|character|investigacao
+BACILOSC_2|TUBE|Baciloscopia no 2º mês|character|investigacao
+BACILOSC_3|TUBE|Baciloscopia no 3º mês|character|investigacao
+BACILOSC_4|TUBE|Baciloscopia no 4º mês|character|investigacao
+BACILOSC_5|TUBE|Baciloscopia no 5º mês|character|investigacao
+BACILOSC_6|TUBE|Baciloscopia no 6º mês|character|investigacao
+BACILOSC_E|TUBE|Baciloscopia de escarro (diagnóstico)|character|investigacao
+BACILOSC_O|TUBE|Bacilos. Material|character|investigacao
+BACILOS_E2|TUBE|2ª Bacilosc. Escarro|character|investigacao
+BACO|LEIV|Sinais e Sintomas Aumento do Baço|character|investigacao
+BACTERIA|ROTA|Bactéria identificada na amostra|character|investigacao
+BAC_APOS_6|TUBE|Bacil após 6º mês|character|investigacao
+BANCOSANGU|HEPA|Paciente Encaminhado|character|investigacao
+BENEF_GOV|TUBE|Beneficiário de programa de transferência de renda do governo|character|investigacao
+BENZENO|CANC|Exposição no trabalho: Benzeno ou seus homólogos tóxicos|character|investigacao
+BERILIO|CANC|Houve exposição: Berílio|character|investigacao
+BERILIO|PNEU|Agentes de Exposição berilio|character|investigacao
+BIOPSIA|PNEU|Confirmação Diagnóstica Biópsia pulmonar|character|investigacao
+BIOSSEG|CHAG|Ocorreu ou Medidas|character|investigacao
+BLOQUEIO|SRC|Bloqueio Vacinal de Contatos|character|investigacao
+BOTA|ACBI|Uso de EPI (aceita mais de uma opção) Bota|character|investigacao
+BOVINO|FMAC|Teve contato com animais? Bovinos|character|investigacao
+BUSCA_ATIV|ANTR|Se houve abandono de tratamento, a unidade de saúde procurou o paciente|character|investigacao
+CABECA|RAIV|Localização Cabeça/Pescoço|character|investigacao
+CADMIO|CANC|Exposição no trabalho: Cádmio ou seus compostos|character|investigacao
+CALAFRIO|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CANCER|PNEU|Agravos associados Câncer|character|investigacao
+CAO_GATO|FMAC|Teve contato com animais? Cão/Gato|character|investigacao
+CAPES|MENT|O paciente foi encaminhando a um centro de atenção psicossocial (CAPES) no SUS ou outro serviço especializado em tratamento de transtornos mentais ?|character|investigacao
+CAPIVARA|FMAC|Teve contato com animais? Capivara|character|investigacao
+CARDIOPATI|SRC|Sinais Maiores: Grupo I - Cardiopatia congênita|character|investigacao
+CARRAPATO|FMAC|Teve contato com animais? Carrapato|character|investigacao
+CARVAO|PNEU|Agentes de Exposição Poeiras de carvão mineral|character|investigacao
+CASO|LEIV|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CASO_ISOLA|ROTA|Diarreia por Rotavírus/ Caso isolado|character|investigacao
+CAT|ACBI ACGR|Evolução do caso: Emitida CAT|character|investigacao
+CAT|CANC LERD MENT PAIR PNEU|Foi emitida a comunicação de Acidente de Trabalho|character|investigacao
+CAT|DERM|Foi feita comunicação de acidente do trabalho|character|investigacao
+CAT|IEXO|Comunicação de acidente de trabalho (cat)|character|investigacao
+CATARATA|SRC|Sinais Maiores: Grupo I Catarata|character|investigacao
+CD_OUTRO|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CEFALEIA|CHAG CHIK DENG|Sinais clínicos (Cefaleia)|character|investigacao
+CEFALEIA|FMAC|Sinais e Sintomas Cefaféia|character|investigacao
+CEFALEIA|FTIF|Sinais e sintomas Cefaléia|character|investigacao
+CEFALEIA|PAIR|Sintomas Cefaléia|character|investigacao
+CHAGOMA|CHAG|Sinais e sintomas CHAGOMA DE inoculaçâo (sinal de Romana ou outro)|character|investigacao
+CHOQUE|DENG FMAC|Sinais e Sintomas Choque/Hipotensão|character|investigacao
+CICL_VID|VIOL|Ciclo vida autor|character|investigacao
+CID_ACID|ACGR|Código da Causa do Acidente CID 10 (de V01 a Y98) CID 10|character|investigacao
+CID_LESAO|ACGR|Diagnóstico da lesão CID 10|character|investigacao
+CIRCUNSTAN|IEXO|Circunstância da exposição / contaminação|character|investigacao
+CIRCUN_DES|IEXO|Circunstância da exposição / contaminação Outro (especificar)|character|investigacao
+CIRC_LESAO|VIOL|Circunstância da lesão|character|investigacao
+CIRURGICO|HEPA|O paciente foi submetido ou exposto à: Tratamento cirúrgico|character|investigacao
+CLASSATUAL|HANS|Classificação operacional atual|character|investigacao
+CLASSOPERA|HANS|Classificação Operacional|character|investigacao
+CLAS_FORMA|LTAN|Forma Clínica|character|investigacao
+CLAS_TIPO_|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CLA_ME_ASS|MENI|Se Confirmado, Especifique (7 - Meningite Asséptica)|character|investigacao
+CLA_ME_BAC|MENI|Se Confirmado, Especifique (5 - Meningite Por Outras Bactérias)|character|investigacao
+CLA_ME_ETI|MENI|Se Confirmado, Especifique (8 - Meningite de Outra Etiologia)|character|investigacao
+CLA_SOROGR|MENI|Se N. Meningiditis Especificar Sorogrupo|character|investigacao
+CLA_TIPO_N|LTAN|Tipo de Entrada|character|investigacao
+CLICDCCA_N|AIDC HIVC|Candidose de esôfago|character|investigacao
+CLINC_CHIK|CHIK DENG|Apres.Clínica Chik|character|investigacao
+CLIND|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CLINDI|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CLI_ABAULA|MENI|Sinais e Sintomas (Abaulamento de Fontanela)|character|investigacao
+CLI_ABDOMI|HANT|Manifestações clínicas (sinais e sintomas) Dor Abdominal|character|investigacao
+CLI_AGUDA|PFAN|Deficiência motora Aguda|character|investigacao
+CLI_AMIGDA|DIFT|Localização da Pseudomembrana (Placas) (Amígdalas)|character|investigacao
+CLI_ANEMIA|AIDC HIVC|Anemia por mais de 30 dias|character|investigacao
+CLI_ANEMIA|SIFC|Presença de sinais e sintomas Anemia|character|investigacao
+CLI_ANGUST|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CLI_AQ_D_N|PFAN|Reflexos Aquileu D: AquileuD FA|character|investigacao
+CLI_AQ_E_N|PFAN|Reflexos Aquileu: AquileuE FA|character|investigacao
+CLI_ARRITM|DIFT|Complicações Existiram (Arritmias Cardíacas)|character|investigacao
+CLI_ASCEND|PFAN|Deficiência motora Ascendente|character|investigacao
+CLI_ASSIME|PFAN|Deficiência motora Assimétrica|character|investigacao
+CLI_ASTENI|HANT|Manifestações clínicas (sinais e sintomas) Astenia|character|investigacao
+CLI_A_FMID|PFAN|Força Muscular MID: Fmusc MID FA|character|investigacao
+CLI_A_FMIE|PFAN|Força Muscular MIE: Fmusc MIE FA|character|investigacao
+CLI_A_FMSD|PFAN|Força Muscular MSD: Fmusc MSD FA|character|investigacao
+CLI_A_FMSE|PFAN|Força Muscular MSE: Fmusc MSE FA|character|investigacao
+CLI_A_SMID|PFAN|Sensibilidade MID: Sens MID FA|character|investigacao
+CLI_A_SMIE|PFAN|Sensibilidade MIE: Sens MIE FA|character|investigacao
+CLI_A_SMSD|PFAN|Sensibilidade MSD: Sens MSD FA|character|investigacao
+CLI_A_SMSE|PFAN|Sensibilidade MSE: Sens MSE FA|character|investigacao
+CLI_A_S_FA|PFAN|Sensibilidade Face: Sens Face FA|character|investigacao
+CLI_A_TMID|PFAN|Tônus Muscular MID: Tmusc MID FA|character|investigacao
+CLI_A_TMIE|PFAN|Tônus Muscular MIE: Tmusc MIE FA|character|investigacao
+CLI_A_TMSD|PFAN|Tônus Muscular MSD: Tmusc MSD FA|character|investigacao
+CLI_A_TMSE|PFAN|Tônus Muscular MSE: Tmusc MSE FA|character|investigacao
+CLI_A_T_CE|PFAN|Tônus Muscular Musculatura Cervical: Tmusc Mcervi.FA|character|investigacao
+CLI_A_T_FA|PFAN|Tônus Muscular Face: Tmusc Face FA|character|investigacao
+CLI_BICD_N|PFAN|Reflexos Bicipital D: BicipitD FA|character|investigacao
+CLI_BICE_N|PFAN|Reflexos Bicipital: BicipitE FA|character|investigacao
+CLI_BRUDZ|PFAN|Sinais de irritação meníngea Brudzinski|character|investigacao
+CLI_CANDIA|AIDC HIVC|Candidose oral resistente ao tratamento|character|investigacao
+CLI_CARDIA|HANT|Manifestações clínicas (sinais e sintomas) Insuficiência Cardíaca|character|investigacao
+CLI_CARDIA|LEPT|Sinais e sintomas: Alterações cardíacas|character|investigacao
+CLI_CAVIDA|DIFT|Localização da Pseudomembrana (Placas) (Cavidade Nasal)|character|investigacao
+CLI_CDCCRE|AIDC HIVC|Criptococose (extra- pulmonar)|character|investigacao
+CLI_CDCLIH|AIDC HIVC|Linfoma não Hodgkin|character|investigacao
+CLI_CDC_CI|AIDC HIVC|Citomegalovirose (qualquer outro local que não fígado, baço ou linfonodo > 1 mês de idade)|character|investigacao
+CLI_CDC_CR|AIDC HIVC|Criptosporidiose com diarréia|character|investigacao
+CLI_CDC_EN|AIDC HIVC|Encefalopatia pelo HIV|character|investigacao
+CLI_CDC_GE|AIDC HIVC|Gengivo-Estomatite Herpética Recorrente (mais de dois episódios em um ano)|character|investigacao
+CLI_CDC_HE|AIDC HIVC|Herpes Simples muco- cutâneo > 1 mês em crianças > 1 mês|character|investigacao
+CLI_CDC_HI|AIDC HIVC|Histoplasmose Disseminada|character|investigacao
+CLI_CDC_IN|AIDC HIVC|Infecções Bacterianas de Repetição/Múltiplas (pneumonia, abcessos em órgãos internos, infecções osteoarticulares)|character|investigacao
+CLI_CDC_IS|AIDC HIVC|Isosporidiose intestinal crônica, por um período superior a 1 mês|character|investigacao
+CLI_CDC_LE|AIDC HIVC|Leucoencefalopatia Multifocal Progressiva|character|investigacao
+CLI_CDC_LI|AIDC HIVC|Linfoma Primário de Cérebro|character|investigacao
+CLI_CDC_ME|AIDC HIVC|Meningite Bacteriana, pneumonia ou Sepse (único episódio)|character|investigacao
+CLI_CDC_MI|AIDC HIVC|Micobacteriose Disseminada (exceto tuberculose e hanseníase)|character|investigacao
+CLI_CDC_PC|AIDC HIVC|Pneumonia por P.carinii|character|investigacao
+CLI_CDC_PN|AIDC HIVC|Pneumonia Linfóide Intersticial|character|investigacao
+CLI_CDC_SA|AIDC HIVC|Salmonelose (sepse ou septicemia recorrente não-tifóide)|character|investigacao
+CLI_CDC_SI|AIDC HIVC|Síndrome da Emaciação (AIDS Wasting|character|investigacao
+CLI_CDC_SK|AIDC HIVC|Sarcoma de Kaposi|character|investigacao
+CLI_CDC_TO|AIDC HIVC|Toxoplasmose Cerebral em crianças com mais de 1 mês de idade|character|investigacao
+CLI_CEFALE|HANT|Manifestações clínicas (sinais e sintomas)|character|investigacao
+CLI_CEFALE|LEPT MENI PFAN|Sinais e Sintomas (Cefaléia)|character|investigacao
+CLI_CERVIC|PFAN|Comprometimen to de Musculatura Cervical|character|investigacao
+CLI_CHOQUE|HANT|Manifestações clínicas (sinais e sintomas) Choque|character|investigacao
+CLI_CICATR|LTAN|Em caso de presença de lesão Mucosa, há presença de cicatrizes cutâneas|character|investigacao
+CLI_COMA|MENI|Sinais E Sintomas (Coma)|character|investigacao
+CLI_CONDUT|DIFT|Localização da Pseudomembrana (Placas) (Conduto Auditivo)|character|investigacao
+CLI_CONGES|LEPT|Sinais e sintomas: Congestão conjuntival|character|investigacao
+CLI_CONJUN|DIFT|Localização da Pseudomembrana (Placas) (Conjuntiva)|character|investigacao
+CLI_CONTAT|PFAN|Contato ou Ingestão de Substâncias Tóxicas (Agrotóxicos, Chumbo, Mercúrio, Medicamentos)|character|investigacao
+CLI_CONVUL|MENI|Sinais e Sintomas (Convulsões)|character|investigacao
+CLI_CON_ES|PFAN|Caso afirmativo, especifique|character|investigacao
+CLI_CORDAO|DIFT|Localização da Pseudomembrana (Placas) Cordão Umbilical)|character|investigacao
+CLI_CO_HIV|LTAN|Co-infecção HIV|character|investigacao
+CLI_CRONIC|AIDC HIVC|Diarréia recorrente ou crônica|character|investigacao
+CLI_CUTANE|LTAN|Presença de lesão Cutânea|character|investigacao
+CLI_CUT_DI|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CLI_DERMA|AIDC HIVC|Dermatite persistente|character|investigacao
+CLI_DESCEN|PFAN|Deficiência motora Descendente|character|investigacao
+CLI_DESC_O|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CLI_DIARRE|HANT|Manifestações clínicas (sinais e sintomas) Diarréia|character|investigacao
+CLI_DIARRE|LEPT PFAN|Sinais e sintomas: Diarréia|character|investigacao
+CLI_DISPNE|HANT|Manifestações clínicas (sinais e sintomas) Dispnéia (alteração na respiração, dificuldade para respirar)|character|investigacao
+CLI_DISSEM|AIDC HIVC|Tuberculose Disseminada ou Extrapulmonar|character|investigacao
+CLI_DOR|ANIM|Se Manifestações|character|investigacao
+CLI_DORES|PFAN|38Sinais e sintomas Dores Musculares|character|investigacao
+CLI_DT|PFAN|Data de início da Def. Motora|date|investigacao
+CLI_DT_ATE|HANT|Data do 1º atendimento|date|investigacao
+CLI_DT_ATE|LEPT|Data de Atendimento|date|investigacao
+CLI_DT_EXA|PFAN|Data do exame|date|investigacao
+CLI_EDEMA|ANIM|Se Manifestações locais sim, especificar (Edema)|character|investigacao
+CLI_EDEMAG|DIFT|Sinais e Sintomas (Edema Ganglionar)|character|investigacao
+CLI_EQUIMO|ANIM|Se Manifestações locais sim, especificar (Equimose)|character|investigacao
+CLI_ESPECI|DIFT|Outras Complicações Especificar|character|investigacao
+CLI_ESPECI|MENI|Sinais e Sintomas (Outras: Especificar)|character|investigacao
+CLI_ESPLEN|AIDC HIVC|Esplenomegalia|character|investigacao
+CLI_ESPLEN|SIFC|Presença de sinais e sintomas Esplenome galia|character|investigacao
+CLI_EXT_D|PFAN|Reflexo Cutâneo Plantar Extensão D: extensãoD|character|investigacao
+CLI_EXT_E|PFAN|ExtensãoE FA|character|investigacao
+CLI_FACE|PFAN|Comprometimento de Face|character|investigacao
+CLI_FARING|DIFT|Localização da Pseudomembrana (Placas) (Faringe)|character|investigacao
+CLI_FEBRE|AIDC HIVC|Febre persistente > 1 mes|character|investigacao
+CLI_FEBRE|DIFT LEPT MENI PFAN|Sinais e Sintomas (Febre)|character|investigacao
+CLI_FEBRE|HANT|Manifestações clínicas (sinais e sintomas) Febre|character|investigacao
+CLI_FLACID|PFAN|Deficiência motora Flácida|character|investigacao
+CLI_FLE_D|PFAN|FlexãoCuPlaFlD FA|character|investigacao
+CLI_FLE_E|PFAN|Reflexo Cutâneo Plantar Flexão: flexãoE FA|character|investigacao
+CLI_F_MID|PFAN|Força Muscular MSD: Força musc MID|character|investigacao
+CLI_F_MIE|PFAN|Força Muscular MIE: Força musc MIE|character|investigacao
+CLI_F_MSD|PFAN|Força musc MSD|character|investigacao
+CLI_F_MSE|PFAN|Força Muscular MSE: Força musc MSE|character|investigacao
+CLI_GARGAN|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CLI_H|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CLI_HEMO|HANT|Manifestações clínicas (sinais e sintomas), Outras manifestações Hemorrágicas|character|investigacao
+CLI_HEMOPU|LEPT|Sinais e sintomas: Hemorragia Pulmonar|character|investigacao
+CLI_HEMORR|ANIM|Manifestações sistêmicas: Hemorrágicas (gengivorragia, outros sangramentos)|character|investigacao
+CLI_HEMORR|LEPT|Sinais e sintomas: Outras Hemorragias|character|investigacao
+CLI_HEPATI|AIDC HIVC|Hepatite por HIV|character|investigacao
+CLI_HEPATO|AIDC HIVC|Hepatomegalia|character|investigacao
+CLI_HERPEG|AIDC HIVC|Herpes zoster (ao menos 2 episódios distintos ou em mais de um dermátomo)|character|investigacao
+CLI_HERPES|AIDC HIVC|Herpes Simples em brônquios, pulmões ou trato gastrintestinal|character|investigacao
+CLI_HIPOTE|HANT|Manifestações clínicas (sinais e sintomas) Hipotensão|character|investigacao
+CLI_H_DESC|HANT|Manifestações clínicas (sinais e sintomas), Outras manifestações Hemorrágicas (especificar)|character|investigacao
+CLI_ICTERI|LEPT|Sinais e sintomas: Icterícia|character|investigacao
+CLI_ICTERI|SIFC|Presença de sinais e sintomas Icterícia|character|investigacao
+CLI_INFCIT|AIDC HIVC|Infecção por citomegalovírus < 1 mês de idade|character|investigacao
+CLI_INJECA|PFAN|História de Injeção Intramuscular|character|investigacao
+CLI_KERNIG|MENI|Sinais e Sintomas (Kernig/ Brudzinski)|character|investigacao
+CLI_KERNIG|PFAN|Sinais de irritação meníngea Kernig|character|investigacao
+CLI_LARING|DIFT|Localização da Pseudomembrana (Placas) (Laringe)|character|investigacao
+CLI_LEIOMI|AIDC HIVC|Leiomiossarcoma|character|investigacao
+CLI_LINFA|AIDC HIVC|Linfadenopatia >= 0.5 cm em mais de 2 sítios|character|investigacao
+CLI_LINFO|AIDC HIVC|Linfopenia por mais de 30 dias|character|investigacao
+CLI_LOCAL|PFAN|Local de Aplicação|character|investigacao
+CLI_LOCAL_|ANIM|Se Manifestações locais sim, especificar (Outras)|character|investigacao
+CLI_LOCA_1|ANIM|No caso de Outras(especificar)|character|investigacao
+CLI_LOMBAR|HANT|Manifestações clínicas (sinais e sintomas) Dor Lombar (dor na região dos rins)|character|investigacao
+CLI_MENING|LEPT|Sinais e sintomas: Meningismo|character|investigacao
+CLI_MIALGI|HANT LEPT|Sinais e sintomas: Mialgia|character|investigacao
+CLI_MIAL_D|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CLI_MIAL_G|HANT|Manifestações clínicas (sinais e sintomas) Mialgia generalizada (dor em todo o corpo)|character|investigacao
+CLI_MIOCAR|AIDC HIVC|Miocardiopatia|character|investigacao
+CLI_MIOCAR|DIFT|Complicações Existiram (Miocardite)|character|investigacao
+CLI_MIOLIT|ANIM|Manifestações sistêmicas: miolíticas/ hemolíticas (mialgia, anemia, urina escura)|character|investigacao
+CLI_MUCOSA|LTAN|Presença de lesão mucosa|character|investigacao
+CLI_MUNICI|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CLI_NECROS|ANIM|Se Manifestações locais sim, especificar (Necrose)|character|investigacao
+CLI_NEFRIT|DIFT|Complicações Existiram (Nefrite)|character|investigacao
+CLI_NEFRO|AIDC HIVC|Nefropatia|character|investigacao
+CLI_NEURO|ANIM|Manifestações sistêmicas: neuroparalíticas (ptose palpebral, turvação visual)|character|investigacao
+CLI_NEUROL|HANT|Manifestações clínicas (sinais e sintomas) Sintomas Neurológicos|character|investigacao
+CLI_NOCAR|AIDC HIVC|Norcardiose|character|investigacao
+CLI_NUCA|PFAN|Sinais de irritação meníngea Rigidez de nuca|character|investigacao
+CLI_OBSTIP|PFAN|Sinais e sintomas Obstipação|character|investigacao
+CLI_ORGAOS|DIFT|Localização da Pseudomembrana (Placas) (Órgãos Genitais)|character|investigacao
+CLI_OSTEO|SIFC|Presença de sinais e sintomas Osteocondr ite|character|investigacao
+CLI_OTITE|AIDC HIVC|Infecções persistentes ou recorrentes de VAS (Otite ou Sinusite)|character|investigacao
+CLI_OTRDES|LEPT|Sinais e sintomas: Outros Se Outras especificar|character|investigacao
+CLI_OUTRAS|DIFT LEPT|Complicações Existiram (Outras)|character|investigacao
+CLI_OUTRAS|MENI|Sinais e Sintomas (Outras)|character|investigacao
+CLI_OUTRO|MALA SIFC|Presença de sinais e sintomas Outro|character|investigacao
+CLI_OUTROS|HANT|Manifestações clínicas (sinais e sintomas) /Outros|character|investigacao
+CLI_OUTROS|LEPT|Sinais e sintomas: Outros|character|investigacao
+CLI_OUTROS|PFAN|Sinais e sintomas Se outros especificar|character|investigacao
+CLI_OUTR_2|ANIM|Manifestações sistêmicas: (Outras)|character|investigacao
+CLI_OUTR_3|ANIM|No caso de Outras(especificar)|character|investigacao
+CLI_OUT_D|HANT|Manifestações clínicas (sinais e sintomas)/ Outros (especificar)|character|investigacao
+CLI_PALATO|DIFT|Palato|character|investigacao
+CLI_PALIDE|DIFT|Sinais e Sintomas (Palidez)|character|investigacao
+CLI_PANTUR|LEPT|Sinais e sintomas: Dor na panturrilha|character|investigacao
+CLI_PARALB|DIFT|Complicações Existiram (Paralisia Bilateral e Simetrica das Extremidades)|character|investigacao
+CLI_PARALM|DIFT|Complicações Existiram (Paralisia dos Músculos Intercostais e Diafragma)|character|investigacao
+CLI_PARALP|DIFT|Complicações Existiram Paralisia do Palato|character|investigacao
+CLI_PAROTI|AIDC HIVC|Aumento crônico de parótida|character|investigacao
+CLI_PATD_N|PFAN|Reflexos Patelar D: PatelarD FA|character|investigacao
+CLI_PATE_N|PFAN|Reflexos Patelar: PatelarE FA|character|investigacao
+CLI_PELE|DIFT|Localização da Pseudomembrana (Placas) (Pele)|character|investigacao
+CLI_PESCOC|DIFT|Sinais e Sintomas (Edema de Pescoço)|character|investigacao
+CLI_PETEQU|HANT|Manifestações clínicas (sinais e sintomas) Petéquias (manchas de sangue sob a pele)|character|investigacao
+CLI_PETEQU|MENI|Sinais e Sintomas (Petéquias/ Sufusões Hemorrágicas)|character|investigacao
+CLI_PROGRE|PFAN|Deficiência motora Progressão após 3 Dias|character|investigacao
+CLI_PROST|LEPT|Sinais e sintomas: Prostração|character|investigacao
+CLI_PROSTR|DIFT|Sinais e Sintomas (Prostração)|character|investigacao
+CLI_PSEUDO|DIFT|Sinais e Sintomas (Pseudomembrana)|character|investigacao
+CLI_PSEUDO|SIFC|Presença de sinais e sintomas Pseudopar alisia|character|investigacao
+CLI_PULMAO|AIDC HIVC|Candidose de traquéia, brônquios ou pulmões|character|investigacao
+CLI_RENAL|ANIM|Manifestações sistêmicas: renais (oligúria/ anúria)|character|investigacao
+CLI_RENAL|HANT|Manifestações clínicas (sinais e sintomas) Insuficiência renal|character|investigacao
+CLI_RENAL|LEPT|Sinais e sintomas|character|investigacao
+CLI_RESPI|HANT|Manifestações clínicas (sinais e sintomas) Insuficiência Respiratória Aguda|character|investigacao
+CLI_RESPIR|LEPT|Sinais e sintomas: Alterações respiratórias|character|investigacao
+CLI_RESPIR|PFAN|Comprometimen to de Musculatura Respiratória|character|investigacao
+CLI_RIGIDE|MENI|Sinais e Sintomas (Rigidez de Nuca)|character|investigacao
+CLI_RINITE|SIFC|Presença de sinais e sintomas Rinite muco- sanguinole nta|character|investigacao
+CLI_RINORR|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CLI_SINTOM|PFAN|Sinais e sintomas Sint. Respiratórios|character|investigacao
+CLI_TEMPER|DIFT|Temperatura Corporal|character|investigacao
+CLI_TEMPO_|ANIM|Tempo de Coagulação|character|investigacao
+CLI_TONTUR|HANT|Manifestações clínicas (sinais e sintomas) Tontura/Vertigem|character|investigacao
+CLI_TORACI|HANT|Manifestações clínicas (sinais e sintomas) Dor Torácica|character|investigacao
+CLI_TOSSE|HANT|Manifestações clínicas (sinais e sintomas) Tosse Seca|character|investigacao
+CLI_TOX1M|AIDC HIVC|Toxoplasmose iniciada antes de 1 mês de idade|character|investigacao
+CLI_TRAQUE|DIFT|Localização da Pseudomembrana (Placas) (Traquéia)|character|investigacao
+CLI_TRID_N|PFAN|Reflexos Tricipital D: TricipiD FA|character|investigacao
+CLI_TRIE_N|PFAN|Reflexos Tricipital: TricipiEFA|character|investigacao
+CLI_TUBERC|AIDC HIVC|Tuberculose pulmonar|character|investigacao
+CLI_TUPULM|AIDC HIVC|Trombocitopenia por mais de 30 dias|character|investigacao
+CLI_VAGAIS|ANIM|Manifestações sistêmicas: vagais (vômitos/ diarréia)|character|investigacao
+CLI_VARICE|AIDC HIVC|Varicela disseminada|character|investigacao
+CLI_VOMITO|HANT|Manifestações clínicas (sinais e sintomas) Náusea/vômito|character|investigacao
+CLI_VOMITO|LEPT PFAN|Sinais e sintomas: Vômito|character|investigacao
+CLI_VOMITO|MENI|Sinais e Sintomas (Vômitos)|character|investigacao
+CLORAFEN|FTIF|Antibióticos utilizados no tratamento Cloranfenicol|character|investigacao
+CLOROQ|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CLOROQI|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CNAE|ACBI ACGR CANC IEXO MENT PAIR PNEU|Código da atividade econômica (cnae)|character|investigacao
+CNAE|DERM LERD|Atividade Econômica(CNAE)|character|investigacao
+CNAE_PRIN|ACGR|Se empresa terceirizada, Qual o CNAE da empresa terceirizada|character|investigacao
+COAGTOXMA1|IEXO|Agente tóxico (código) 1|character|investigacao
+COAGTOXMA2|IEXO|Agente tóxico (código) 2|character|investigacao
+COAGTOXMA3|IEXO|Agente tóxico (código) 3|character|investigacao
+CODISINF|COLE FMAC|Distrito (provável de infecção)|character|investigacao
+COD_MUN_HO|COQU|Município Do Hospital|character|investigacao
+COD_UF_HOS|COQU|Uf|character|investigacao
+COLETAMARC|HEPA|Data da coleta da sorologia|date|investigacao
+COLETIVA|DERM LERD MENT PAIR PNEU|Conduta geral Adoção de proteção coletiva|character|investigacao
+COLET_COMU|COQU|Realizada Coleta de Material da Nasofaringe dos Comunicantes|character|investigacao
+COMA|FMAC|Sinais e Sintomas Estupor/Coma|character|investigacao
+COMPLICA|CHIK DENG|Dengue com complicações|character|investigacao
+COMP_OUT|FTIF|Complicações Outras|character|investigacao
+COMP_OUT_D|FTIF|Complicações Se Outras, especificar|character|investigacao
+COMUNHOSP|FMAC|Município do Hospital|character|investigacao
+COM_APUTAC|ANIM|Se complicações locais Sim, especificar - Amputação|character|investigacao
+COM_CHOQUE|ANIM|Se complicações sistêmicas, especificar - Choque|character|investigacao
+COM_COMPOR|ANIM|Síndrome Comportamental|character|investigacao
+COM_DEFICT|ANIM|Se complicações locais Sim, especificar - Déficit Funcional|character|investigacao
+COM_EDEMA|ANIM|Se complicações sistêmicas, especificar - Insuficiência Respiratória/ Edema Pulmonar Agudo|character|investigacao
+COM_LOC|ANIM|Complicações Locais|character|investigacao
+COM_NECROS|ANIM|Se complicações locais Sim, especificar - Necrose Extensa|character|investigacao
+COM_PEST|PEST|Os sinais e sintomas são compatíveis com a definição de caso ?|character|investigacao
+COM_RENAL|ANIM|Se complicações sistêmicas, especificar|character|investigacao
+COM_SECUND|ANIM|Se complicações locais Sim, especificar - Infecção Secundária|character|investigacao
+COM_SEPTIC|ANIM|Se complicações sistêmicas, especificar - Septicemia|character|investigacao
+COM_SISTEM|ANIM|Complicações Sistêmicas|character|investigacao
+CONDIC_ANI|ANTR|Condição do Animal para Fins de Conduta do Tratamento|character|investigacao
+CONDUTA|DERM LERD MENT PAIR PNEU|Conduta geral outros|character|investigacao
+CONDUTA_DE|PAIR|Conduta geral Outros Se Outro especificar|character|investigacao
+CONDUT_DES|DERM PNEU|Conduta geral se Outros especificar|character|investigacao
+CONDUT_DES|LERD|Conduta geral Se Outro especificar|character|investigacao
+CONDUT_DES|MENT|Conduta geral Outros (Especifique)|character|investigacao
+CONFIRMA|AIDC HIVC|Evidência laboratorial de infecção pelo HIV (Teste confirmatório anti- HIV após 18 meses de vida)|character|investigacao
+CONFIRMAD|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CONF_INF_M|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CONF_INF_U|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CONJUNTVIT|CHIK DENG|Sinais clínicos (Conjuntivite)|character|investigacao
+CONSTIPA|FTIF|Sinais e sintomas Constipação|character|investigacao
+CONS_ABORT|VIOL|Conseq Aborto|character|investigacao
+CONS_COMP|VIOL|Conseq Trans Comport|character|investigacao
+CONS_DST|VIOL|Conseq DST|character|investigacao
+CONS_ESPEC|VIOL|Sem descrição oficial|character|investigacao
+CONS_ESTRE|VIOL|Conseq Estr Pós-Trau|character|investigacao
+CONS_GRAV|VIOL|Conseq Gravidez|character|investigacao
+CONS_IDO|VIOL|Encaminhamento - Conselho do Idoso|character|investigacao
+CONS_MENT|VIOL|Conseq Trans Mental|character|investigacao
+CONS_OUTR|VIOL|Outras Consequencias|character|investigacao
+CONS_SUIC|VIOL|Conseq Tent suicidio|character|investigacao
+CONS_TUTEL|VIOL|Encaminhamento - Conselho Tutelar|character|investigacao
+CONTATO|FTIF|Contato compatível com caso de febre tifóide (até 45 dias antes do início dos sinais e sintomas)|character|investigacao
+CONTATO|RAIV|Tipo de exposição ao vírus rábico Contato Indireto|character|investigacao
+CONTEXAM|HANS|Número de contatos examinados|integer|investigacao
+CONTREG|HANS|Nº de contatos registrados|integer|investigacao
+CONTROLE|CHAG|Existência de controle sorológico na Unidade de Hemoterapia|character|investigacao
+CONT_OUT|FTIF|Contato compatível com caso de febre tifóide (até 45 dias antes do início dos sinais e sintomas). Se Outros especificar|character|investigacao
+CONVULSAO|FMAC|Sinais e Sintomas Convulsão|character|investigacao
+CON_ALIMEN|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_AMBIEN|HANT|Tipo de Ambiente onde provavelmente ocorreu a infecção|character|investigacao
+CON_AMBIEN|LEPT|Característica do local Provável da fonte de infecção Ambiente da infecção|character|investigacao
+CON_AMB_DE|HANT|Tipo de Ambiente onde provavelmente ocorreu a infecção Outro (Especificar)|character|investigacao
+CON_ANIMAI|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_AREA|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_AUTOPS|HANT|Se óbito, realizou autopsia|character|investigacao
+CON_AUTO_M|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_AUTO_U|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_CLASSI|CHAG DENG LEIV LEPT LTAN MALA PEST|Classificação da forma clínica|character|investigacao
+CON_CLASS_|LTAN|Classificação epidemiológica|character|investigacao
+CON_CLAS_E|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_CONFIR|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_DESCAR|PFAN|Diagnóstico do Caso Descartado (vide tabela em anexo)|character|investigacao
+CON_DIAGES|MENI|Se Confirmado, Especifique|character|investigacao
+CON_DIAGNO|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_DIAG_D|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_ENCHEN|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_ENTULH|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_ESGOTO|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_FHD|CHIK DENG|Grau da febre hemorrágica da dengue|character|investigacao
+CON_FORMA|HANT|Forma clínica|character|investigacao
+CON_GRAVID|PEST|Gravidade|character|investigacao
+CON_IMPORT|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_INFECC|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_INF_BA|LEIV|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_INF_DI|LEIV|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_INF_OU|CHAG LEIV|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_LOCAL|CHAG|Local Provável de Infecção (no período de 90 dias)|character|investigacao
+CON_LOCAL2|HANT|Localização do LPI em relação à Sede do Município - Direção|character|investigacao
+CON_LOCALI|HANT|Localização do LPI em relação à Sede do Município - Km|character|investigacao
+CON_MUNICI|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_OUTRA|CHAG|Modo Provável da Infecção Outra especificar|character|investigacao
+CON_PAIS|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_PROVAV|CHAG|Modo Provável da Infecção|character|investigacao
+CON_RIO|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_ROEDOR|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_SOROTE|ANIM|Soroterapia|character|investigacao
+CON_TERREN|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CON_TRIAT|CHAG|Ocorreu ou Medidas Tomadas Controle de Triatomídeos|character|investigacao
+CON_UF|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+COPRO_D_1|FTIF|Coprocultura Resultado da 1° coleta Especificar|character|investigacao
+COPRO_D_2|FTIF|Coprocultura Resultado da 2° coleta Especificar|character|investigacao
+COPRO_D_3|FTIF|Coprocultura Resultado da 3° coleta Especificar|character|investigacao
+COPRO_R1|FTIF|Coprocultura Resultado da 1° coleta|character|investigacao
+COPRO_R2|FTIF|Coprocultura Resultado da 2° coleta|character|investigacao
+COPRO_R3|FTIF|Coprocultura Resultado da 3° coleta|character|investigacao
+COUFHOSP|FMAC|Uf|character|investigacao
+COUNIDINF|TETN|Unidade|character|investigacao
+CO_FOCAL|PEST|Instituído controle focal?|character|investigacao
+CO_MUN_EX2|HEPA|Local / Município da exposição: Município 2|character|investigacao
+CO_MUN_EX3|HEPA|Local / Município da exposição: Município 3|character|investigacao
+CO_MUN_EXP|HEPA|Local / Município da exposição: Município 1|character|investigacao
+CO_MUN_R1|LEPT|Informações complementares Município 1|character|investigacao
+CO_MUN_R2|LEPT|Informações complementares Município 2|character|investigacao
+CO_MUN_R3|LEPT|Informações complementares Município 3|character|investigacao
+CO_MUN_R4|LEPT|Informações complementares Município 4|character|investigacao
+CO_PAIS_1|LEIV|Informações complementares País 1|character|investigacao
+CO_PAIS_2|LEIV|Informações complementares País 2|character|investigacao
+CO_PAIS_3|LEIV|Informações complementares País 3|character|investigacao
+CO_RISCO|PEST|A ocorrência cumpre condições básicas de risco ?|character|investigacao
+CO_UF_1|LEIV|Informações complementares UF 1|character|investigacao
+CO_UF_2|LEIV|Informações complementares UF 2|character|investigacao
+CO_UF_3|LEIV|Informações complementares UF 3|character|investigacao
+CO_UF_DES1|COLE FTIF LTAN|UF 1º Desloc|character|investigacao
+CO_UF_DES1|EXAN|Informações complementares e observações UF deslocamento 1|character|investigacao
+CO_UF_DES2|COLE FTIF LTAN|UF 2º Desloc|character|investigacao
+CO_UF_DES2|EXAN|Informações complementares e observações UF deslocamento 2|character|investigacao
+CO_UF_DES3|COLE FTIF LTAN|UF 3º Desloc|character|investigacao
+CO_UF_DES3|EXAN|Informações complementares (UF 3º Desloc.)|character|investigacao
+CO_UF_EX2|HEPA|Local / Município da exposição: UF 2|character|investigacao
+CO_UF_EX3|HEPA|Local / Município da exposição: UF 3|character|investigacao
+CO_UF_EXP|HEPA|Local / Município da exposição: UF 1|character|investigacao
+CO_UF_R1|LEPT|Informações complementares UF 1|character|investigacao
+CO_UF_R2|LEPT|Informações complementares UF 2|character|investigacao
+CO_UF_R3|LEPT|Informações complementares|character|investigacao
+CO_UF_R4|LEPT|Informações complementares UF 4|character|investigacao
+CRI_1000|AIDC HIVC|Achados laboratoriais (contagem de linfócitos T DC4 + definidora de imunodeficiência de acordo com a idade) < 1000 células por mm3 (<25%)|character|investigacao
+CRI_1500|AIDC HIVC|Achados laboratoriais (contagem de linfócitos T DC4 + definidora de imunodeficiência de acordo com a idade) < 1500 células por mm3 (<25%)|character|investigacao
+CRI_500|AIDC HIVC|Achados laboratoriais (contagem de linfócitos T|character|investigacao
+CROMO|CANC|Exposição no trabalho: Cromo ou seus compostos tóxicos|character|investigacao
+CS_ABDOMEN|TETN|Sinais e sintomas Rigidez abdominal|character|investigacao
+CS_ABDOMIN|TETA|Manifestações clínicas Rigidez abdominal|character|investigacao
+CS_ANALISE|TETN|Medidas adotadas (Análise da Cobertura Vacinal (CV) da área e vacinação discriminada em Mulheres em Idade Fértil-(MIF) contra o tétano)|character|investigacao
+CS_ANTIB|COLE|Uso de antibiótico antes da coleta do material|character|investigacao
+CS_ANTIBIO|COQU|Utilizou Antibiótico|character|investigacao
+CS_ANTIB_T|COLE|Utilizou antibióticos|character|investigacao
+CS_APNEIA|COQU|Sinais e Sintomas (Apnéia)|character|investigacao
+CS_ASSINTO|COLE|Outros Sinais e Sintomas Assintomático|character|investigacao
+CS_ATEND_N|TETN|Parto Atendido Por|character|investigacao
+CS_BUSCAAT|TETN|Medidas adotadas (Busca ativa de outros casos de TNN)|character|investigacao
+CS_CADASTR|TETN|Medidas adotadas (Cadastro e Capacitação de parteiras atuantes)|character|investigacao
+CS_CAIMBRA|COLE|Sinais e Sintomas Câimbras|character|investigacao
+CS_CHOQUE|COLE|Sinais e Sintomas Choque|character|investigacao
+CS_CHORO|TETN|Sinais e sintomas Choro excessivo|character|investigacao
+CS_CIANOSE|COQU|Sinais e Sintomas (Cianose)|character|investigacao
+CS_COBERTU|TETN|Local de residência coberto pelo|character|investigacao
+CS_COLETA|COQU|Coleta De Material Da Nasofaringe|character|investigacao
+CS_CRISE|COQU|Sinais e Sintomas Respiração Ruidosa Ao Final Da Crise De Tosse (Guincho)|character|investigacao
+CS_CRISE|TETN|Sinais e sintomas Crises de contraturas|character|investigacao
+CS_CRISES|TETA|Manifestações clínicas Crises de contraturas|character|investigacao
+CS_CULTURA|COQU|Resultado Da Cultura|character|investigacao
+CS_DESCART|EXAN|Diag do descarte|character|investigacao
+CS_DESIT|COLE|Desidratação|character|investigacao
+CS_DESITRA|COQU|Complicações (Desidratação)|character|investigacao
+CS_DESNUTR|COQU|Complicações (Desnutrição)|character|investigacao
+CS_DIARRE|COLE|Sinais e Sintomas Diarréia|character|investigacao
+CS_DIVULGA|TETN|Medidas adotadas|character|investigacao
+CS_DOR|COLE|Sinais e Sintomas Dor Abdominal|character|investigacao
+CS_ENCEFAL|COQU|Complicações (Encefalopatia (Convulsões))|character|investigacao
+CS_FEBRE|COLE|Sinais e Sintomas Febre|character|investigacao
+CS_FONTE|EXAN|Contato com caso suspeito ou confirmado de sarampo ou rubéola (até 23 dias antes do início dos sinais e sintomas)|character|investigacao
+CS_FREQUEN|COLE|Freqüência/ Dia|character|investigacao
+CS_HOSPITA|COQU TETA TETN|Ocorreu hospitalização?|character|investigacao
+CS_INF_COT|TETN|Sinais e sintomas Processo inflamatório no coto umbilical|character|investigacao
+CS_INQUERI|NTRA TRAC|Tipo Inquérito|character|investigacao
+CS_LIQUOR|SRC|Detecção Viral Amostra Clínica - Líquor|character|investigacao
+CS_LOCAL|SDTA|Local inicial de Ocorrência do Surto|character|investigacao
+CS_LOCAL|TETA|Local provável da fonte de infecção|character|investigacao
+CS_MAMAR|TETN|Sinais e sintomas Dificuldade de mamar|character|investigacao
+CS_MATERIA|COLE|Material colhido - Fezes|character|investigacao
+CS_MEMBROS|TETA|Rigidez Membros|character|investigacao
+CS_MEMBROS|TETN|Sinais e sintomas Rigidez de membros|character|investigacao
+CS_MENING|HANT MENI ROTA|Sem descrição oficial|character|investigacao
+CS_MUCO|COLE|Presença de muco|character|investigacao
+CS_NASCIDO|TETN|Local de ocorrência do parto|character|investigacao
+CS_NEG_ESP|COLE|Caso negativo, especificar|character|investigacao
+CS_NUCA|TETA|Manifestações clínicas Rigidez de nuca|character|investigacao
+CS_NUCA|TETN|Sinais e sintomas Rigidez de nuca|character|investigacao
+CS_OPISTOT|TETA|Manifestações clínicas Opistótono|character|investigacao
+CS_OPISTOT|TETN|Sinais e sintomas Opistótono|character|investigacao
+CS_ORIENTA|TETN|Medidas adotadas (Orientação às parturientes quanto aos cuidados com o coto umbilical)|character|investigacao
+CS_ORIGEM|TETN|Origem do caso|character|investigacao
+CS_OTITE|COQU|Complicações (Otite)|character|investigacao
+CS_OUTRAS|TETN|Medidas adotadas (outras)|character|investigacao
+CS_OUTROS|TETN|Sinais e sintomas outros|character|investigacao
+CS_OUT_COM|COQU|Complicações (Outras)|character|investigacao
+CS_OUT_SIN|COQU|Sinais e Sintomas (Outros)|character|investigacao
+CS_PNEUMON|COQU|Complicações (penumonia ou broncopneumonia)|character|investigacao
+CS_POSITIV|COLE|Caso positivo|character|investigacao
+CS_REIDRAT|COLE|Reidratação|character|investigacao
+CS_RESULTA|COLE SRC|Resultado|character|investigacao
+CS_RISO|TETA|Manifestações clínicas Riso sardônico|character|investigacao
+CS_RISO|TETN|Sinais e sintomas Contratura labial|character|investigacao
+CS_SANGUE|COLE|Presença de sangue|character|investigacao
+CS_SANGUE|SRC|Detecção Viral Amostra Clínica - Sangue total|character|investigacao
+CS_SECRECA|SRC|Detecção Viral Amostra Clínica - Secreção Nasofaríngea|character|investigacao
+CS_SIN_OUT|TETA|Manifestações clínicas Outros|character|investigacao
+CS_SUGOU|TETN|Sugou normalmente após o nascimento|character|investigacao
+CS_SUSPEIT|EXAN HANT ROTA|Caso suspeito de|character|investigacao
+CS_TEMP37|COQU|Sinais e Sintomas (Temperatura < 38ºc)|character|investigacao
+CS_TEMP_38|COQU|Sinais e Sintomas (Temperatura > Ou = 38ºc)|character|investigacao
+CS_TIPO|COLE|Tipo de atendimento|character|investigacao
+CS_TOSSE_E|COQU|Sinais e Sintomas (Tosse)|character|investigacao
+CS_TOSSE_P|COQU|Sinais e Sintomas (Tosse Paroxística)|character|investigacao
+CS_TRANS|SDTA|Modo provável da transmissão|character|investigacao
+CS_TRISMO|TETA|Manifestações clínicas Trismo|character|investigacao
+CS_TRISMO|TETN|Sinais e sintomas Trismo|character|investigacao
+CS_URINA|SRC|Detecção Viral Amostra Clínica - Urina|character|investigacao
+CS_VACINA|EXAN|Tomou vacina contra sarampo e rubéola (dupla ou triviral)|character|investigacao
+CS_VACINAC|TETN|Medidas adotadas (Atualização do Esquema Vacinal da Mãe)|character|investigacao
+CS_VACINAL|EXAN|Realizou bloqueio vacinal|character|investigacao
+CS_VACTETA|TETN|Antecedentes vacinais contra tétano (mãe)|character|investigacao
+CS_VAC_N|COQU|N º de doses de vacina tríplice (dpt) ou tetravalente (dtp + hib)|character|investigacao
+CS_VOMITO|COLE|Material colhido - Vômito|character|investigacao
+CS_VOMITOS|COLE|Sinais e Sintomas Vômitos|character|investigacao
+CS_VOMITOS|COQU|SinaiseE Sintomas (Vômitos)|character|investigacao
+CS_ZONA|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+CULTURA_ES|TUBE|Cultura|character|investigacao
+CULTURA_OU|TUBE|Cultura Material|character|investigacao
+C_D|ESPO|Sem descrição oficial|character|investigacao
+C_M|ESPO|Sem descrição oficial|character|investigacao
+DE15A39ANO|EXAN|Em caso afirmativo, indique a quantidade de suscetíveis vacinados De 15 a 39 anos|character|investigacao
+DE5A14ANOS|EXAN|De 5 a 14 anos|character|investigacao
+DEFEN_PUBL|VIOL|Encaminhamento - Defensoria pública|character|investigacao
+DEF_AUDITI|VIOL|Deficiência auditiva|character|investigacao
+DEF_DIAGNO|AIDA|Critério óbito Declaração de óbito com menção de aids, ou HIV e causa de morte associada à imunodeficiência, sem classificação por outro critério após investigação|character|investigacao
+DEF_DIAGNO|HIVA|Critério óbito|character|investigacao
+DEF_ESPEC|VIOL|Outras deficiências/ síndromes (especificar)|character|investigacao
+DEF_FISICA|VIOL|Deficiência física|character|investigacao
+DEF_MENTAL|VIOL|Deficiência intelectual|character|investigacao
+DEF_OUT|VIOL|Outras deficiências/ síndromes|character|investigacao
+DEF_TRANS|VIOL|Possui algum tipo de deficiência/ transtorno|character|investigacao
+DEF_VISUAL|VIOL|Deficiência visual|character|investigacao
+DELEG|VIOL|Encaminhamento - Outras delegacias|character|investigacao
+DELEG_CRIA|VIOL|Encaminhamento - Delegacia Especializada de Proteção à Criança e Adolescente|character|investigacao
+DELEG_IDOS|VIOL|Encaminhamento - Delegacia de Atendimento ao Idoso|character|investigacao
+DELEG_MULH|VIOL|Deleg Atend Mulher|character|investigacao
+DENGUE|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+DENTARIO|HEPA|O paciente foi submetido ou exposto à: Tratamento dentário|character|investigacao
+DESMATA_N|HANT|Nas últimas 8 semanas (60 dias antes do inicio dos sintomas) desenvolveu e/ ou expôs-se atividades ligada a: Desmatamento, aragem de terra, plantio agrícola, e outros semelhantes|character|investigacao
+DEXAME|MALA|Data do exame|date|investigacao
+DG_OUT_N|SRC|Diagnóstico de descarte Outras (Especificar)|character|investigacao
+DIABETES|CHIK DENG|Doenças pré-existentes (Diabetes)|character|investigacao
+DIABETES|DERM LERD PAIR|Agravos associados Diabetes Mellitus|character|investigacao
+DIAGNO_LAB|FMAC|Diagnóstico Laboratorial|character|investigacao
+DIAG_CONF|IEXO|Se intoxicação confirmada, qual o diagnóstico (cid - 10)|character|investigacao
+DIAG_DESCA|FMAC|Se descartado, Especificar diagnóstico|character|investigacao
+DIAG_ESP|CANC MENT|Diagnóstico específico|character|investigacao
+DIAG_ESP|DERM LERD PAIR|Diagnostico Específico CID 10|character|investigacao
+DIAG_ESP|PNEU|Diagnóstico Específico CID 10|character|investigacao
+DIAG_MAE|SRC|Critério de confirmação de diagnóstico da mãe|character|investigacao
+DIAG_PARA|LEIV|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+DIAG_PAR_N|LEIV|Diagnóstico Parasitológico|character|investigacao
+DIARREIA|DENG FMAC FTIF|Sinais e sintomas Diarréia|character|investigacao
+DIARREIA|ROTA|Sinais e sintomas|character|investigacao
+DIAS|FTIF|Tempo de uso (dias)|character|investigacao
+DILACERANT|RAIV|Tipo de ferimento - Dilacerante|character|investigacao
+DINTERNA|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|date|investigacao
+DIR_HUMAN|VIOL|Encaminhamento - Centro de Referência dos Direitos Humanos|character|investigacao
+DISFAGIA|RAIV|Principais sinais/ sintomas Disfagia|character|investigacao
+DOMICILI|HEPA|Contato com paciente portador de VHB ou VHC: domiciliar (não sexual)|character|investigacao
+DOR|DENG FTIF|Sinais e sintomas Dor abdominal|character|investigacao
+DOR|LERD|Sinais e Sintomas Dor|character|investigacao
+DORMIU_N|HANT|Nas últimas 8 semanas (60 dias antes do inicio dos sintomas) desenvolveu e/ ou expôs-se atividades ligada a : Dormiu em barraca, galpão, paiol, e outros locais semelhantes|character|investigacao
+DOR_COSTAS|CHIK DENG|Sinais clínicos (Dor nas costas)|character|investigacao
+DOR_RETRO|CHIK DENG|Sinais clínicos (Dor retroorbital)|character|investigacao
+DOSAGEM|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+DOSE|LEIV|Dose Prescrita em mg/kg/dia Sb+5|character|investigacao
+DOSES|ANTR LEIV|Número de doses aplicadas|character|investigacao
+DOSES_A|RAIV|Número de doses aplicadas: Nºdoses Vac.aplicadas|integer|investigacao
+DOSE_RECEB|HANS|Número de doses supervisionadas|integer|investigacao
+DOXOCI|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+DROGA|CHAG|Droga Utilizada no Tratamento Específico|character|investigacao
+DROGA|LEIV|Droga Inicial Administrada|character|investigacao
+DROGAS|MENT|Hábitos Drogas psicoativas|character|investigacao
+DSALIMENTO|BOTU|Se sim, qual alimento suspeito|character|investigacao
+DSCARDIOP|SRC|Especificar Cardiopatia|character|investigacao
+DSCAUSALIM|BOTU|Qual a causa/ alimento incriminado/ alimento potencialmente suspeito|character|investigacao
+DSFONTE|HEPA|Provavel Fonte / Mecanismo de Infecção - Outros|character|investigacao
+DSMOTIVO|SIFG|Outro motivo|character|investigacao
+DSTITULO1|SIFG|Título|character|investigacao
+DSTRAESQUE|MALA|Esquema de tratamento utilizado - Outro|character|investigacao
+DS_ALI1|BOTU|Informações complementares e observações Tipo de alimento 1|character|investigacao
+DS_ALI1OUT|BOTU|Material coletado Especificar Alimento 1|character|investigacao
+DS_ALI2|BOTU|Informações Complementares e observações Tipo de alimento 2|character|investigacao
+DS_ALI2OUT|BOTU|Material coletado Especificar Alimento 2|character|investigacao
+DS_ESQUEMA|SIFC|Esquema de Tratament o - Outro Esquema|character|investigacao
+DS_FIM_GES|BOTU|Se múltipla, tempo decorrido entre a última ingestão e início dos sintomas|character|investigacao
+DS_FORMA|ESQU|Especificar forma clínica, se Outro especificar|character|investigacao
+DS_F_OUTRO|SDTA|Fatores Causais Outros Especificar|character|investigacao
+DS_INDUS|BOTU|Se Industrial/ Comercial, especificar marca, data|character|investigacao
+DS_INF_LOC|TETN|Local provável da fonte de infecção|character|investigacao
+DS_INF_OUT|TETN|Local provável da fonte de infecção Se Outros especificar|character|investigacao
+DS_INGEST|BOTU|Se única, tempo decorrido entre ingestão e início dos sintomas|character|investigacao
+DS_INI_GES|BOTU|Se múltipla, tempo decorrido entre a primeira ingestão e início dos sintomas|character|investigacao
+DS_LOCAL1|BOTU|Informações Complementares e observações Local de consumo 1|character|investigacao
+DS_LOCAL2|BOTU|Informações Complementares e observações Local de consumo 2|character|investigacao
+DS_MUN_1|LEIV|Informações complementares Local/Município 1|character|investigacao
+DS_MUN_2|LEIV|Informações complementares Local/Município 2|character|investigacao
+DS_MUN_3|LEIV|Informações complementares Local/Município 3|character|investigacao
+DS_OUTRO|BOTU|Material coletado Outros especificar|character|investigacao
+DS_OUTROSI|BOTU|Sinais e sintomas Outros (especificar)|character|investigacao
+DS_OUTR_LO|BOTU|Local da ingestão Se outro, especificar|character|investigacao
+DS_OUT_AMB|ESPO|Sem descrição oficial|character|investigacao
+DS_PARES|BOTU|Sinais e sintomas Parestesia (onde)|character|investigacao
+DS_RESU_OU|SRC|Resultado Outros Vírus especificar|character|investigacao
+DS_TRANS1|COLE EXAN FTIF|Informações complementares e observações Meio de transporte 1|character|investigacao
+DS_TRANS2|COLE EXAN FTIF|Informações complementares e observações Meio de transporte 2|character|investigacao
+DS_TRANS3|COLE EXAN FTIF|Informações complementares e observações Meio de transporte 3|character|investigacao
+DS_TRANS_1|LEIV|Informações complementares Meio de transporte 1|character|investigacao
+DS_TRANS_2|LEIV|Informações complementares Meio de transporte 2|character|investigacao
+DS_TRANS_3|LEIV|Informações complementares Meio de transporte 3|character|investigacao
+DS_TRAT|BOTU|Tratamento Se outros, especificar|character|investigacao
+DTALTA|BOTU|Data da alta hospitalar|date|investigacao
+DTALTA|FMAC|Data da alta|date|investigacao
+DTALTA_N|HANS|Data da alta|date|investigacao
+DTATEND|BOTU|Data do 1º atendimento|date|investigacao
+DTCONFIRMA|AIDC HIVC|Data da coleta do Teste Confirmatório|date|investigacao
+DTDIASINAC|HANT|Sem descrição oficial|date|investigacao
+DTELETRO|BOTU|Exames complementares Data da realização|date|investigacao
+DTFEZESCOL|BOTU|Data da coleta Fezes|date|investigacao
+DTIMUNO|LEPT|Ano Imunohisto|date|investigacao
+DTINICTRAT|HANS|Data do início do tratamento|date|investigacao
+DTINTERNA|BOTU FMAC IEXO|Data da internação|date|investigacao
+DTISOLA|LEPT|Isolamento - Data da Coleta|date|investigacao
+DTMICRO1|LEPT|Data da Coleta - Micro 1ª amostra|date|investigacao
+DTMICRO2|LEPT|Data da Coleta - Micro 2ª amostra|date|investigacao
+DTMUDESQ|HANS|Data de mudança do Esquema|date|investigacao
+DTPRICONS|PFAN|Data da 1º Consulta|date|investigacao
+DTRAPIDO1|AIDC HIVC|Data de realização dos exames|date|investigacao
+DTRATA|MALA|Data do inicio do tratamento|date|investigacao
+DTS1|FMAC|Data da Coleta S1|date|investigacao
+DTS2|FMAC|Data da Coleta S 2|date|investigacao
+DTSORO|BOTU|Se recebeu soro antibotulínico, data da administração|date|investigacao
+DTSOROCOL|BOTU|Data da coleta Soro|date|investigacao
+DTSUSPEIC|BOTU|Data da suspeição clínica|date|investigacao
+DTTESTE1|SIFG|Data|date|investigacao
+DTTRANSFU|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|date|investigacao
+DTTRANSRS|SDTA|Data de transferência da regional de|date|investigacao
+DTTRAT|ESQU|Data do tratamento|date|investigacao
+DTTRIAGEM|AIDA HIVA|Data da coleta|date|investigacao
+DTULTCOMP|HANS|Data do último comparecimento|date|investigacao
+DT_1VAC|ROTA|Data da aplicação 1ª dose|date|investigacao
+DT_1_DOSE|TETN|Data da 1ª dose|date|investigacao
+DT_2VAC|ROTA|Data da aplicação 2ª dose|date|investigacao
+DT_2_DOSE|TETN|Data da 2ª dose|date|investigacao
+DT_3_DOSE|TETN|Data da 3ª dose|date|investigacao
+DT_ACID|ACBI ACGR|Ano Inic.Sintomas|date|investigacao
+DT_ACIDENT|HEPA|Data do Acidente ou Transfusão ou Transplante|date|investigacao
+DT_ADM_ANT|COQU|Data De Adm. Do Antibiótico|date|investigacao
+DT_ALI1COL|BOTU|Data da coleta Alimento 1|date|investigacao
+DT_ALI2COL|BOTU|Data da coleta Alimento 2|date|investigacao
+DT_ALRM|CHIK DENG|Dengue com sinais de alarme Data de início dos sintomas|date|investigacao
+DT_APLI_SO|RAIV|Se sim, data da aplicação|date|investigacao
+DT_ATENDE|ACGR FTIF|Data do atendimento|date|investigacao
+DT_ATENDIM|COLE|Data do atendimento|date|investigacao
+DT_CATARRA|COQU|Data do Inicio da Tosse|date|investigacao
+DT_CHIK_S1|CHIK DENG|Exame sorológico (IgM) Chikungunya Soro 1 Data da Coleta|date|investigacao
+DT_CHIK_S2|CHIK DENG|Exame sorológico (IgM) Chikungunya Soro 2 Data da Coleta|date|investigacao
+DT_CHOQUE|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|date|investigacao
+DT_COL1|SRC|Data da coleta da 1ª amostra|date|investigacao
+DT_COL2|SRC|Data da coleta da 2ª amostra|date|investigacao
+DT_COL3|SRC|Data da coleta da 3ª amostra|date|investigacao
+DT_COLETA|COLE FMAC|Data da coleta|date|investigacao
+DT_COLETA|COQU|Data Da Coleta Do Material|date|investigacao
+DT_COLETA|HEPA|Data da coleta da amostra realizada em Banco de Sangue ou CTA|date|investigacao
+DT_COLOUT|BOTU|Data da coleta Outro|date|investigacao
+DT_COL_1|EXAN|Exame sorológico (data da coleta da 1ª amostra s1)|date|investigacao
+DT_COL_2|EXAN|Exame sorológico (data da coleta da 2ª amostra - s2)|date|investigacao
+DT_COL_DIR|CHAG|EXAMES realizados Parasitológico Direto|date|investigacao
+DT_COL_HE2|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|date|investigacao
+DT_COL_HEM|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|date|investigacao
+DT_COL_IGM|HANT|Data da coleta do IgM|date|investigacao
+DT_COL_IND|CHAG|EXAMES realizados Parasitológico Indireto Data da Coleta|date|investigacao
+DT_COL_PL2|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|date|investigacao
+DT_COL_PLQ|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|date|investigacao
+DT_COL_S1|CHAG|EXAMES realizados Data da Coleta S1|date|investigacao
+DT_COL_S2|CHAG|EXAMES realizados Data da Coleta S2|date|investigacao
+DT_CONFIRM|AIDA HIVA|Data de coleta|date|investigacao
+DT_COPRO|ESQU|Data da Coproscopia|date|investigacao
+DT_COPRO1|FTIF|Coprocultura data da 1° coleta|date|investigacao
+DT_COPRO2|FTIF|Coprocultura data da 2° coleta|date|investigacao
+DT_COPRO3|FTIF|Coprocultura Data da 3ª Coleta|date|investigacao
+DT_DESC1|COLE FTIF LTAN|Ano 1º Desloc|date|investigacao
+DT_DESC1|EXAN|Informações complementares e observações Data de deslocamento 1|date|investigacao
+DT_DESC2|COLE FTIF LTAN|Ano 2º Desloc|date|investigacao
+DT_DESC2|EXAN|Informações complementares e observações Data de deslocamento 2|date|investigacao
+DT_DESC3|COLE EXAN FTIF LTAN|Informações complementares e observações Data de deslocamento 3|date|investigacao
+DT_DESLC1|LEIV|Informações complementares Data 1|date|investigacao
+DT_DESLC2|LEIV|Informações complementares Data 2|date|investigacao
+DT_DESLC3|LEIV|Informações complementares Data 3|date|investigacao
+DT_DOSE|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|date|investigacao
+DT_DOSE_1|ANTR|Dt_vacina_dose_1 (Versão 4.0)|character|investigacao
+DT_DOSE_2|ANTR|Datas das aplicações da vacina (Dia e mês) Data da 2ª dose|character|investigacao
+DT_DOSE_3|ANTR|Datas das aplicações da vacina (Dia e mês) Data da 3ª dose|character|investigacao
+DT_DOSE_4|ANTR|Datas das aplicações da vacina (Dia e mês) Data da 4ª dose|character|investigacao
+DT_DOSE_5|ANTR|Datas das aplicações da vacina (Dia e mês) Data da 5ª dose|character|investigacao
+DT_DOSE_N|EXAN|Data da ultima dose|date|investigacao
+DT_ENVIO|ROTA|Data de envio da amostra ao LACEN|date|investigacao
+DT_EVOLUC|HANT|Data do óbito ou da alta hospitalar|date|investigacao
+DT_EXPO|RAIV|Data da exposição|date|investigacao
+DT_FEBRE|DENG EXAN|Data do inicio da febre|date|investigacao
+DT_FEZES|ROTA|Data da coleta da amostra de fezes|date|investigacao
+DT_GRAV|CHIK DENG|Dengue grave Data de início dos sintomas|date|investigacao
+DT_HEMO1|FTIF|Hemocultura Data da 1ª Coleta|date|investigacao
+DT_HEMO2|FTIF|Hemocultura Data da 2ª Coleta|date|investigacao
+DT_HEMO3|FTIF|Hemocultura Data da 3ª Coleta|date|investigacao
+DT_INICIO_|EXAN|Data do inicio do exantema (manchas vermelhas no corpo)|date|investigacao
+DT_INIC_TR|LTAN|Data do Início do Tratamento|date|investigacao
+DT_INIC_TR|TUBE|Data de início do tratamento atual|date|investigacao
+DT_INI_EPI|ESPO|Sem descrição oficial|date|investigacao
+DT_INTERNA|CHIK COLE COQU DENG EXAN RAIV TETA|Data da internação|date|investigacao
+DT_INVEST|ANIM BOTU CHAG CHIK COLE COQU DCRJ DENG DIFT ESQU EXAN FMAC FTIF HANT HEPA HIVE IEXO LEIV LEPT LTAN MALA MENI PEST PFAN RAIV SDTA SIFA SRC TETA TETN TOXC TOXG VARC VIOL ZIKA|Data da investigação|date|investigacao
+DT_LIQUOR|BOTU|Exames complementares Data da Coleta|date|investigacao
+DT_MUDANCA|TUBE|Ano Mudança esquema|date|investigacao
+DT_NOTI_AT|HANS TUBE|Data de notificação atual|date|investigacao
+DT_NS1|CHIK DENG|Exame NS1 Data da Coleta|date|investigacao
+DT_OCOR|VIOL|Data da ocorrência da violência|date|investigacao
+DT_OUTR1|FTIF|Outro exame Data da 1ª Coleta|date|investigacao
+DT_OUTR2|FTIF|Outro exame Data da 2ª Coleta|date|investigacao
+DT_OUTR3|FTIF|Outro exame Data da 3ª Coleta|date|investigacao
+DT_PCR|CHIK DENG LEPT|RT-PCR - Data da Coleta|date|investigacao
+DT_PCR_1|AIDC HIVC|Data da coleta do 1° Teste de detecção de ácido nucléico|date|investigacao
+DT_PCR_2|AIDC HIVC|Data da coleta do 2° Teste de detecção de ácido nucléico|date|investigacao
+DT_PCR_3|AIDC HIVC|Data da coleta do 3° Teste de detecção de ácido nucléico|date|investigacao
+DT_PRNT|CHIK DENG|Exame PRNT Data da Coleta|date|investigacao
+DT_RAPIDO|AIDA HIVA|Data da coleta dos exames|date|investigacao
+DT_REFORCO|TETN|Data do último reforço|date|investigacao
+DT_RESU3|ESQU|Data do resultado da 3ª amostra|date|investigacao
+DT_RISCO1|LEPT|Informações complementares Data 1|date|investigacao
+DT_RISCO2|LEPT|Informações complementares Data 2|date|investigacao
+DT_RISCO3|LEPT|Informações complementares Data 3|date|investigacao
+DT_RISCO4|LEPT|Informações complementares Data 4|date|investigacao
+DT_RTPCR|HANT|Sem descrição oficial|date|investigacao
+DT_R_TRA|RAIV|Data do início do tratamento|date|investigacao
+DT_S1|PEST|Data da Coleta S1|date|investigacao
+DT_S2|PEST|Data da Coleta S2|date|investigacao
+DT_SORO|CHIK DENG|Exame sorológico (IgM) Dengue Data da Coleta|date|investigacao
+DT_SORO1|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|date|investigacao
+DT_SORO2|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|date|investigacao
+DT_SOROR1|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|date|investigacao
+DT_SOROR2|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|date|investigacao
+DT_TRIA_11|AIDC HIVC|Data da coleta do Teste de triagem|date|investigacao
+DT_TRISMO|TETN|Data do trismo|date|investigacao
+DT_TR_RAB|RAIV|Data da última dose|date|investigacao
+DT_ULT_DOS|COQU|Data Da Ultima Dose|date|investigacao
+DT_ULT_DOS|TETA|Data da última dose|date|investigacao
+DT_URO|FTIF|Urocultura Data da 1ª Coleta|date|investigacao
+DT_URO2|FTIF|Urocultura Data da 2ª Coleta|date|investigacao
+DT_URO3|FTIF|Urocultura Data da 3ª Coleta|date|investigacao
+DT_VAC1|RAIV|Data da 1ª dose da vacina|date|investigacao
+DT_VACINA|SRC|Data da última dose da vacina|date|investigacao
+DT_VAC_1|ANTR|Datas das aplicações da vacina (Dia e mês) Data da 1ª dose|date|investigacao
+DT_VAC_2|ANTR|Sem descrição oficial|date|investigacao
+DT_VAC_3|ANTR|Datas das aplicações da vacina (Dia e mês) Data da 3ª dose|date|investigacao
+DT_VAC_4|ANTR|Datas das aplicações da vacina (Dia e mês) Data da 4ª dose|date|investigacao
+DT_VAC_5|ANTR|Datas das aplicações da vacina (Dia e mês) Data da 5ª dose|date|investigacao
+DT_VAC_ULT|RAIV|Data da última dose da vacina|date|investigacao
+DT_VENCIM|ANTR|Data do vencimento|date|investigacao
+DT_VIRAL|CHIK DENG|Isolamento Viral Data da Coleta|date|investigacao
+DT_VOP|ROTA|Data da última dose de VOP|date|investigacao
+DURACAO|CHAG DENG LEIV|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+D_DIAR|ROTA|Sinais e sintomas Diarreia / Duração de dias com diarreia|character|investigacao
+D_VOMITO|ROTA|Sinais e sintomas Vômito / Duração de dias com vômito|character|investigacao
+ECG|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ECG_RESULT|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+EDEMA|CHAG LEIV|Sinais e Sintomas Edema|character|investigacao
+ELISA|CHAG LEIV|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ELISA1|PEST|Resultado da Sorologia para ELISA - S1|character|investigacao
+ELISA2|PEST|Resultado da Sorologia para ELISA - S2|character|investigacao
+ELI_IGG_S1|CHAG|EXAMES realizados Resultado da Sorologia para ELISA IgG S1|character|investigacao
+ELI_IGG_S2|CHAG|EXAMES realizados Resultado da Sorologia para ELISA IgG S2|character|investigacao
+ELI_IGM_S1|CHAG|EXAMES realizados Resultado da Sorologia para ELISA IgM S1|character|investigacao
+ELI_IGM_S2|CHAG|EXAMES realizados Resultado da Sorologia para ELISA IgM S2|character|investigacao
+EMAGRA|LEIV|Sinais e Sintomas Emagrecimento|character|investigacao
+ENCAMINHA|TRAC|Enc. cirurgia|character|investigacao
+ENC_ABRIGO|VIOL|Casa de Abrigo|character|investigacao
+ENC_CREAS|VIOL|Cent Ref Assist Social|character|investigacao
+ENC_DEAM|VIOL|Del Atend a Mulher(DEM)|character|investigacao
+ENC_DELEG|VIOL|Outras Delegacias|character|investigacao
+ENC_DPCA|VIOL|Del Prot Criança/Adoles|character|investigacao
+ENC_ESPEC|VIOL|Sem descrição oficial|character|investigacao
+ENC_IML|VIOL|Instituto Medico Legal|character|investigacao
+ENC_MPU|VIOL|Ministerio Publico|character|investigacao
+ENC_MULHER|VIOL|Centro Ref da Mulher|character|investigacao
+ENC_OUTR|VIOL|Outros Setores|character|investigacao
+ENC_SAUDE|VIOL|Encaminhamento - Rede da Saúde|character|investigacao
+ENC_SENTIN|VIOL|Prog Sentinela|character|investigacao
+ENC_TUTELA|VIOL|Cons.Tut(crian/adoles)|character|investigacao
+ENC_VARA|VIOL|Vara da Inf /Juventude|character|investigacao
+ENDEMICO|LEIV|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTERO|FTIF|Complicações Enterorragia|character|investigacao
+ENTO_ANIMA|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_CAO|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_CAPTU|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_EQUIN|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_EXIST|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_EXI_1|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_EXI_2|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_EXI_3|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_EXI_4|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_EXTRA|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_FLEBO|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_INSET|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_INTRA|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_LOCAL|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_OUTRO|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_PERID|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_PROXI|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTO_TRANS|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ENTRADA|LEIV|Tipo de entrada|character|investigacao
+EPICUTA|DERM|Teste Epicutâneo positivo|character|investigacao
+EPISTAXE|CHIK DENG|Epistaxe|character|investigacao
+EPIS_RACIO|HANS|Episódio Reacional Durante o Tratamento|character|investigacao
+EPI_PESTE|PEST|O caso está associado a eventos positivos de importância epidemiológica para Peste ?|character|investigacao
+EQUINOS|FMAC|Teve contato com animais? Eqüinos|character|investigacao
+ESCOLMAE|SIFC|Escolaridade da Mãe|character|investigacao
+ESCOLMAE_N|TETN|Escolaridade|character|investigacao
+ESC_MAE_N|AIDC HIVC|Escolaridade da mãe|character|investigacao
+ESPECIE|ESPO|Sem descrição oficial|character|investigacao
+ESPECIE_N|RAIV|Espécie do animal agressor|character|investigacao
+ESPECIFICO|CHAG|Tipo de Tratamento Específico|character|investigacao
+ESPLENO|FTIF|Sinais e sintomas Esplenomegalia|character|investigacao
+ESPLENOM|CHAG|Sinais e sintomas esplenomegalia|character|investigacao
+ESP_OUT|RAIV|Espécie do animal agressor Outra, especificar|character|investigacao
+ESQ_ATU_N|HANS|Esquema terapêutico atual|character|investigacao
+ESQ_INI_N|HANS|Esquema terapêutico inicial|character|investigacao
+ESTREPTOMI|TUBE|Drog estreptom|character|investigacao
+ETAMBUTOL|TUBE|Drog etambutol|character|investigacao
+ETIOL_OUTR|EXAN|Etiologia Viral se Outras especificar|character|investigacao
+ETIONAMIDA|TUBE|Drog etionamida|character|investigacao
+EVIDENCIA|CHIK DENG|Extravasamento plasmático evidenciado por|character|investigacao
+EVOL_AFAST|DERM LERD PAIR|Com afastamento do trabalho|character|investigacao
+EVOR1_DT_R|PFAN|Data da Revisão|date|investigacao
+EVOR_A_MID|PFAN|Atrofia MID|character|investigacao
+EVOR_A_MIE|PFAN|Atrofia MIE|character|investigacao
+EVOR_A_MSD|PFAN|Atrofia MSD|character|investigacao
+EVOR_A_MSE|PFAN|Atrofia MSE|character|investigacao
+EVOR_DT_RE|PFAN|Data da Revisita|date|investigacao
+EVOR_F_MID|PFAN|Força Muscular MID: Rev Fmusc MID|character|investigacao
+EVOR_F_MIE|PFAN|Força Muscular MIE: Rev Fmusc MIE|character|investigacao
+EVOR_F_MSD|PFAN|Força Muscular MSD: Rev Fmusc MSD|character|investigacao
+EVOR_F_MSE|PFAN|Força Muscular MSE: Rev Fmusc MSE|character|investigacao
+EVOR_RC_ED|PFAN|Reflexo Cutâneo Plantar Extensão D: Rev Extensão D|character|investigacao
+EVOR_RC_EE|PFAN|Reflexo Cutâneo Plantar Extensão (Rev Extensão E)|character|investigacao
+EVOR_RC_FD|PFAN|Reflexo Cutâneo Plantar Flexão D|character|investigacao
+EVOR_RC_FE|PFAN|Reflexo Cutâneo Plantar Flexão: Rev flexão E|character|investigacao
+EVOR_S_FAC|PFAN|Sensibilidade Face: Rev Sensib Face|character|investigacao
+EVOR_S_MID|PFAN|Sensibilidade MID: Rev Sensib MID|character|investigacao
+EVOR_S_MIE|PFAN|Sensibilidade MIE: Rev Sensib MIE|character|investigacao
+EVOR_S_MSD|PFAN|Sensibilidade MSD: Rev Sensib MSD|character|investigacao
+EVOR_S_MSE|PFAN|Sensibilidade MSE: Rev Sensib MSE|character|investigacao
+EVO_DIAG|AIDC HIVC|Critério óbito Declaração de óbito com menção de aids, ou HIV e causa de morte associada a imunodeficiência, sem classificação por outro critério após investigação|character|investigacao
+EVO_DT_OBI|AIDC HIVC|Data do óbito|date|investigacao
+EVO_OUTR|ACBI|Sem descrição oficial|character|investigacao
+EXAME|CHAG|EXAMES realizados Parasitológico Direto Exame a Fresco|character|investigacao
+EXANTEMA|CHIK DENG|Sinais clínicos (Exantema)|character|investigacao
+EXANTEMA|FMAC|Sinais e Sintomas Exantema|character|investigacao
+EXPO_N|HANT|Nas últimas 8 semanas (60 dias antes do inicio dos sintomas) desenvolveu e/ ou expôs-se atividades ligada a : Exposição e/ou Limpeza de casa abandonada, despensa, galpão, depósitos, sótão, porão, e outros semelhantes|character|investigacao
+EXTRAPU1_N|TUBE|Se Extrapulm|character|investigacao
+EXTRAPU2_N|TUBE|Se Extrapulm.2|character|investigacao
+EXTRAPUL_O|TUBE|Se extrapulmonar Outras especificar|character|investigacao
+FACIAL|ACBI|Uso de EPI (aceita mais de uma opção) Proteção Facial|character|investigacao
+FALA|PAIR|Sintomas Dificuldade para compreensão da fala|character|investigacao
+FALENCIA|LEIV|Outra droga utilizada, na falência do tratamento inicial|character|investigacao
+FC_CONTATO|COLE COQU|Contato Com Caso Suspeito Ou Confirmado De Coqueluche (Até 14 Dias Antes Do Início Dos Sinais E Sintomas)|character|investigacao
+FC_CONT_DE|COLE|No caso de outros (especificar)|character|investigacao
+FEBRE|CHAG|Sinais e sintomas FEBRE persistente|character|investigacao
+FEBRE|CHIK DENG|Sinais clínicos (Febre)|character|investigacao
+FEBRE|FMAC FTIF LEIV MALA ROTA|Sinais e Sintomas Febre|character|investigacao
+FEBRE|RAIV|Principais sinais/ sintomas Febre|character|investigacao
+FEN_HEMORR|LEIV|Sinais e Sintomas Fenômenos hemorrágicos|character|investigacao
+FERIMENTO|ANTR|Ferimento|character|investigacao
+FERIMENT_N|RAIV|Ferimento|character|investigacao
+FEZES|FTIF|Material coletado Fezes|character|investigacao
+FIGADO|LEIV|Sinais e Sintomas Aumento do Fígado|character|investigacao
+FIM_ANIMAL|ANTR|Condição final do animal (após período de observação)|character|investigacao
+FISCALIZA|CHAG|Ocorreu ou Medidas Tomadas Fiscalização Sanitária em Unidade de Hemoterapia|character|investigacao
+FLOGISTICO|LERD|Sinais e Sintomas Sinais Flogísticos|character|investigacao
+FLUXO_AERE|PNEU|Agravos associados Limitação crônica ao fluxo aéreo|character|investigacao
+FOI_MATA|FMAC|Freqüentou ambientes com vegetação(mata, floresta, rios, cachoeiras, etc)|character|investigacao
+FONTE|ACBI|Paciente fonte conhecida|character|investigacao
+FONTE|HEPA|Provável Fonte/ Mecanismo de infecção|character|investigacao
+FORMA|ESQU|Especificar forma clínica|character|investigacao
+FORMA|HEPA|Forma Clínica|character|investigacao
+FORMA|TUBE|Forma|character|investigacao
+FORMACLINI|HANS|Forma Clínica|character|investigacao
+FORMA_CO|TRAC|Forma CO|character|investigacao
+FORMA_TF|TRAC|Forma TF|character|investigacao
+FORMA_TI|TRAC|Forma TI|character|investigacao
+FORMA_TS|TRAC|Forma TS|character|investigacao
+FORMA_TT|TRAC|Forma TT|character|investigacao
+FO_ANT_HBC|ACBI|Se sim, qual o resultado dos testes sorológicos Anti - HBc|character|investigacao
+FO_ANT_HCV|ACBI|Se sim, qual o resultado dos testes sorológicos Anti - HCV|character|investigacao
+FO_ANT_HIV|ACBI|Se sim, qual o resultado dos testes sorológicos Anti - Hiv|character|investigacao
+FO_HBSAG|ACBI|Se sim, qual o resultado dos testes sorológicos HbsAg|character|investigacao
+FRAQUEZA|LEIV|Sinais e Sintomas Fraqueza|character|investigacao
+FUMA|CANC MENT PNEU|Hábito de fumar|character|investigacao
+GANGLIOS|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+GASES|PAIR|Exposição Concomitante a Ruído e Gases Tóxicos|character|investigacao
+GENGIVO|CHIK DENG|Gengivorragia|character|investigacao
+GENOT_G|ROTA|Qual o genótipo G|character|investigacao
+GENOT_P|ROTA|Qual o genótipo P|character|investigacao
+GEN_VHC|HEPA|Genótipo para VHC: genótipo HCV|character|investigacao
+GESTANTE|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+GLAUCOMA|SRC|Sinais Maiores: Grupo I - Glaucoma congênito|character|investigacao
+GRAV_AST|CHIK DENG|Dengue grave (AST/ALT >1 .000)|character|investigacao
+GRAV_CONSC|CHIK DENG|Dengue grave (Alteração da consciência)|character|investigacao
+GRAV_CONV|CHIK DENG|Dengue grave (PA convergente)|character|investigacao
+GRAV_ENCH|CHIK DENG|Dengue grave (Tempo de enchimento capilar)|character|investigacao
+GRAV_EXTRE|CHIK DENG|Dengue grave (Extremidade frias)|character|investigacao
+GRAV_HEMAT|CHIK DENG|Dengue grave (Hematêmese)|character|investigacao
+GRAV_HIPOT|CHIK DENG|Dengue grave (Hipotensão arterial em fase tardia)|character|investigacao
+GRAV_INSUF|CHIK DENG|Dengue grave (Acúmulo de líquidos com insuficiência respiratória)|character|investigacao
+GRAV_MELEN|CHIK DENG|Dengue grave (Melena)|character|investigacao
+GRAV_METRO|CHIK DENG|Dengue grave (Metrorragia volumosa)|character|investigacao
+GRAV_MIOC|CHIK DENG|Dengue grave (Miocardite)|character|investigacao
+GRAV_ORGAO|CHIK DENG|Dengue grave (Outros órgãos)|character|investigacao
+GRAV_PULSO|CHIK DENG|Dengue grave (Pulso débil ou indectável)|character|investigacao
+GRAV_SANG|CHIK DENG|Dengue grave (Sangramento do SNC)|character|investigacao
+GRAV_TAQUI|CHIK DENG|Dengue grave (Taquicardia)|character|investigacao
+G_D|ESPO|Sem descrição oficial|character|investigacao
+G_M|ESPO|Sem descrição oficial|character|investigacao
+HANSENIASE|DERM LERD PAIR|Agravos associados Hanseníase|character|investigacao
+HAV|HEPA|Sem descrição oficial|character|investigacao
+HA_PAUSA|LERD|O paciente está exposto em seu local de trabalho à tempo de pausas|character|investigacao
+HBC_TOTAL|HEPA|Resultados sorológicos / Virológicos: Anti-HBc total|character|investigacao
+HBSAG|ACBI|HbsAg|character|investigacao
+HBV|HEPA|Sem descrição oficial|character|investigacao
+HCV|HEPA|Genótipo para VHC|character|investigacao
+HDV|HEPA|Sem descrição oficial|character|investigacao
+HEMATOLOG|CHIK DENG|Doenças pré-existentes (Doenças hematológicas)|character|investigacao
+HEMATURA|CHIK DENG|Hematúria|character|investigacao
+HEMA_MAIOR|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+HEMA_MENOR|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+HEMO|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+HEMOCULT|CHAG|EXAMES realizados Parasitológico Indireto Hemocultivo|character|investigacao
+HEMODIALIS|HEPA|O paciente foi submetido ou exposto à: Hemodiálise|character|investigacao
+HEMORRAG|FMAC|Sinais e Sintomas Manifestações Hemorrágicas|character|investigacao
+HEMORRAGI|FMAC|Sinais e Sintomas Sufusão hemorrágica|character|investigacao
+HEMO_D_1|FTIF|Hemocultura Resultado da 1° coleta Especificar|character|investigacao
+HEMO_D_2|FTIF|Hemocultura Resultado da 2° coleta Especificar|character|investigacao
+HEMO_D_3|FTIF|Hemocultura Resultado da 3° coleta Especificar|character|investigacao
+HEMO_IGG|PEST|Resultado da Hemoaglutinação - IgG|character|investigacao
+HEMO_IGM|PEST|Resultado da Hemoaglutinação - IgM|character|investigacao
+HEMO_R1|FTIF|Hemocultura Resultado da 1° coleta|character|investigacao
+HEMO_R2|FTIF|Hemocultura Resultado da 2° coleta|character|investigacao
+HEMO_R3|FTIF|Hemocultura Resultado da 3° coleta|character|investigacao
+HEM_IGG_S1|CHAG|EXAMES realizados Resultado da Sorologia para Hemoaglutinação IgG S1|character|investigacao
+HEM_IGG_S2|CHAG|EXAMES realizados Resultado da Sorologia para Hemoaglutinação IgG S2|character|investigacao
+HEM_IGM_S1|CHAG|EXAMES realizados Resultado da Sorologia para Hemoaglutinação IgM S1|character|investigacao
+HEM_IGM_S2|CHAG|EXAMES realizados Resultado da Sorologia para Hemoaglutinação IgM S2|character|investigacao
+HEPAESPLE|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+HEPATITA|HEPA|Tomou vacina para Hepatite (Vacina Hep A)|character|investigacao
+HEPATITB|HEPA|Tomou vacina para Hepatite B|character|investigacao
+HEPATITE_N|HEPA|Suspeita|character|investigacao
+HEPATO|DENG SIFC|Presença de sinais e sintomas Hepatomeg alia|character|investigacao
+HEPATOME|CHAG FMAC|Sinais e Sintomas Hepatomegalia/Esplenomeg|character|investigacao
+HEPATOPAT|CHIK DENG|Doenças pré-existentes (Hepatopatias)|character|investigacao
+HEPA_ESP|SRC|Sinais Menores -Grupo II: Hepatoesplenomegalia|character|investigacao
+HERBIV_DES|ANTR|Espécie do animal agressor Herbívoro doméstico (Especificar)|character|investigacao
+HEV|HEPA|Sem descrição oficial|character|investigacao
+HIDROCARBO|CANC|Exposição no trabalho: Hidrocarbonetos alifáticos ou aromáticos (seus derivados halogenados)|character|investigacao
+HIDROFOBI|RAIV|Principais sinais/ sintomas Hidrofobia|character|investigacao
+HIPEREMIA|FMAC|Sinais e Sintomas Hiperemia Conjuntival|character|investigacao
+HIPERTEN|DERM LERD PAIR|Agravos associados Hipertensão arterial|character|investigacao
+HIPERTENSA|CHIK DENG|Doenças pré-existentes (Hipertensão arterial)|character|investigacao
+HIPOREXIA|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+HIPOTENSAO|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+HISTOLOG_N|RAIV|Diagnóstico laboratorial - Histológico|character|investigacao
+HISTOPA|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+HISTOPATO|FMAC|Resultado Histopatologia|character|investigacao
+HISTOPATOL|TUBE|Histopatologia|character|investigacao
+HISTOPA_N|CHIK DENG|Histopatologia Resultado|character|investigacao
+HISTORIA|CHAG|História de uso de sangue ou hemoderivados nos últimos 120 dias|character|investigacao
+HIV|HEPA|Agravos associados: HIV/AIDS|character|investigacao
+HIV|LEIV|Co-infecção HIV|character|investigacao
+HIV|TUBE|Agravos associados Aids|character|investigacao
+HORA_ACID|ACGR|Hora do Acidente|character|investigacao
+HORA_JOR|ACGR|Horas após início da jornada|character|investigacao
+HORA_OCOR|VIOL|Hora de ocorrência|character|investigacao
+HORMONIO|CANC|Exposição no trabalho: Hormônios|character|investigacao
+HOSPITAL|FMAC MALA|Ocorreu Hospitalização|character|investigacao
+HOSPITAL|IEXO|Houve hospitalização|character|investigacao
+HOSPITALIZ|CHIK DENG RAIV|Ocorreu Hospitalização?|character|investigacao
+ICTERICIA|FMAC LEIV|Sinais e Sintomas Icterícia|character|investigacao
+ICTERICIA|SRC|Sinais Menores: Grupo II - Icterícia|character|investigacao
+IDADEMAE|SRC|Idade da mãe|integer|investigacao
+IDADE_MAE|AIDC HIVC TETN|Idade da mãe|integer|investigacao
+IDENT_GEN|VIOL|Identidade de Gênero|character|investigacao
+ID_ARTRALG|EXAN|Outros sinais e sintomas (artralgia/artrite, dores nas juntas)|character|investigacao
+ID_CNS_SUS|ANTR|Sem descrição oficial|character|investigacao
+ID_CONJUNT|EXAN|Outros sinais e sintomas (conjuntivite, olhos avermelhados)|character|investigacao
+ID_CORIZA|EXAN|Outros sinais e sintomas (coriza, nariz escorrendo)|character|investigacao
+ID_DG_DES|SRC|Diagnóstico de descarte|character|investigacao
+ID_DG_NOT|CHAG DENG HANT LEIV LEPT LTAN MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ID_DT_RESI|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ID_ETIOLOG|EXAN|Etiologia viral|character|investigacao
+ID_EV_NOT|CHAG DENG HANT LEIV LEPT LTAN MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+ID_GANGLIO|EXAN|Outros sinais e sintomas (presença de gânglios retroauriculares/occ ipitais, caroço atrás da orelha)|character|investigacao
+ID_HOSPIT|EXAN|Ocorreu hospitalização|character|investigacao
+ID_LIQUOR|EXAN|Amostra clínica coletada Liquor|character|investigacao
+ID_MN_OCOR|VIOL|Município de ocorrência|character|investigacao
+ID_MUNIC_2|TUBE|Município de residência atual|character|investigacao
+ID_MUNIC_A|TUBE|Mun Pri 181 TB Atual|character|investigacao
+ID_MUNI_AT|HANS|Município de atendimento atual|character|investigacao
+ID_MUNI_RE|SDTA|Município|character|investigacao
+ID_MUNI_RE|TRAC|Mun Fronteira Res|character|investigacao
+ID_NOTIFIC|ESPO|Sem descrição oficial|character|investigacao
+ID_OCUP_MA|AIDC HIVC|Ocupação da mãe|character|investigacao
+ID_RETRO|EXAN|Outros sinais e sintomas (dor retro- auricular, dor acima dos olhos)|character|investigacao
+ID_RE_IGG|EXAN|Resultado do exame IgG re-teste para sarampo|character|investigacao
+ID_RE_IGG_|EXAN|Resultado do exame IgG re-teste para rubéola|character|investigacao
+ID_RE_IGM|EXAN|Resultado do exame IgM re-teste|character|investigacao
+ID_RE_IGM_|EXAN|Resultado do exame IgM re-teste para rubéola|character|investigacao
+ID_RE_IG_1|EXAN|Resultado do exame IgM re-teste para outras exantemáticas|character|investigacao
+ID_RE_IG_2|EXAN|Resultado do exame IgG re-teste outras exantemáticas|character|investigacao
+ID_S1_IGG|EXAN|Resultado do exame IgG s1 para sarampo|character|investigacao
+ID_S1_IGG_|EXAN|Resultado do exame IgG s1 para rubéola|character|investigacao
+ID_S1_IGM|EXAN|Resultado do exame IgM s1 para sarampo|character|investigacao
+ID_S1_IGM_|EXAN|Resultado do exame IgM s1 para rubéola|character|investigacao
+ID_S1_IG_1|EXAN|Resultado do exame IgM s1 para outras exantemáticas|character|investigacao
+ID_S1_IG_2|EXAN|Resultado do exame IgG s1 para outras exantemáticas|character|investigacao
+ID_S2_IGG|EXAN|Resultado do exame IgG s2 para sarampo|character|investigacao
+ID_S2_IGG_|EXAN|Resultado do exame IgG s2 para rubéola|character|investigacao
+ID_S2_IGM|EXAN|Resultado do exame IgM s2 para sarampo|character|investigacao
+ID_S2_IGM_|EXAN|IgM S2 RUBEOLA|character|investigacao
+ID_S2_IG_1|EXAN|Resultado do exame IgM s2 para outras exantemáticas|character|investigacao
+ID_S2_IG_2|EXAN|Resultado do exame IgG s2 para outras exantemáticas|character|investigacao
+ID_SANGUE|EXAN|Isolamento viral Amostra clínica coletada Sangue total|character|investigacao
+ID_SECRECA|EXAN|Amostra clínica coletada Secreção nasofaríngea|character|investigacao
+ID_TOSSE|EXAN|Outros sinais e sintomas (tosse)|character|investigacao
+ID_UNID_AT|HANS|Unidade de atendimento atual: Unid Saude ATUAL|character|investigacao
+ID_URINA|EXAN|Amostra clínica coletada Urina|character|investigacao
+IFI|LEIV|Diagnóstico Imunológico IFI|character|investigacao
+IGG_S1|FMAC|Resultados sorologia S1 IgG|character|investigacao
+IGG_S2|FMAC|Resultados sorologia S2 IgG|character|investigacao
+IGG_T2|PEST|Resultado da Hemoaglutinação - IgG Título|character|investigacao
+IGM_S1|FMAC|Resultados sorologia S1 IgM|character|investigacao
+IGM_S2|FMAC|Resultados sorologia S2 IgM|character|investigacao
+IGM_T1|PEST|Resultado da Hemoaglutinação - IgM Título|character|investigacao
+IMPLANTA|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+IMUNO|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+IMUNOH|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+IMUNOHIST|FMAC|Resultado Imunohistoquímica|character|investigacao
+IMUNOH_N|CHIK DENG|Imunohistoquímica Resultado|character|investigacao
+IMUNO_DIRE|RAIV|Diagnóstico laboratorial - Imunofluorescência direta|character|investigacao
+IMUNO_INDI|RAIV|Diagnóstico laboratorial - Imunofluorescência indireta|character|investigacao
+IMU_HEP_B|ACBI|Conduta no momento do acidente Imunoglobulina humana contra hepatite B (HBIG)|character|investigacao
+IMU_IGG_S1|CHAG|EXAMES realizados Resultado da Imunofluorescência Indireta - IFI IgG S1|character|investigacao
+IMU_IGG_S2|CHAG|EXAMES realizados Resultado da Imunofluorescência Indireta - IFI IgG S2|character|investigacao
+IMU_IGM_S1|CHAG|EXAMES realizados Resultado da Imunofluorescência Indireta - IFI IgM S1|character|investigacao
+IMU_IGM_S2|CHAG|EXAMES realizados Resultado da Imunofluorescência Indireta - IFI IgM S2|character|investigacao
+INAL_CRACK|HEPA|O paciente foi submetido ou exposto à: Drogas Inaláveis ou Crack|character|investigacao
+INDIVIDUAL|DERM LERD MENT PAIR PNEU|Conduta geral adoção de proteção individual|character|investigacao
+INESPECIF|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+INFAN_JUV|VIOL|Encaminhamento - Justiça da infância e da Juventude|character|investigacao
+INFECCIOSO|LEIV|Sinais e Sintomas Quadro infeccioso|character|investigacao
+INFERIORES|RAIV|Localização Membros Inferiores|character|investigacao
+INFILTRA|RAIV|Infiltração de soro no (s) local (ais) do (s) ferimento (s)|character|investigacao
+INJETAVEIS|HEPA|O paciente foi submetido ou exposto à: drogas injetáveis|character|investigacao
+INSTITUCIO|HEPA|Instituição|character|investigacao
+INSTITUCIO|TUBE|Institucionalizado|character|investigacao
+INSUFICIEN|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+INTOX_CHUM|IEXO|Intoxicação exógena por chumbo**|character|investigacao
+INTOX_MERC|IEXO|Intoxicação exógena por mercúrio**|character|investigacao
+INTOX_META|IEXO|Intoxicação exógena por metanol**|character|investigacao
+INT_TEMPO|EXAN|Em caso afirmativo, especifique intervalo de tempo|character|investigacao
+IN_AIDS|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+IN_AIDS|HANT|Sem descrição oficial|character|investigacao
+IN_VINCULA|CHAG DCRJ DENG HANS LEPT MALA TOXC TOXG TUBE VARC ZIKA|Vinculação|character|investigacao
+IONIZANTES|CANC|Exposição no trabalho: Radiações Ionizantes|character|investigacao
+ISOLAMENTO|FMAC|Resultado Isolamento|character|investigacao
+ISOLAMENTO|SRC|Isolamento de Recém - Nascido na Maternidade|character|investigacao
+ISONIAZIDA|TUBE|Drog isoniazida|character|investigacao
+LABC_DT|SIFC|Data: Ano teste treponemico cça|date|investigacao
+LABC_DT_1|SIFC|Data: Ano tes n trep peri|date|investigacao
+LABC_DT_2|SIFC|Data: Ano Liquor|date|investigacao
+LABC_EVIDE|SIFC|Evidência de T. pallidum|character|investigacao
+LABC_IGG|SIFC|Teste treponêmi co após 18 meses|character|investigacao
+LABC_LIQUO|SIFC|Teste não treponemi co - Líquor|character|investigacao
+LABC_LIQ_1|SIFC|Alteração liquórica|character|investigacao
+LABC_SANGU|SIFC|Teste não treponêmi co - Sangue Periférico|character|investigacao
+LABC_TITUL|SIFC|Titulaçao Ascendente|character|investigacao
+LABC_TIT_1|SIFC|Título: TIT Teste Sangue Periférico|character|investigacao
+LABC_TIT_2|SIFC|Título: TIT Teste LIQUOR|character|investigacao
+LAB_AGLIQU|MENI|LATEX líquor|character|investigacao
+LAB_AGSANG|MENI|LATEX Sangue/soro|character|investigacao
+LAB_ASPECT|MENI|Aspecto do Líquor|character|investigacao
+LAB_ATIPIC|HANT|Resultado A Linfócitos Atípicos|character|investigacao
+LAB_BCESCA|MENI|Bacterioscopia escarro|character|investigacao
+LAB_BCLESA|MENI|Bacterioscopia lesão petequial|character|investigacao
+LAB_BCLIQU|MENI|Bacterioscopia líquor|character|investigacao
+LAB_BCSANG|MENI|Bacterioscopia Sangue/soro|character|investigacao
+LAB_BD|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_BI|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_BILATE|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_BT|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_CELEBR|PFAN|Cérebro|character|investigacao
+LAB_CILIQU|MENI|CIE líquor|character|investigacao
+LAB_CISANG|MENI|CIE Sangue/soro|character|investigacao
+LAB_CLOR|MENI|Exame Quimiocitológico Cloreto|character|investigacao
+LAB_COLHEU|HANT|Sem descrição oficial|character|investigacao
+LAB_CONF|SIFC|Teste confirmatóri o treponêmico no parto /curetagem|character|investigacao
+LAB_CONFIR|AIDA HIVA|Evidência laboratorial de infecção pelo HIV (Teste confirmatório)|character|investigacao
+LAB_CON_F|PFAN|Condições|character|investigacao
+LAB_CREATI|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_CTESCA|MENI|Cultura escarro|character|investigacao
+LAB_CTLESA|MENI|Cultura lesão petequial|character|investigacao
+LAB_CTLIQU|MENI|Cultura Líquor|character|investigacao
+LAB_CTSANG|MENI|Cultura Sangue/soro|character|investigacao
+LAB_CULTUR|DIFT|Cultura para Difteria|character|investigacao
+LAB_DATA_C|DIFT|Data da Coleta|date|investigacao
+LAB_DERRAM|HANT|Se sim, apresentou alguma destas alterações? Derrame Pleural|character|investigacao
+LAB_DIFUSO|HANT|Se sim, apresentou alguma destas alterações? Infiltrado Pulmonar Difuso|character|investigacao
+LAB_DT3|SIFC|Data da coleta teste não treponêmi co no parto/cure tagem|date|investigacao
+LAB_DTPUNC|MENI|Data da Punção|date|investigacao
+LAB_DT_1|LEPT|Data da Coleta - Sorologia IgM - Elisa - 1ª amostra|date|investigacao
+LAB_DT_2|LEPT|Data da Coleta - Sorologia IgM - Elisa - 2ª amostra|date|investigacao
+LAB_DT_3|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|date|investigacao
+LAB_DT_C1|PFAN|Data da Coleta: Ano col.anatomopat|date|investigacao
+LAB_DT_CEN|PFAN|Data do envio do Nível estadual para LRR|date|investigacao
+LAB_DT_E_1|PFAN|Eletroneuromiograf ia Data da realização|date|investigacao
+LAB_DT_F1|PFAN|Data da Coleta: Ano coleta F1|date|investigacao
+LAB_DT_L_1|PFAN|Exame complementar 1 Líquor - Data da Coleta|date|investigacao
+LAB_DT_L_2|PFAN|Exame complementar 2 Líquor - Data da Coleta|date|investigacao
+LAB_DT_NLE|PFAN|Data do envio do Nível local para Estadual|date|investigacao
+LAB_DT_R1|PFAN|Data do recebimento no LRR|date|investigacao
+LAB_DT_RE1|PFAN|Data do resultado|date|investigacao
+LAB_ELIS_1|LEPT|Resultado 1ª Amostra|character|investigacao
+LAB_ELIS_2|LEPT|Resultado 2ª Amostra|character|investigacao
+LAB_EOSI|MENI|Exame Quimiocitológico Eosinófilos|character|investigacao
+LAB_ESFR|PEST|Exame Bacteriológico Esfregaço|character|investigacao
+LAB_E_D_1|PFAN|Diagnóstico Sugestivo de (tabela anexa)|character|investigacao
+LAB_GLICO|MENI|Exame Quimiocitológico Glicose|character|investigacao
+LAB_HEMA|MENI|Exame Quimiocitológico Hemácias|character|investigacao
+LAB_HEMATO|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_HEMA_N|HANT|Resultado A Hematócrito > 45%|character|investigacao
+LAB_HEMO|PEST|Exame Bacteriológico Hemocultura|character|investigacao
+LAB_HISTOP|HANT LTAN|Histopatologia|character|investigacao
+LAB_IGG|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_IGG_R|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_IGM|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_IGM_R|HANT|Resultado IgM|character|investigacao
+LAB_IMUNO|HANT|Resultado Imunohistoquimica|character|investigacao
+LAB_INTEST|PFAN|Coletado material Anatomopatológi- co ? Intestino|character|investigacao
+LAB_IRM|LTAN|Irm|character|investigacao
+LAB_ISFEZE|MENI|Isolamento viral fezes|character|investigacao
+LAB_ISLIQU|MENI|Isolamento viral líquor|character|investigacao
+LAB_LEUCO|MENI|Exame Quimiocitológico Leucócitos|character|investigacao
+LAB_LEUC_N|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_LINFO|MENI|Exame Quimiocitológico Linfócitos|character|investigacao
+LAB_LOCAL|HANT|Se sim, apresentou alguma|character|investigacao
+LAB_L_CEL1|PFAN|Exame complementar 1 Líquor - Nº de Células/mm³|character|investigacao
+LAB_L_CEL2|PFAN|Exame complementar 2 Líquor - Nº de Células/mm³|character|investigacao
+LAB_L_CL1|PFAN|Exame complementar 1 Líquor - Cloreto MG%|character|investigacao
+LAB_L_CL2|PFAN|Exame complementar 2 Líquor - Cloreto MG%|character|investigacao
+LAB_L_C_DE|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_L_GLI1|PFAN|Exame complementar 1 Líquor - Glicose mg%|character|investigacao
+LAB_L_GLI2|PFAN|Exame complementar 2 Líquor- Glicose MG%|character|investigacao
+LAB_L_LIN1|PFAN|Exame complementar 1 Líquor - Linfócitos %|character|investigacao
+LAB_L_LIN2|PFAN|Exame complementar 2 Líquor - Linfócitos %|character|investigacao
+LAB_L_OUT|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_L_PRO1|PFAN|Exame complementar 1 Líquor - Proteínas MG%|character|investigacao
+LAB_L_PRO2|PFAN|Exame complementar 2 Líquor - Proteínas MG%|character|investigacao
+LAB_L_S_DE|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_MACRO|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_MATE_N|DIFT|Material Coletado|character|investigacao
+LAB_MEDULA|PFAN|Coletado material Anatomopatológi- co ? Médula|character|investigacao
+LAB_METODO|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_MET_D|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_MICRO|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_MICRON|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_MICR_1|LEPT|Resultado MICRO aglutinação 1ª amostra|character|investigacao
+LAB_MICR_2|LEPT|Resultado MICRO aglutinação 2ª amostra|character|investigacao
+LAB_MONO|MENI|Exame Quimiocitológico Monócitos|character|investigacao
+LAB_NEUTRO|MENI|Exame Quimiocitológico Neutrófilos|character|investigacao
+LAB_OUTRO|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_OUT_D|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_OUT_E|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_PARASI|LTAN|Parasitológico Direto|character|investigacao
+LAB_PARTO|SIFC|Teste não treponêmico no parto/cureta gem|character|investigacao
+LAB_PCESCA|MENI|PCR escarro|character|investigacao
+LAB_PCLESA|MENI|PCR lesão petequial|character|investigacao
+LAB_PCLIQU|MENI|PCR líquor|character|investigacao
+LAB_PCR_1|AIDC HIVC|Evidência laboratorial de infecção pelo HIV (1º teste de detecção de ácido nucléico)|character|investigacao
+LAB_PCR_2|AIDC HIVC|Evidência laboratorial (2º teste ac. nucleico)|character|investigacao
+LAB_PCR_3|AIDC HIVC|Evidência laboratorial de infecção pelo HIV (3º teste de detecção de ácido nucléico)|character|investigacao
+LAB_PCSANG|MENI|PCR Sangue/soro|character|investigacao
+LAB_PLAQUE|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_POTASS|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_PROD1|ROTA|Laboratório produtor 1ª dose|character|investigacao
+LAB_PROD2|ROTA|Laboratório produtor 2ª dose|character|investigacao
+LAB_PROT|MENI|Exame Quimiocitológico Proteínas|character|investigacao
+LAB_PROVAS|DIFT|Provas de Toxigenicidade|character|investigacao
+LAB_PUNCAO|MENI|Punção Lombar|character|investigacao
+LAB_Q_F|PFAN|Quantidade|character|investigacao
+LAB_RADIOL|HANT|Realizou radiografia do Tórax|character|investigacao
+LAB_REALIZ|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_RESULT|PFAN|Resultado|character|investigacao
+LAB_RES_B|HANT|Resultado B Leucócitos|character|investigacao
+LAB_RES_F1|PFAN|Resultado: Resultado F1|character|investigacao
+LAB_RES_F2|PFAN|Resultado F2|character|investigacao
+LAB_RES_F3|PFAN|Resultado F3|character|investigacao
+LAB_RTPCR|HANT|Resultado RT-PCR|character|investigacao
+LAB_R_1|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_R_2|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_SORO|ANTR|Laboratório produtor do soro anti-rábico|character|investigacao
+LAB_SOROAG|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_SOR_DE|ANTR|Laboratório produtor do soro anti - rábico Outros (especificar)|character|investigacao
+LAB_S_1|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_S_2|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_S_3|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_S_4|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_S_5|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_TGO|HANT LEPT|Resultado A TGO|character|investigacao
+LAB_TGO_D|HANT|Especifique TGO|character|investigacao
+LAB_TGP|HANT LEPT|Resultado A TGP|character|investigacao
+LAB_TGP_D|HANT|Especifique TGP|character|investigacao
+LAB_TITU_2|SIFC|Resultado teste não treponêmi co no parto/cure tagem - Título|character|investigacao
+LAB_TRIAGE|AIDA AIDC HIVA HIVC|Evidência laboratorial de infecção pelo HIV (Teste de triagem)|character|investigacao
+LAB_TROMBO|HANT|Resultado A Trombocitopenia|character|investigacao
+LAB_UF|LEPT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+LAB_UREIA|HANT LEPT|Resultado A Aumento de Uréia e Creatinina|character|investigacao
+LAB_VACINA|ANTR|Laboratório produtor (Vacina)|character|investigacao
+LAB_VAC_DE|ANTR|Laboratório produtor da vacina Outro (especificar)|character|investigacao
+LACO|CHIK DENG|Sinais clínicos (Prova do laço)|character|investigacao
+LACO_N|CHIK DENG|Prova do laço|character|investigacao
+LAMBEDURA|RAIV|Tipo de exposição ao vírus rábico Lambedura|character|investigacao
+LAVOURA|IEXO|Se agrotóxico de uso agrícola, qual a cultura / lavoura|character|investigacao
+LEITE|ROTA|Aleitamento Materno|character|investigacao
+LESAO|DERM|Localização da lesão (parte do corpo atingida)|character|investigacao
+LESAO_CORP|VIOL|Part corpo atingida|character|investigacao
+LESAO_DES|DERM|Localização da lesão (parte do corpo atingida) Se Outro Especificar|character|investigacao
+LESAO_ESPE|VIOL|Sem descrição oficial|character|investigacao
+LESAO_NAT|VIOL|Lesão Cabeça/face|character|investigacao
+LESOES|SIFC|Presença de sinais e sintomas Lesões cutâneas|character|investigacao
+LES_AUTOP|VIOL|A lesão foi autoprovocada?|character|investigacao
+LEUCOPENIA|CHIK DENG|Sinais clínicos (Leucopenia)|character|investigacao
+LIMITA_MOV|LERD|Sinais e Sintomas Limitação de movimentos|character|investigacao
+LINFADENO|FMAC|Sinais e sintomas Linfadenopatia|character|investigacao
+LOCAL_ACID|ACGR|Local onde ocorreu o acidente|character|investigacao
+LOCAL_ESPE|VIOL|Local de ocorrência - Outro (especificar)|character|investigacao
+LOCAL_OCOR|VIOL|Local de ocorrência|character|investigacao
+LOCA_MID_N|PFAN|Localização MID|character|investigacao
+LOCA_MIE_N|PFAN|Localização MIE|character|investigacao
+LOCA_MSD_N|PFAN|Localização MSD|character|investigacao
+LOCA_MSE_N|PFAN|Localização MSE|character|investigacao
+LOC_EXPO|IEXO|Local de ocorrência da exposição|character|investigacao
+LOC_EXP_DE|IEXO|Local de ocorrência da exposição (outro) especificar|character|investigacao
+LOC_INF|MALA|Localidade provável de infecção|character|investigacao
+LOTE1|ROTA|Lote da vacina 1ª dose|character|investigacao
+LOTE2|ROTA|Lote da vacina 2ª dose|character|investigacao
+LOTE_VAC|ANTR|Número do lote|character|investigacao
+LUVA|ACBI|Uso de EPI (aceita mais de uma opção) LUVA|character|investigacao
+MAECHAGA|CHAG|Menor ou igual a 9 meses de idade: Mãe com infecção chagásica|character|investigacao
+MAIS_6HS|LERD|O paciente está exposto em seu local de trabalho à Jornada de trabalho de mais de 6 horas|character|investigacao
+MAIS_TRAB|ACGR|Houve Outros Trabalhadores Atingidos?|character|investigacao
+MANIFESTA|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+MANIPULA|CHAG|Manipulação de Material com T. Cruzi|character|investigacao
+MANI_HEMOR|CHIK DENG|Manifestações hemorrágicas|character|investigacao
+MAOS_N|RAIV|Localização Mãos|character|investigacao
+MASCARA|ACBI|Uso de EPI (aceita mais de uma opção) Máscara|character|investigacao
+MATBIOLOGI|HEPA|O paciente foi submetido ou exposto à: Acidente com Material Biológico|character|investigacao
+MATERIAL|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+MAT_ORG|ACBI|Material orgânico|character|investigacao
+MAT_ORG_DE|ACBI|Outro material orgânico especificar|character|investigacao
+MAX_INC|SDTA|Período de|character|investigacao
+MAX_ST_INC|SDTA|Período de Incubação Máximo (em horas ou dias) - Horas/Dias|character|investigacao
+MCLI_LOCAL|ANIM|Manifestações locais|character|investigacao
+MCLI_SIST|ANIM|Manifestações sistêmicas|character|investigacao
+MEDICA|PAIR|Exposição Concomitante a Ruído e Medicamentos Ototóxicos|character|investigacao
+MEDICAMENT|HEPA|O paciente foi submetido ou exposto à: Medicamentos injetáveis|character|investigacao
+MEDICAMENT|ROTA|Uso de medicamento antes da coleta|character|investigacao
+MED_BLOQUE|COQU|Medidas de Prevenção/ Controle|character|investigacao
+MED_CASO_S|COQU DIFT|Quantos casos secundários foram confirmados entre os comunicantes|character|investigacao
+MED_CONTR|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+MED_DT_EVO|MENI|Data da Evolução|date|investigacao
+MED_DT_QUI|MENI|Se sim, data|date|investigacao
+MED_IDEN_C|COQU DIFT|Realizada Identificação Dos Comunicantes Íntimos|character|investigacao
+MED_MATERI|DIFT|Realizada Coleta de Material dos Comunicantes|character|investigacao
+MED_NUCOMU|MENI|Número de Comunicantes|integer|investigacao
+MED_OUTRO|CHAG|Ocorreu ou Medidas Tomadas Outros|character|investigacao
+MED_PREVEN|DIFT|Medidas de Prevenção/ Controle|character|investigacao
+MED_QUAN_C|COQU DIFT|Se Sim, Quantos?|integer|investigacao
+MED_QUAN_M|DIFT|Se Sim, Em Quantos?|integer|investigacao
+MED_QUAN_P|DIFT|Quantos portadores foram Identificados entre os comunicantes?|integer|investigacao
+MED_QUIMIO|MENI|Realizada Quimioprofilaxia dos Comunicantes|character|investigacao
+MEFLOQ|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+MENINGO|SRC|Sinais Menores: Grupo II - Meningoencefalite|character|investigacao
+MENINGOE|CHAG|Sinais e sintomas SINAIS DE meningoencefalite|character|investigacao
+MENOR_5ANO|EXAN|Menor de 5 anos|character|investigacao
+MENOS_MOV|LERD|Sinais e Sintomas Diminuição do movimento|character|investigacao
+MENTAL|DERM LERD PAIR|Agravos associados transtorno mental|character|investigacao
+METAL|PAIR|Exposição Concomitante a Ruído e Metais pesados|character|investigacao
+METAL|PNEU|Agentes de Exposição metais duros (cobalto,titânio, tungestênio)|character|investigacao
+METRO|CHIK DENG|Metrorragia|character|investigacao
+MIALGIA|CHIK DENG|Sinais clínicos (Mialgia)|character|investigacao
+MIALGIA|FMAC|Sinais e Sintomas Mialgia|character|investigacao
+MICRO1_S1|LEPT|Micro 1ª Amostra 1º Sorovar|character|investigacao
+MICRO1_S_2|LEPT|Micro 1ª Amostra 2º Sorovar|character|investigacao
+MICRO1_T_1|LEPT|Micro 1ª Amostra título|character|investigacao
+MICRO1_T_2|LEPT|Micro 1ª Amostra título|character|investigacao
+MICRO2_S1|LEPT|Resultado 2ª Amostra 1º Sorovar|character|investigacao
+MICRO2_S_2|LEPT|Resultado 2ª Amostra 2º Sorovar|character|investigacao
+MICRO2_T_1|LEPT|Micro 2ª Amostra título|character|investigacao
+MICRO2_T_2|LEPT|Micro 2ª Amostra título|character|investigacao
+MICROCEFA|SRC|Sinais Menores: Grupo II - Microcefalia|character|investigacao
+MICRO_HEMA|CHAG|EXAMES realizados Parasitológico Direto Strout/Microhematócrito/ QBC|character|investigacao
+MINTERNA|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+MIN_ACID|ACGR|Minutos do Acidente|character|investigacao
+MIN_JOR|ACGR|Minutos após início da jornada|character|investigacao
+MIOCARDI|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+MOAGEM_N|HANT|Nas últimas 8 semanas (60 dias antes do inicio dos sintomas) desenvolveu e/ ou expôs-se atividades ligada a : Moagem e/ou Armazenamento de grãos, arrumou ou moveu fardos de lenha, capim, ou outros semelhantes|character|investigacao
+MODODETECT|HANS|Modo de detecção de caso novo|character|investigacao
+MODOENTR|HANS|Modo de entrada|character|investigacao
+MORDEDURA|RAIV|Tipo de exposição ao vírus rábico Mordedura|character|investigacao
+MPU|VIOL|Encaminhamento|character|investigacao
+MTRANSFU|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+MUCOSA|ACBI|Tipo de exposição Mucosa (oral / ocular)|character|investigacao
+MUCOSA|RAIV|Localização Mucosa|character|investigacao
+MUDA_TRAB|DERM LERD MENT PAIR PNEU|Conduta geral Adoção de mudança na organização de trabalho|character|investigacao
+MUNICIPIO|CHIK DENG|Municipio Do Hospital|character|investigacao
+MUNICIPIO|FTIF RAIV|Município do hospital|character|investigacao
+MUNIRESAT|HANS|Município de residência atual (*)|character|investigacao
+MUN_1|CHAG|Deslocamento Município 1|character|investigacao
+MUN_2|CHAG|Deslocamento Município 2|character|investigacao
+MUN_3|CHAG|Deslocamento Município 3|character|investigacao
+MUN_ACID|ACGR|Município de ocorrência do acidente|character|investigacao
+MUN_ATENDE|ACGR|Município do Atendimento|character|investigacao
+MUN_DES1|COLE FTIF LTAN|Mun 1º Desloc. AC|character|investigacao
+MUN_DES1|EXAN|Informações complementares e observações Município deslocamento 1|character|investigacao
+MUN_DES2|COLE FTIF LTAN|Mun 2º Desloc. AC|character|investigacao
+MUN_DES2|EXAN|Informações complementares e observações Município deslocamento 2|character|investigacao
+MUN_DES3|COLE FTIF LTAN|Mun 3º Desloc. AC|character|investigacao
+MUN_DES3|EXAN|Informações complementares e observações Município deslocamento 3|character|investigacao
+MUN_EMP|ACBI ACGR CANC DERM LERD MENT PAIR PNEU|Município|character|investigacao
+MUN_EMP|IEXO|Município do estabelecimento|character|investigacao
+MUN_HOSP|BOTU|Município do Hospital|character|investigacao
+MUN_HOSP|IEXO|Município de hospitalização|character|investigacao
+MUN_ING|BOTU|Município onde ingeriu o alimento suspeito|character|investigacao
+MUN_PRE_NA|SIFC|Município do Local da realização do Pré-Natal|character|investigacao
+MUN_TRANSF|TUBE|Município de Transferência (destino do paciente)|character|investigacao
+MUSCULAR|LERD|Sinais e Sintomas Diminuição de força muscular|character|investigacao
+NAO_IONIZA|CANC|Houve exposição: Radia. não ionizantes|character|investigacao
+NAUSEA|CHIK DENG|Sinais clínicos (Náusea)|character|investigacao
+NAUSEA|FMAC|Sinais e sintomas Náusea/vômito|character|investigacao
+NAUSEAS|DENG FTIF|Sinais e sintomas Náuseas|character|investigacao
+NECROSE|FMAC|Sinais e Sintomas Necrose de extremidades|character|investigacao
+NENHUM|DERM LERD MENT PAIR PNEU|Conduta geral nenhum|character|investigacao
+NEOPLASICO|CANC|Exposição no trabalho: Antineoplásicos|character|investigacao
+NERVOSAFET|HANS|Nº de nervos afetados|integer|investigacao
+NIQUEL|CANC|Exposição no trabalho: Composto de Níquel|character|investigacao
+NM_ANTIBIO|COLE|Caso afirmativo, qual|character|investigacao
+NM_MUNIC_H|COLE|Município do hospital|character|investigacao
+NM_MUNIC_H|TETA|Município de hospitalização|character|investigacao
+NM_MUN_HOS|EXAN|UF Internação|character|investigacao
+NM_OUT_COM|COQU|Outras Complicações (Especificar)|character|investigacao
+NM_OUT_SIN|COQU|Outros Sinais e Sintomas (Especificar)|character|investigacao
+NM_OUT_SIN|TETN|Se outros, especificar|character|investigacao
+NM_SIN_OUT|TETA|Manifestações clínicas Outros (Especificar)|character|investigacao
+NOCOLINF|ESQU|Nome da coleção hídrica (nota 2)|character|investigacao
+NOME_BACT|ROTA|Se sim, qual bactéria|character|investigacao
+NOME_PARAS|ROTA|Se sim, qual parasita|character|investigacao
+NOME_VIRUS|ROTA|Se sim, qual|character|investigacao
+NOPROPIN|ESQU|Nome da propriedade (se área rural)|character|investigacao
+NO_ATENOUT|TETN|Parto atendido por Se Outro, especificar|character|investigacao
+NO_COBOUTR|TETN|Local de residência coberto pelo: Se Outros especificar|character|investigacao
+NO_OUPARTO|TETN|Local de ocorrência do parto Se outro, especificar|character|investigacao
+NO_OUTRAS|TETN|Medidas adotadas Se Outras, especificar|character|investigacao
+NU10_19_N|SDTA|Número de Doentes por Faixa Etária e Sexo Feminino 10 a 19 Número|integer|investigacao
+NU1_4_F_NU|SDTA|Número de Doentes por Faixa Etária e Sexo Feminino 1 a 4 Número|integer|investigacao
+NU5_9_F_NU|SDTA|Número de Doentes por Faixa Etária e Sexo Feminino 5 (Nº Fem. 5-9)|integer|investigacao
+NUATEND|BOTU|Nº total de atendimentos até a suspeição clínica|integer|investigacao
+NUCONSOME|BOTU|Número de pessoas (comensais) que consumiram o alimento suspeito|integer|investigacao
+NUM_CON_N|TETN|Número de consultas de pré-natal|character|investigacao
+NUM_DOSES|RAIV|Número de doses aplicadas: Número doses|integer|investigacao
+NUM_ENVOLV|VIOL|Núm Envolvidos|character|investigacao
+NUTEMPO|ACBI ACGR CANC DERM LERD MENT PAIR PNEU|Tempo de trabalho na ocupação: Tempo Trab. Ocupação|character|investigacao
+NUTEMPO|IEXO|Tempo decorrido entre a exposição e o atendimento (numero / tempo)|character|investigacao
+NUTEMPORIS|CANC DERM LERD MENT PAIR PNEU|Tempo de exposição ao agente de risco: Tempo exposição|character|investigacao
+NU_10_19|SDTA|Número de Doentes por Faixa Etária e Sexo Total 10 a 19 Número|integer|investigacao
+NU_10_19IG|SDTA|Número de Doentes por Faixa Etária e Sexo Ignorado10 a 19|integer|investigacao
+NU_10_19_M|SDTA|Número de Doentes por Faixa Etária e Sexo Masculino 10 a 19 Número|integer|investigacao
+NU_1_4_IGN|SDTA|Número de Doentes por Faixa Etária e Sexo Ignorado 1 a 4|integer|investigacao
+NU_1_4_NU|SDTA|Número de Doentes por Faixa Etária e Sexo Masculino 1 a 4 Número|integer|investigacao
+NU_1_4_TOT|SDTA|Número de Doentes por Faixa Etária e Sexo Total 1 a 4 Número|integer|investigacao
+NU_1_F_NU|SDTA|Número de Doentes por Faixa Etária e Sexo Feminino < 1 Número|integer|investigacao
+NU_1_IGN|SDTA|Nº Ign. < 1|integer|investigacao
+NU_1_M_NU|SDTA|Número de Doentes por Faixa Etária e Sexo Masculino < 1 Número|integer|investigacao
+NU_1_TOT_N|SDTA|Número de Doentes por Faixa Etária e Sexo Total <1 Número|integer|investigacao
+NU_20_49|SDTA|Número de Doentes por Faixa Etária e Sexo Total 20 a 49 Número|integer|investigacao
+NU_20_49IG|SDTA|Número de Doentes por Faixa Etária e Sexo Ignorado 20 a 49|integer|investigacao
+NU_20_49_F|SDTA|Número de Doentes por Faixa Etária e Sexo Feminino 20 a 49 Número|integer|investigacao
+NU_20_49_N|SDTA|Número de Doentes por Faixa Etária e Sexo Masculino 20 a 49 Número|integer|investigacao
+NU_50_F_NU|SDTA|Número de Doentes por Faixa Etária e Sexo Feminino 50 e + Número|integer|investigacao
+NU_50_IGN|SDTA|Número de Doentes por Faixa Etária e Sexo Ignorado 50 e +|integer|investigacao
+NU_50_M_NU|SDTA|Nº Masc. 50 e +|integer|investigacao
+NU_50_TOT|SDTA|Número de Doentes por Faixa Etária e Sexo Total 50|integer|investigacao
+NU_5_9_IGN|SDTA|Número de Doentes por Faixa Etária e Sexo Ignorado 5 a 9|integer|investigacao
+NU_5_9_NU|SDTA|Número de Doentes por Faixa Etária e Sexo Masculino 5 a 9 Número|integer|investigacao
+NU_5_9_TOT|SDTA|Número de Doentes por Faixa Etária e Sexo Total 5 a 9 Número|integer|investigacao
+NU_ABDOM_N|SDTA|Sinais e sintomas Doentes Dor Abdominal Número|integer|investigacao
+NU_AFAST|DERM LERD PAIR|Tempo de afastamento do trabalho para tratamento: Tempo afastamento|character|investigacao
+NU_AMPOLAS|ANIM|Se soroterapia sim, especificar, número: Soro antibotr|integer|investigacao
+NU_AMPOL_1|ANIM|Se soroterapia sim, especificar, número de ampolas de soro: anticrotálico (SAC)|integer|investigacao
+NU_AMPOL_3|ANIM|Se soroterapia sim, especificar, número: Soro antilonômico|integer|investigacao
+NU_AMPOL_4|ANIM|Se soroterapia sim, especificar, número de ampolas de soro: antielapídico (SAEL)|integer|investigacao
+NU_AMPOL_6|ANIM|Se soroterapia sim, especificar, número de ampolas de soro: antibrotópico- laquético (SABL)|integer|investigacao
+NU_AMPOL_8|ANIM|Se soroterapia sim, especificar, número de ampolas de soro: antiaracnídico (SAAr)|integer|investigacao
+NU_AMPOL_9|ANIM|Se soroterapia sim, especificar, número de ampolas de soro: antiescorpiônico (SAEsc)|integer|investigacao
+NU_AMPO_5|ANIM|Soro antibot-crot|integer|investigacao
+NU_AMPO_7|ANIM|Soro antiloxos|integer|investigacao
+NU_A_ALIM|SDTA|Se SIM, n° de Amostras: Nº amostras bromat. col|integer|investigacao
+NU_A_CLINI|SDTA|Se SIM, n° de Amostras|integer|investigacao
+NU_A_NUM_1|SDTA|N° de Positivas|integer|investigacao
+NU_A_NUM_2|SDTA|N° de Positivas|integer|investigacao
+NU_A_NUM_3|SDTA|N° de Positivas|integer|investigacao
+NU_CASO|TRAC|Sem descrição oficial|character|investigacao
+NU_CASOEXA|NTRA|Pessoas examinadas|integer|investigacao
+NU_CASOPOS|NTRA|Casos positivos|integer|investigacao
+NU_CEFAL_N|SDTA|Sinais e sintomas Doentes Cefaléia Número|integer|investigacao
+NU_CELULA|BOTU|Exames complementares número de células/mm3|character|investigacao
+NU_CLI_NUM|SDTA|N° de Positivas: Nº amostras clínicas col|integer|investigacao
+NU_COMU_EX|TUBE|Contatos examinados|integer|investigacao
+NU_CONTATO|TUBE|Sem descrição oficial|integer|investigacao
+NU_DIARR_N|SDTA|Sinais e sintomas Doentes Diarréia Número|integer|investigacao
+NU_DOSE|TETA|Doses DPT DT TT|character|investigacao
+NU_ENTR|SDTA|Número de Entrevistados|integer|investigacao
+NU_ENT_DOE|SDTA|Número de Doentes Entrevistados|integer|investigacao
+NU_FEBRE_N|SDTA|Sinais e sintomas Doentes Febre Número|integer|investigacao
+NU_F_TOT|SDTA|Número de Doentes por Faixa Etária e Sexo Total - Total Número|integer|investigacao
+NU_F_TOT_N|SDTA|Número de Doentes por Faixa Etária e Sexo Masculino- Total Número|integer|investigacao
+NU_GESTA|TETN|Número de gestações (incluindo a atual)|character|investigacao
+NU_IGN_NU|SDTA|Número de Doentes por Faixa Etária e Sexo Total Ignorada Número|integer|investigacao
+NU_IGRA_NU|SDTA|Número de Doentes por Faixa Etária e Sexo Masculino Ignorada - Número|integer|investigacao
+NU_IG_F_NU|SDTA|Número de Doentes por Faixa Etária e Sexo Feminino Ignorada- Número|integer|investigacao
+NU_IG_IGN|SDTA|Número de Doentes por Faixa Etária e Sexo Ignorado Ignorada|integer|investigacao
+NU_INCUB_M|SDTA|Período de Incubação Mínimo (em horas ou dias) - Período|character|investigacao
+NU_INC_ME|SDTA|Mediana do Período de Incubação (em horas ou dias) - Período|character|investigacao
+NU_LESOES|HANS|Nº de lesões cutâneas|integer|investigacao
+NU_LOTE|NTRA|Sem descrição oficial|character|investigacao
+NU_LOTE_IA|HANS|Transferência vertical da investigação e do acompanhamento|character|investigacao
+NU_NAUSE_P|SDTA|Sinais e sintomas Doentes Náuseas Número|integer|investigacao
+NU_NEURO_N|SDTA|Sinais e sintomas Doentes Neurológicos Percentual|integer|investigacao
+NU_NUM_2|SDTA|N° de Positivas|integer|investigacao
+NU_NUM_3|SDTA|N° de|integer|investigacao
+NU_OBITO|SDTA|Número de Óbitos|integer|investigacao
+NU_OUTRO_N|SDTA|Sinais e sintomas Doentes Outros Número|integer|investigacao
+NU_PROTEI|BOTU|Exames complementares Proteínas mg%|character|investigacao
+NU_RESU_3|SDTA|Resultado 3 (Outro Achado)|character|investigacao
+NU_SEMA_EP|NTRA|Sem descrição oficial|character|investigacao
+NU_TOT|SDTA|Número Total de Doentes|integer|investigacao
+NU_TOT_HOS|SDTA|Nº Total de Hospitalizados|integer|investigacao
+NU_TOT_IGN|SDTA|Número de Doentes por Faixa Etária e Sexo Ignorado Total|integer|investigacao
+NU_TO_F_NU|SDTA|Número de Doentes por Faixa Etária e Sexo Feminino Total- Número|integer|investigacao
+NU_TRAB|ACGR|Se Sim, Quantos|character|investigacao
+NU_VOMTO_N|SDTA|Sinais e sintomas Doentes Vômitos Número|integer|investigacao
+N_DIAR|ROTA|Sinais e sintomas Diarreia / Número de episódios de diarreia|character|investigacao
+N_VOMITO|ROTA|Sinais e sintomas Vômito / Número de episódios de vômito|character|investigacao
+OBSERVACAO|ANTR|Passível observação|character|investigacao
+OCULOS|ACBI|Uso de EPI (aceita mais de uma opção) Óculos|character|investigacao
+OCUPACIO|HEPA|Contato com paciente portador de VHB ou VHC: ocupacional|character|investigacao
+OLEOS|CANC|Exposição no trabalho: Óleos Minerais|character|investigacao
+OLIGURIA|FMAC|Sinais e Sintomas Oligúria/Anúria|character|investigacao
+ORAL|CHAG|Possibilidade de transmissão por via oral|character|investigacao
+ORIENT_SEX|VIOL|Orientação sexual|character|investigacao
+ORIGEM|AIDA AIDC|Sistema de origem dos dados|character|investigacao
+OSSEA|SRC|Sinais Menores: Grupo II - Alterações Ósseas|character|investigacao
+OUTRAS|HEPA|O paciente foi submetido ou exposto à: Outras|character|investigacao
+OUTRAS|LEIV TUBE|Drog OUTRAS|character|investigacao
+OUTRAS_DES|TUBE|Sem descrição oficial|character|investigacao
+OUTRA_ATIV|HANT|Nas últimas 8 semanas (60 dias antes do inicio dos sintomas) desenvolveu e/ ou expôs-se atividades ligada a : Outras atividades/ exposições|character|investigacao
+OUTRA_DST|HEPA|Agravos associados: Outras DSTs|character|investigacao
+OUTRO|CHAG|EXAMES realizados Outro|character|investigacao
+OUTRO|LEIV|Diagnóstico Imunológico Outro|character|investigacao
+OUTRO|RAIV|Principais sinais/ sintomas Outro (s)|character|investigacao
+OUTROANI|FMAC|Teve contato com animais? Outros|character|investigacao
+OUTROS|DENG FMAC LEIV|Sinais e Sintomas Outros|character|investigacao
+OUTROS|ESQU|Outros|character|investigacao
+OUTROS_DES|PFAN|Sinais e sintomas outros Especificar|character|investigacao
+OUTROS_ESP|LEIV|Sinais e Sintomas Outros (especificação)|character|investigacao
+OUTROS_M|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+OUTROS_M_D|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+OUTRO_ARV|ACBI|Conduta no momento do acidente Outro esquema de ARV|character|investigacao
+OUTRO_DES|ANTR|Espécie do animal agressor Outro (Especificar)|character|investigacao
+OUTRO_DES|CHAG|Ocorreu ou Medidas Tomadas Outros, especifique|character|investigacao
+OUTRO_DES|RAIV|Principais sinais/ sintomas Se Outro (s) especificar|character|investigacao
+OUTRO_DOE|PNEU|Agravos associados Outros|character|investigacao
+OUTRO_ESP|CHAG FMAC|Sinais e Sintomas Outros Especificar|character|investigacao
+OUTRO_EX|ESQU|Outros exames, especificar|character|investigacao
+OUTRO_EXP|ACBI|Tipo de exposição Outro|character|investigacao
+OUTRO_EXP|CANC|Exposição no trabalho: Outros|character|investigacao
+OUTRO_S|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+OUTRO_SIN|CHAG|Sinais e sintomas OUTROS|character|investigacao
+OUTRO_SIN|LERD|Sinais e Sintomas Outro|character|investigacao
+OUTRO_SIN|PAIR|Sintomas Outros|character|investigacao
+OUTRO_S_D|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+OUTR_ATI_D|HANT|Nas últimas 8 semanas (60 dias antes do inicio dos sintomas) desenvolveu e/ ou expôs-se atividades ligada a : Outras atividades/ exposições (outros animais ou suas instalações / outros casos humanos de hantavírus ou outras), se Outras especificar|character|investigacao
+OUTR_D1|FTIF|Outro exame Resultado Especificar|character|investigacao
+OUTR_D2|FTIF|Outro exame Resultado Especificar|character|investigacao
+OUTR_D3|FTIF|Outro exame Resultado Especificar|character|investigacao
+OUTR_R1|FTIF|Outro exame Resultado: O.exame 1ª coleta|character|investigacao
+OUTR_R2|FTIF|Outro exame Resultado: O.exame 2ª coleta|character|investigacao
+OUTR_R3|FTIF|Outro exame Resultado: O.exame 3ª coleta|character|investigacao
+OUT_AGENTE|IEXO|Grupo do agente tóxico / classificação geral Outro (especificar)|character|investigacao
+OUT_AGRAVO|DERM LERD PAIR|Agravos associados Outras|character|investigacao
+OUT_ARV_ES|ACBI|Conduta no momento do acidente Especifique|character|investigacao
+OUT_CONTAT|COQU|Se Outro Contato, Especificar|character|investigacao
+OUT_DOE_DE|PNEU|Agravos associados se Outros especificar|character|investigacao
+OUT_EXAME|PNEU|Confirmação Diagnóstica Outro|character|investigacao
+OUT_EXP_DE|ACBI|Tipo de exposição Outro (especificar)|character|investigacao
+OUT_EXP_DE|CANC|Exposição no trabalho: Outros (especificar)|character|investigacao
+OUT_MEDIC|ROTA|Se sim, qual?|character|investigacao
+OUT_VEZES|VIOL|Ocorreu outras vezes?|character|investigacao
+OUT_VINCUL|COLE|Se outros especificar|character|investigacao
+OUT_VIRUS|ROTA|Outros vírus identificados na amostra|character|investigacao
+PAIS_EXP|IEXO|País (se estabelecimento fora do Brasil)|character|investigacao
+PALIDEZ|LEIV|Sinais e Sintomas Palidez|character|investigacao
+PALQ_MAIOR|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+PARALISIA|RAIV|Principais sinais/ sintomas Paralisia|character|investigacao
+PARASITA|ROTA|Parasita identificado na amostra|character|investigacao
+PARASITO|CHAG|Data do encontro dos vestígios|date|investigacao
+PARESTESI|RAIV|Principais sinais/ sintomas Parestesia|character|investigacao
+PART_CORP1|ACGR|Partes do corpo atingida 1|character|investigacao
+PART_CORP2|ACGR|Partes do Corpo Atingida 2|character|investigacao
+PART_CORP3|ACGR|Partes do Corpo Atingida 3|character|investigacao
+PAR_ANTIDU|HIVG|Fez uso de profilaxia anti- retroviral durante o parto|character|investigacao
+PAR_DT_PAR|HIVG|Data do parto|date|investigacao
+PAR_EVOLUC|HIVG|Evolução da gravidez|character|investigacao
+PAR_INICPR|HIVG|Início da profilaxia com anti-retroviral na criança (horas)|character|investigacao
+PAR_TIPO|HIVG|Tipo do parto|character|investigacao
+PAR_UFPART|HIVG|UF do local do parto|character|investigacao
+PA_DES1|COLE FTIF LTAN|PAIS 1º Desloc|character|investigacao
+PA_DES1|EXAN|Informações complementares e observações País deslocamento 1|character|investigacao
+PA_DES2|COLE FTIF LTAN|PAIS 2º Desloc|character|investigacao
+PA_DES2|EXAN|Informações complementares e observações País deslocamento 2|character|investigacao
+PA_DES3|COLE FTIF LTAN|PAIS 3º Desloc|character|investigacao
+PA_DES3|EXAN|Informações complementares e observações País deslocamento|character|investigacao
+PCRUZ|MALA|Parasitemia em cruzes|character|investigacao
+PELE_INTEG|ACBI|Tipo de exposição Pele (integra)|character|investigacao
+PELE_NAO_I|ACBI|Tipo de exposição Pele (Não íntegra)|character|investigacao
+PEN_ANAL|VIOL|Penetração Anal|character|investigacao
+PEN_ORAL|VIOL|Penetração Oral|character|investigacao
+PEN_VAGINA|VIOL|Penetração Vaginal|character|investigacao
+PERCUTANEA|ACBI|Tipo de exposição Percutânea|character|investigacao
+PERFURA|FTIF|Complicações Perfurações intestinais|character|investigacao
+PERICARDI|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+PERIODO|SRC|Período da gestação em que foi acometida/exposta|character|investigacao
+PES|RAIV|Localização Pés|character|investigacao
+PESCOU_N|HANT|Nas últimas 8 semanas (60 dias antes do inicio dos sintomas) desenvolveu e/ ou expôs-se atividades ligada a: Pescou, caçou ou participou de atividades de eco turismo ou similares|character|investigacao
+PESO|LEIV|Peso|character|investigacao
+PESO|SRC|Peso ao nascer (em gramas)|character|investigacao
+PETEQUIAS|CHIK DENG FMAC|Sinais e Sintomas Petéquias|character|investigacao
+PETEQUIA_N|CHIK DENG|Sin.clín:Petéquias|character|investigacao
+PIRAZINAMI|TUBE|Drog pirazinam|character|investigacao
+PLAQ_MENOR|CHIK DENG|Menor contagem de plaquetas|character|investigacao
+PLASMATICO|CHIK DENG|Extravasamento plasmático|character|investigacao
+PLEURAL|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+PMALARIA|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+PMM|MALA|Parasitos por mm³|character|investigacao
+POEIRAS|PNEU|A exposição a poeiras e minerais ocorreu em um ou mais vínculos distintos da empresa|character|investigacao
+POE_ABRASI|PNEU|Agentes de Exposição Poeiras de abrasivos|character|investigacao
+POE_MISTA|PNEU|Agentes de Exposição Poeira mista (silicato, talco)|character|investigacao
+POE_ORGANI|PNEU|Agentes de Exposição Poeiras orgânicas|character|investigacao
+POLIADENO|CHAG|Sinais e sintomas poliadenopatia|character|investigacao
+POP_IMIG|TUBE|Populações Especiais Imigrante|character|investigacao
+POP_LIBER|TUBE|Populações Especiais População privada de liberdade|character|investigacao
+POP_RUA|TUBE|Populações Especiais População em situação de rua|character|investigacao
+POP_SAUDE|TUBE|Populações Especiais Profissional de saúde|character|investigacao
+POS_EXPOS|ANTR|Tem antecedentes de tratamento de soro anti-rábico completo? Pós-exposição|character|investigacao
+PREMIOS|LERD|O paciente está exposto em seu local de trabalho a Prêmios de produção|character|investigacao
+PRESENCA|CHAG|Presença de vestígios de triatomídeos Intra- Domicílio|character|investigacao
+PRE_ANTRET|HIVG|Uso de Anti- retrovirais para profilaxia|character|investigacao
+PRE_DT_RET|HIVG|Data do início do uso de anti- retroviral para profilaxia|date|investigacao
+PRE_EXPOS|ANTR|Tem antecedentes de tratamento anti- rábico? Pré-exposição|character|investigacao
+PRE_MUNIPA|HIVG|Município do local do parto|character|investigacao
+PRE_MUNIRE|HIVG SIFG|Município de realização do Pré- Natal|character|investigacao
+PRE_PRENAT|HIVG|Fez/Faz pré-natal|character|investigacao
+PRE_UFREL|HIVG|UF de realização do Pré-Natal|character|investigacao
+PRE_UFREL|SIFG|Uf|character|investigacao
+PRIMAQ|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+PROC_ABORT|VIOL|Procedimento realizado - Aborto previsto em lei|character|investigacao
+PROC_CONTR|VIOL|Procedimento realizado - Contracepção de emergência|character|investigacao
+PROC_DST|VIOL|Procedimento realizado - Profilaxia DST|character|investigacao
+PROC_HEPB|VIOL|Procedimento realizado - Profilaxia Hepatite B|character|investigacao
+PROC_HIV|VIOL|Procedimento realizado - Profilaxia HIV|character|investigacao
+PROC_SANG|VIOL|Procedimento realizado - Coleta de sangue|character|investigacao
+PROC_SEMEN|VIOL|Procedimento realizado - Coleta de sêmen|character|investigacao
+PROC_VAGIN|VIOL|Procedimento realizado - Coleta de secreção vaginal|character|investigacao
+PROFUNDO|RAIV|Tipo de ferimento - Profundo|character|investigacao
+PROSTACAO|DENG FMAC|Sinais e Sintomas Prostração|character|investigacao
+PROVA_BIOL|RAIV|Diagnóstico laboratorial - Prova|character|investigacao
+PSICO_FARM|MENT|Hábitos Psicofármacos|character|investigacao
+PTRANSFU|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+PULSO|FTIF|Sinais e sintomas Dissociação pulso/temperatura|character|investigacao
+PURPURA|SRC|Sinais Menores: Grupo II - Púrpura|character|investigacao
+PUSUARIO|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+P_ATIVO_1|IEXO|Agente tóxico (princípio ativo) 1|character|investigacao
+P_ATIVO_2|IEXO|Agente tóxico (princípio ativo) 2|character|investigacao
+P_ATIVO_3|IEXO|Agente tóxico (princípio ativo) 3|character|investigacao
+QT_TOTAL_C|SDTA|N° de casos Suspeitos / Expostos até a data de notificação|character|investigacao
+QUANTID|RAIV|Quantidade de soro aplicada|character|investigacao
+QUANTOS|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+QUAN_COMUN|COQU|Se Sim, em Quantos?|integer|investigacao
+QUAN_POSIT|COQU|Em Quantos Comunicantes o Resultado da Cultura Foi Positivo?|integer|investigacao
+QUININO|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+QUININOI|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+QUINOLONA|FTIF|Antibióticos utilizados no tratamento|character|investigacao
+RACA_MAE|AIDC HIVC|Raça/cor da mãe|character|investigacao
+RAIOX|CHAG PNEU|Confirmação Diagnóstica Radiografia de tórax|character|investigacao
+RAIOX_TORA|TUBE|Radiografia do tórax|character|investigacao
+RAI_RESULT|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+REACAO_SOR|ANTR|Evento adverso ao soro anti-rábico|character|investigacao
+REACAO_VAC|ANTR|Evento adverso à vacina|character|investigacao
+RECEMNASC|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+RECEM_NASC|SRC|Recém nascido|character|investigacao
+RECUSA_QUI|ACBI|Conduta no momento do acidente Recusou quimioprofilaxia indicada|character|investigacao
+REDE_EDUCA|VIOL|Encaminhamento - Rede de Educação|character|investigacao
+REDE_SAU|VIOL|Rede da Saúde|character|investigacao
+REFR_AQD_N|PFAN|Reflexos Aquileu D: Rev Aquileu D|character|investigacao
+REFR_AQE_N|PFAN|Reflexos Aquileu: Rev Aquileu E|character|investigacao
+REFR_BID_N|PFAN|Reflexos Bicipital D: Rev Bicipit D|character|investigacao
+REFR_BIE_N|PFAN|Reflexos Bicipital: Rev Bicipit E|character|investigacao
+REFR_PAD_N|PFAN|Reflexos Patelar D: Rev Patelar D|character|investigacao
+REFR_PAE_N|PFAN|Reflexos Patelar: Rev Patelar E|character|investigacao
+REFR_TRD_N|PFAN|Reflexos Tricipital D: Rev Tricipi D|character|investigacao
+REFR_TRE_N|PFAN|Reflexos Tricipital: Rev Tricipi E|character|investigacao
+REGIME|ACGR CANC DERM LERD MENT PAIR PNEU|Regime de tratamento|character|investigacao
+REL_CAT|VIOL|Se sim, foi emitida a comunicação de acidente de trabalho (CAT)|character|investigacao
+REL_CONHEC|VIOL|Relação com a pessoa atendida - Amigos/conhecidos|character|investigacao
+REL_CONJ|VIOL|Relação com a pessoa atendida - Cônjuge|character|investigacao
+REL_CUIDA|VIOL|Relação com a pessoa atendida - cuidador|character|investigacao
+REL_DESCO|VIOL|Relação com a pessoa atendida - Desconhecido|character|investigacao
+REL_ESPEC|VIOL|Relação com a pessoa atendida - Outros (especificar)|character|investigacao
+REL_EXCON|VIOL|Relação com a pessoa atendida - Ex- cônjuge|character|investigacao
+REL_EXNAM|VIOL|Relação com a pessoa atendida - Ex- namorado(a)|character|investigacao
+REL_FILHO|VIOL|Relação com a pessoa atendida - Filho (a)|character|investigacao
+REL_INST|VIOL|Relação com a pessoa atendida - pessoa com relação institucional|character|investigacao
+REL_IRMAO|VIOL|Irmâo(a)|character|investigacao
+REL_MAD|VIOL|Relação com a pessoa atendida - Madrasta|character|investigacao
+REL_MAE|VIOL|Relação com a pessoa atendida - Mãe|character|investigacao
+REL_NAMO|VIOL|Relação com a pessoa atendida - Namorado(a)|character|investigacao
+REL_OUTROS|VIOL|Relação com a pessoa atendida - Outros|character|investigacao
+REL_PAD|VIOL|Relação com a pessoa atendida - Padrasto|character|investigacao
+REL_PAI|VIOL|Relação com a pessoa atendida - Pai|character|investigacao
+REL_PATRAO|VIOL|Relação com a pessoa atendida - patrão/chefe|character|investigacao
+REL_POL|VIOL|Relação com a pessoa atendida - policial/agente da lei|character|investigacao
+REL_PROPRI|VIOL|Relação com a pessoa atendida - Própria pessoa|character|investigacao
+REL_SEXUAL|VIOL|Relações sexuais|character|investigacao
+REL_TRAB|VIOL|Violência relacionada ao trabalho|character|investigacao
+RENAL|CHIK DENG|Doenças pré-existentes (Doença renal crônica)|character|investigacao
+REPETITIVO|LERD|O paciente está exposto em seu local de trabalho à Movimentos repetitivos|character|investigacao
+RESALIM1|BOTU|Resultado Alimento 1|character|investigacao
+RESALIMOUT|BOTU|Resultado Outro|character|investigacao
+RESPIRATO|FMAC|Sinais e Sintomas Alterações Respiratórias|character|investigacao
+RESULT|MALA|Resultado do exame|character|investigacao
+RESUL_HIS|CHAG|Exames|date|investigacao
+RESUL_NS1|CHIK DENG|Exame NS1 Resultado|character|investigacao
+RESUL_OUT|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+RESUL_PCR|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+RESUL_PCR_|CHIK DENG|RT-PCR Resultado|character|investigacao
+RESUL_PRNT|CHIK DENG|Exame PRNT Resultado|character|investigacao
+RESUL_SORO|CHIK DENG|Exame sorológico (IgM) Dengue Resultado|character|investigacao
+RESUL_VIRA|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+RESUL_VI_N|CHIK DENG|Isolamento Viral Resultado|character|investigacao
+RES_CHIKS1|CHIK DENG|Exame sorológico (IgM) Chikungunya Soro 1 Resultado|character|investigacao
+RES_CHIKS2|CHIK DENG|Exame sorológico (IgM) Chikungunya Soro 2 Resultado|character|investigacao
+RES_HBSAG|HEPA|Resultado da Sorologia do Banco de Sangue ou CTA: HBsAg|character|investigacao
+RES_HIST|CHAG|EXAMES realizados Resultado do Histopatológico|character|investigacao
+RES_IMUNO|LEPT|Imunohistoquímica - Resultado|character|investigacao
+RES_ISOL|LEPT|Isolamento - Resultado|character|investigacao
+RES_PCR|LEPT|RT-PCR - Resultado|character|investigacao
+RETAR_PM|SRC|Sinais Menores: Grupo II - Retardo Psico-Motor|character|investigacao
+RETINOPA|SRC|Sinais Maiores: Grupo I- Retinopatia pigmentar|character|investigacao
+RE_ANTIHBC|HEPA|Resultado da Sorologia do Banco de Sangue ou CTA:: Anti-HBc total|character|investigacao
+RE_ANTIHCV|HEPA|Resultado Resultado da Sorologia do Banco de Sangue ou CTA : Anti-HCV|character|investigacao
+RIFAMPICIN|TUBE|Drog rifampicina|character|investigacao
+ROEDOR_N|HANT|Nas últimas 8 semanas (60 dias antes do inicio dos sintomas) desenvolveu e/ ou expôs-se atividades ligada a: Teve contato direto e/ou viu rato vivo ou morto ou suas excretas/vestígios (fezes, urina e/ou cheiro de urina, sangue, saliva, roeduras,pegadas,trilhas, manchas e outros sinais de rato)|character|investigacao
+ROTA_R|ROTA|Rotavirus Amost|character|investigacao
+RUIDO_OUT|PAIR|Exposição Concomitante a Ruído e Outros|character|investigacao
+RUI_OUTDES|PAIR|Exposição Concomitante a Ruído e Outros Se Outros Especificar|character|investigacao
+S1_IGG|DENG SRC|Resultado dos Exames Sorológicos IgG - S1|character|investigacao
+S1_IGM|DENG SRC|Resultado dos Exames Sorológicos - criança IgM S1|character|investigacao
+S1_TIT1|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+S2_IGG|DENG SRC|Resultado dos Exames Sorológicos IgG - S2|character|investigacao
+S2_IGM|DENG SRC|Resultado dos Exames Sorológicos - criança IgM S2|character|investigacao
+S2_TIT1|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+S3_IGG|SRC|Resultado dos Exames Sorológicos IgG - S3|character|investigacao
+S3_IGM|SRC|Resultado dos Exames Sorológicos - criança IgM S3|character|investigacao
+SANG|ROTA|Presença de sangue nas fezes|character|investigacao
+SANGRAM|CHIK DENG|Sangramento gastrointestinal|character|investigacao
+SANGUE|FTIF|Material coletado Sangue|character|investigacao
+SEM_ACID|ACBI ACGR|Sem descrição oficial|character|investigacao
+SEM_QUIMIO|ACBI|Conduta no momento do acidente Sem indicação de quimioprofilaxia|character|investigacao
+SENSIBILI|LERD|Sinais e Sintomas Alteração de sensibilidade|character|investigacao
+SEXUAL|HEPA|Contato com paciente portador de VHB ou VHC: sexual|character|investigacao
+SEX_ASSEDI|VIOL|Se ocorreu violência sexual, qual tipo? - Assedio sexual|character|investigacao
+SEX_ESPEC|VIOL|Se ocorreu violência sexual, qual tipo? - Outro tipo de violência sexual (especificar)|character|investigacao
+SEX_ESTUPR|VIOL|Se ocorreu violência sexual, qual tipo? - Estupro|character|investigacao
+SEX_EXPLO|VIOL|Se ocorreu violência sexual, qual tipo? - Exploração sexual|character|investigacao
+SEX_OUTRO|VIOL|Se ocorreu violência sexual, qual tipo? - Outro|character|investigacao
+SEX_PORNO|VIOL|Se ocorreu violência sexual, qual tipo? - Pornografia infantil|character|investigacao
+SEX_PUDOR|VIOL|Atent. viol pudor|character|investigacao
+SG_UF_2|TUBE|UF de residência atual|character|investigacao
+SG_UF_AT|TUBE|UF Notific. Atual|character|investigacao
+SG_UF_INTE|TETA|UF de hospitalização|character|investigacao
+SG_UF_OCOR|VIOL|UF de ocorrência|character|investigacao
+SILICA|CANC|Exposição no trabalho: Sílica livre, arsênico e seus compostos arsenicais|character|investigacao
+SILICA|PNEU|Agentes de Exposição Sílica|character|investigacao
+SINAIS|CHAG SRC|Sinais e Sintomas|character|investigacao
+SINAIS_ICC|CHAG|Sinais e sintomas SINAIS DE ICC|character|investigacao
+SINTOMATIC|CHAG|Tipo de Tratamento Sintomático|character|investigacao
+SINTO_DES|LERD|Sinais e Sintomas Se Outro especificar|character|investigacao
+SIN_GANG|PEST|Sintomatologia específica ganglionar|character|investigacao
+SIN_OUT|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+SIN_OUTR_E|SIFC|Presença de sinais e sintomas Outro Especificar|character|investigacao
+SIN_PULM|PEST|Sintomatologia específica pulmonar|character|investigacao
+SITUA_12_M|TUBE|Situação 12º Mês|character|investigacao
+SITUA_9_M|TUBE|Situação 9º Mês|character|investigacao
+SITUA_ENCE|TUBE|Situação de encerramento|character|investigacao
+SIT_CONJUG|VIOL|Situação conjugal|character|investigacao
+SIT_TRAB|ACBI ACGR CANC DERM LERD PAIR PNEU|Situação no mercado de trabalho|character|investigacao
+SIT_TRAB|IEXO|Trabalho|character|investigacao
+SIT_TRAB|MENT|Sit. Merc. Trab|character|investigacao
+SOLVENTE|PAIR|Exposição Concomitante a Ruído e Solvente a Base de Tolueno|character|investigacao
+SORO1|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+SORO2|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+SOROTIPO|CHIK DENG|Sorotipo|character|investigacao
+SOUTROS|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+STALIMENTO|BOTU|Suspeita de transmissão alimentar?|character|investigacao
+STANTIBIO|BOTU|Tratamento Antibioticoterapia|character|investigacao
+STANTIBOTU|BOTU|Se recebeu soro antibotulínico, foi após a coleta do material clínico ?|character|investigacao
+STAVALIA|PNEU|Avaliação funcional (prova de função pulmonar)|character|investigacao
+STBOCA|BOTU|Sinais e sintomas Boca seca|character|investigacao
+STBROMATO|BOTU|Presença de toxina botulínica na amostra Bromatológica|character|investigacao
+STBULBAR|BOTU|Exame Neurológico Comprometimento da Musculatura Bulbar|character|investigacao
+STCARDIACA|BOTU|Sinais e sintomas Insuficiência cardíaca|character|investigacao
+STCASEIRA|BOTU|Produção do alimento suspeito Caseira|character|investigacao
+STCEFALEIA|BOTU|Sinais e sintomas Cefaléia|character|investigacao
+STCLINICA|BOTU|Presença de toxina botulínica na amostra - Clínica|character|investigacao
+STCOMA|BOTU|Sinais e sintomas Coma|character|investigacao
+STCOMERCIO|BOTU|Produção do alimento suspeito Industrial/ Comercial|character|investigacao
+STCONSTIPA|BOTU|Sinais e sintomas Constipação|character|investigacao
+STCURA1|ESQU|Resultado da análise de verificação de cura - 1ª amostra|character|investigacao
+STCURA2|ESQU|De verificação de cura - 2ª amostra|character|investigacao
+STCURA3|ESQU|Resultado da análise de verificação de cura - 3ª amostra|character|investigacao
+STDESCENDE|BOTU|Exame Neurológico Fraqueza Descendente|character|investigacao
+STDIARREIA|BOTU|Sinais e sintomas Diarréia|character|investigacao
+STDIPLOPIA|BOTU|Sinais e sintomas Diplopia|character|investigacao
+STDISARTRI|BOTU|Sinais e sintomas Disartria|character|investigacao
+STDISFAGIA|BOTU|Sinais e sintomas Disfagia|character|investigacao
+STDISFONIA|BOTU|Sinais e sintomas Disfonia|character|investigacao
+STDISPNEIA|BOTU|Sinais e sintomas Dispnéia|character|investigacao
+STDOMICILI|BOTU|Local da ingestão Domicílio|character|investigacao
+STELETRO|BOTU|Exames complementares Eletroneuromiografia|character|investigacao
+STESCOLA|BOTU|Local da ingestão Creche/ escola|character|investigacao
+STEXPALIM|BOTU|Exposição ao alimento|character|investigacao
+STFACIAL|BOTU|Exame Neurológico|character|investigacao
+STFEBRE|BOTU|Sinais e sintomas Febre|character|investigacao
+STFERIMENT|BOTU|Sinais e sintomas Ferimento|character|investigacao
+STFESTA|BOTU|Local da ingestão Festa|character|investigacao
+STFEZESMAT|BOTU|Coletou Material ? Material coletado Fezes|character|investigacao
+STFEZESRES|BOTU|Resultado Fezes|character|investigacao
+STFLACIDEZ|BOTU|Sinais e sintomas Flacidez de pescoço|character|investigacao
+STHOSPITAL|BOTU|Ocorreu Hospitalização|character|investigacao
+STMEMINF|BOTU|Exame Neurológico Fraqueza em Membros Inferiores|character|investigacao
+STMEMSUP|BOTU|Exame Neurológico Fraqueza em Membros Superiores|character|investigacao
+STMIDRIASE|BOTU|Exame Neurológico Midríase|character|investigacao
+STNAUSEA|BOTU|Sinais e sintomas Náusea|character|investigacao
+STOFTALMO|BOTU|Exame Neurológico Oftalmoparesia / Oftalmoplegia|character|investigacao
+STOUTROLOC|BOTU|Local da ingestão Outro|character|investigacao
+STOUTROSIN|BOTU|Sinais e sintomas Outros|character|investigacao
+STOUTROTRA|BOTU|Tratamento outros|character|investigacao
+STPARESTES|BOTU|Sinais e sintomas Parestesia|character|investigacao
+STPTOSE|BOTU|Exame Neurológico Ptose Palpebral|character|investigacao
+STRESPIRA|BOTU|Sinais e sintomas Insuficiência respiratória|character|investigacao
+STRESS|LERD|O paciente está exposto em seu local de trabalho à ambiente estressante|character|investigacao
+STRESTAURA|BOTU|Local da ingestão Restaurante/ Bar/ Lanchonete|character|investigacao
+STRESULTA|PNEU|Resultado da avaliação funcional|character|investigacao
+STSENSIVEL|BOTU|Exame Neurológico Alterações de Sensibilidade|character|investigacao
+STSIMETRIC|BOTU|Exame Neurológico Fraqueza Simétrica|character|investigacao
+STSORO|BOTU|Tratamento Soro antibotulínico|character|investigacao
+STSOROMAT|BOTU|Coletou material ? Material coletado Soro|character|investigacao
+STSORORES|BOTU|Resultado Soro|character|investigacao
+STTONTURA|BOTU|Sinais e sintomas Tontura|character|investigacao
+STTRABALHO|BOTU|Local da ingestão Trabalho|character|investigacao
+STVENTILA|BOTU|Tratamento Assistência ventilatória|character|investigacao
+STVISAO|BOTU|Sinais e sintomas Visão turva|character|investigacao
+STVOMITO|BOTU|Sinais e sintomas Vômito|character|investigacao
+ST_ALI1COL|BOTU|Coletou Material ? Alimento 1|character|investigacao
+ST_ALI2COL|BOTU|Coletou Material? Alimento 2|character|investigacao
+ST_ALI2RES|BOTU|Sem descrição oficial|character|investigacao
+ST_ALIMEN|SDTA|Coletadas Amostras de Alimentos|character|investigacao
+ST_A_CLINI|SDTA|Coletadas amostras Clínicas|character|investigacao
+ST_F_OUTRO|SDTA|Fatores Causais Outros|character|investigacao
+ST_IMPRO|SDTA|Fatores Causais Matéria - prima Imprópria|character|investigacao
+ST_IMPRO_|SDTA|Sem descrição oficial|character|investigacao
+ST_INAD|SDTA|Fatores Causais Conservação Inadequada|character|investigacao
+ST_INCUB_M|SDTA|Período de Incubação Mínimo (em horas ou dias) - Horas/Dias|character|investigacao
+ST_INC_ME|SDTA|Mediana do Período de Incubação (em horas ou dias) - Horas/Dias|character|investigacao
+ST_MANIP|SDTA|Fatores Causais Manipulação / Preparação Inadequada|character|investigacao
+SUDORESE|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+SUGE_VINCU|FTIF|Vínculo|character|investigacao
+SULFA|FTIF|Antibióticos utilizados no tratamento Sulfametaxazol+Trimetropina|character|investigacao
+SUPERFICIA|RAIV|Tipo de ferimento - Superficial|character|investigacao
+SUPERIORES|RAIV|Localização Membros Superiores|character|investigacao
+SURTO|ROTA|Diarreia por Rotavírus/ Surto|character|investigacao
+SUSPEITOS|CHAG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+TAREFAS|LERD|Limitação e incapacidade para o exercício de tarefas|character|investigacao
+TATU_PIER|HEPA|O paciente foi submetido ou exposto à: Tatuagem/ Piercing|character|investigacao
+TECIDOS|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+TECNICA|DENG|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+TEMPO|CHAG|Tempo de Tratamento|character|investigacao
+TEMPO_FUMA|CANC MENT PNEU|Tempo de exposição ao tabaco: Tempo fumo|character|investigacao
+TERCEIRIZA|ACBI ACGR CANC DERM LERD MENT PNEU|O empregador é empresa Terceirizada|character|investigacao
+TERCEIRIZA|PAIR|O empregador é empresa|character|investigacao
+TESTE_TUBE|TUBE|Teste Tuberculin|character|investigacao
+TEST_MOLEC|TUBE|Teste rápido TB|character|investigacao
+TEST_SENSI|TUBE|Teste sensibilidade|character|investigacao
+TETRAC|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+TIFICA|FTIF|Sinais e sintomas Roséola tífica|character|investigacao
+TIPO_ACID|ACBI|Circunstância do Acidentado|character|investigacao
+TIPO_ACID|ACGR|Tipo de Acidente|character|investigacao
+TIPO_INVES|AIDC HIVC|Tipo de investigação|character|investigacao
+TIPO_LEITE|ROTA|Tipo de Leite|character|investigacao
+TIP_DIARRE|COLE|Característica da Diarréia|character|investigacao
+TIP_SORO|ANTR|Quantidade de soro aplicada por tipo|character|investigacao
+TIREOIDITE|PNEU|Agravos associados Tireoidite|character|investigacao
+TIT_IGG_S1|CHAG|EXAMES realizados Resultado da Imunofluorescência Indireta - IFI Título IgG S1|character|investigacao
+TIT_IGG_S1|FMAC|Resultados sorologia S1 IgG títulos|character|investigacao
+TIT_IGG_S2|CHAG|EXAMES realizados Resultado da Imunofluorescência Indireta - IFI Título IgG S2|character|investigacao
+TIT_IGG_S2|FMAC|Resultados sorologia IGG S2 títulos|character|investigacao
+TIT_IGM_S1|CHAG|EXAMES realizados Resultado da Imunofluorescência Indireta - IFI Título IgM S1|character|investigacao
+TIT_IGM_S1|FMAC|Resultados sorologia S1 IGM títulos|character|investigacao
+TIT_IGM_S2|CHAG|EXAMES realizados Resultado da Imunofluorescência Indireta - IFI Título IgM Laboratório produtor do soro anti- rábico S2|character|investigacao
+TIT_IGM_S2|FMAC|Resultados sorologia IgM S2 títulos|character|investigacao
+TOMOGRAFIA|PNEU|Confirmação Diagnóstica Tomografia de tórax de alta resolução|character|investigacao
+TONR_CER_N|PFAN|Tônus Muscular Musculatura Cervical|character|investigacao
+TONR_FAC_N|PFAN|Tônus Muscular Face: Rev Tmusc Face|character|investigacao
+TONR_MID_N|PFAN|Tônus Muscular MID: Rev Tmusc MID|character|investigacao
+TONR_MIE_N|PFAN|Tônus Muscular MIE: Rev Tmusc MIE|character|investigacao
+TONR_MSD_N|PFAN|Tônus Muscular MSD: Rev Tmusc MSD|character|investigacao
+TONR_MSE_N|PFAN|Tônus Muscular MSE: Rev Tmusc MSE|character|investigacao
+TONTURA|PAIR|Sintomas Tontura|character|investigacao
+TOSSE|FTIF|Sinais e sintomas Tosse|character|investigacao
+TOSSE|LEIV|Sinais e Sintomas Tosse e/ou diarréia|character|investigacao
+TPALTA_N|HANS|Tipo de Saída|character|investigacao
+TPATENDE|IEXO|Tipo de atendimento|character|investigacao
+TPBOTULISM|BOTU|Forma de botulismo|character|investigacao
+TPBROMATO|BOTU|Tipo de toxina isolada na amostra Bromatológica|character|investigacao
+TPCLINICA|BOTU|Tipo de toxina isolada na amostra Clínica|character|investigacao
+TPCONFIRMA|SIFG|Teste treponêmico no pré-natal|character|investigacao
+TPESQPAR|SIFG|Esquema de tratamento prescrito ao parceiro|character|investigacao
+TPESQUEMA|SIFG|Esquema de tratamento|character|investigacao
+TPEVIDENCI|SIFG|Classificação Clinica|character|investigacao
+TPEXANTE|EXAN|Outras|character|investigacao
+TPEXP|IEXO|Tipo de exposição|character|investigacao
+TPFEZESTOX|BOTU|Tipo de Toxina Fezes|character|investigacao
+TPMOTPARC|SIFG|Motivo para o não tratamento|character|investigacao
+TPNEURO|BOTU|Reflexos Neurológicos|character|investigacao
+TPRAPIDO1|AIDA AIDC HIVA HIVC|Teste rápido 1|character|investigacao
+TPRAPIDO2|AIDA AIDC HIVA HIVC|Teste rápido 2|character|investigacao
+TPRAPIDO3|AIDA AIDC HIVA HIVC|Teste rápido 3|character|investigacao
+TPRUIDO|PAIR|Tipo de Ruído Predominante|character|investigacao
+TPSOROTOX|BOTU|Tipo de Toxina Soro|character|investigacao
+TPTEMPO|ACBI ACGR CANC DERM LERD MENT PAIR PNEU|Tempo de trabalho na ocupação: Tipo Tempo Trab|character|investigacao
+TPTEMPO|IEXO|Tempo decorrido entre a exposição e o atendimento (numero / tempo)|character|investigacao
+TPTEMPORIS|CANC DERM LERD MENT PAIR PNEU|Tempo de exposição ao agente de risco: Tipo Tempo exposição|character|investigacao
+TPTESTE1|SIFG|Treponêmico no pré-natal|character|investigacao
+TP_ACIDENT|ANIM|Tipo de Acidente|character|investigacao
+TP_AFAST|DERM LERD PAIR|Tempo de afastamento do trabalho para tratamento: Tipo tempo afastamento|character|investigacao
+TP_ALI1TOX|BOTU|Tipo de Toxina Alimento 1|character|investigacao
+TP_ALI2TO|BOTU|Tipo de Toxina Alimento 2|character|investigacao
+TP_AMB_OCO|ESPO|Ambiente Ocor|character|investigacao
+TP_ANALISE|TETA|Medidas de controle Vacinação da população suscetível|character|investigacao
+TP_CAUSA|TETA|Possível Causa|character|investigacao
+TP_CAUSOUT|TETA|Possível causa Outros (Descrição)|character|investigacao
+TP_COLOUT|BOTU|Coletou Material ? Outros|character|investigacao
+TP_IDENTFI|TETA|Identificar pop. suscetível|character|investigacao
+TP_INDIRET|SDTA|Se indireta, qual o veículo de transmissão provável|character|investigacao
+TP_LIQUOR|BOTU|Exames complementares Líquor|character|investigacao
+TP_LOCAL|SDTA|Sem descrição oficial|character|investigacao
+TP_LOCALLE|TETA|Local da lesão|character|investigacao
+TP_MOTORA|BOTU|Neurocondução Motora|character|investigacao
+TP_ORIGEM|TETA|Origem do caso|character|investigacao
+TP_PROFILA|TETA|Tratamento específico e outras medidas|character|investigacao
+TP_PRO_PRE|SDTA|Local de Produção / Preparação|character|investigacao
+TP_REPETE|BOTU|Estimulação repetitiva|character|investigacao
+TP_SENSITI|BOTU|Neurocondução Sensitiva|character|investigacao
+TP_SOROHCV|HEPA|Marcadores sorológicos / Virológicos: HCV -RNA|character|investigacao
+TP_TEMP_FU|CANC MENT PNEU|Tempo de exposição ao tabaco: Tipo Tempo fumo|character|investigacao
+TP_TOXOUTR|BOTU|Tipo de Toxina Outro|character|investigacao
+TP_VACINA|TETA|Medidas de controle Análise de cobertura vacinal por faixa etária|character|investigacao
+TP_ZN_OCO|ESPO|Sem descrição oficial|character|investigacao
+TRAB_DESC|IEXO|Se outro especificar|character|investigacao
+TRAB_DOE|CANC|Há ou houve outros|character|investigacao
+TRAB_DOE|DERM LERD MENT PAIR PNEU|Há ou houve outros trabalhadores com a mesma doença no local de trabalho|character|investigacao
+TRANSF|TUBE|Se transferência|character|investigacao
+TRANSFU|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+TRANSFUSAO|HEPA|O paciente foi submetido ou exposto à: Transfusão de sangue/derivados|character|investigacao
+TRANSPLA|HEPA|O paciente foi submetido ou exposto à: Transplante|character|investigacao
+TRANSPO_N|HANT|Nas últimas 8 semanas (60 dias antes do inicio dos sintomas) desenvolveu e/ ou expôs-se atividades ligada a: Transporte e/ou carregamento (em veículos motorizados) de cargas em geral|character|investigacao
+TRAN_COMP|VIOL|Def. Trans Comport|character|investigacao
+TRAN_MENT|VIOL|Transtorno mental|character|investigacao
+TRATADO|PEST|Caso Tratado|character|investigacao
+TRATAM|ESQU|Fez Tratamento?|character|investigacao
+TRATAMENTO|LEIV|Data do início do tratamento|date|investigacao
+TRATAMENTO|TUBE|Tipo de Entrada|character|investigacao
+TRATANAO|ESQU|Caso não tenha feito tratamento, qual o motivo?|character|investigacao
+TRATPARC|SIFG|Parceiro tratado concomitantem ente à gestante|character|investigacao
+TRATSUP_AT|TUBE|Tratamento Diretamente Observado (TDO) realizado|character|investigacao
+TRAT_ATUAL|ANTR|Tratamento indicado|character|investigacao
+TRAT_SUPER|TUBE|Trat.Superv. indicado|character|investigacao
+TRA_AMPOLA|LTAN|Nº Total de Ampolas Prescritas|integer|investigacao
+TRA_ANTIBI|DIFT|Antibiótico|character|investigacao
+TRA_ANTIBI|HANT|Suporte Terapêutico Usou Antibióticos|character|investigacao
+TRA_ANTIGO|ANTR|Se houve, quando foi concluído?|character|investigacao
+TRA_ANTIVI|HANT|Suporte Terapêutico Usou|character|investigacao
+TRA_CLASSI|ANIM|Classificação do Caso|character|investigacao
+TRA_CORTIC|HANT|Suporte Terapêutico Usou corticóide|character|investigacao
+TRA_CPAP|HANT|Suporte Terapêutico CPAP/BIPAP|character|investigacao
+TRA_DATA_A|DIFT|Data da Adm. do Antibiótico|date|investigacao
+TRA_DATA_S|DIFT|Data da Aplicação do Soro|date|investigacao
+TRA_DIAG_C|SIFC|Diagnóstic o Clínico da Criança|character|investigacao
+TRA_DIAG_T|SIFC|Diagnóstic o radiológic o da criança: Alteração no Exame dos Ossos Longos|character|investigacao
+TRA_DOSE|LTAN|Dose Prescrita em mg/kg/dia Sb+5|character|investigacao
+TRA_DROGA_|LTAN|Droga Inicial Administrada|character|investigacao
+TRA_DT|SIFC|Data do início do tratamento|date|investigacao
+TRA_DT_ALT|HANT|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+TRA_DT_INT|HANT|Data da internação|date|investigacao
+TRA_ESPECI|HANT|Suporte Terapêutico Outro Tipo de Tratamento (Especificar)|character|investigacao
+TRA_ESQUEM|MALA|Esquema de tratamento utilizado|character|investigacao
+TRA_ESQUEM|SIFC|Esquema de tratamento materno|character|investigacao
+TRA_ESQU_1|SIFC|Tratamento Caso|character|investigacao
+TRA_HOSP|HANT|Ocorreu Hospitalização|character|investigacao
+TRA_INDI_N|ANTR|Indicação do soro anti-rábico|character|investigacao
+TRA_INFILT|ANTR|Infiltração de soro no(s) local(is) do(s) ferimento(s) Total|character|investigacao
+TRA_INFI_1|ANTR|Infiltração de soro no(s) local(is) do(s) ferimento(s) Parcial|character|investigacao
+TRA_INTERR|ANTR|Houve interrupção do tratamento|character|investigacao
+TRA_MECANI|HANT|Suporte Terapêutico Ficou no Respirador mecânico|character|investigacao
+TRA_MOTIVO|ANTR|Qual o motivo da interrupção|character|investigacao
+TRA_MUNICI|AIDA AIDC HIVA HIVC|Município Onde se Realiza o Tratamento|character|investigacao
+TRA_MUNICI|HANT|Município do hospital|character|investigacao
+TRA_NUM_PA|ANTR|Número da partida|character|investigacao
+TRA_OUTRA_|LTAN|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+TRA_OUTR_N|LTAN|Outra Droga Utilizada, na Falência do Tratamento Inicial|character|investigacao
+TRA_PESO|ANTR|Peso do paciente|character|investigacao
+TRA_PESO|LTAN|Peso|character|investigacao
+TRA_QTD_SO|ANTR|Quantidade de soro aplicada em ml|character|investigacao
+TRA_SORO|RAIV|Foi aplicado soro?|character|investigacao
+TRA_TRATAM|HANT|Suporte Terapêutico Outro tipo de tratamento|character|investigacao
+TRA_UF|AIDA HIVA|UF: UF Tratamento|character|investigacao
+TRA_UF|AIDC HANT HIVC|Uf|character|investigacao
+TRA_VASOAT|HANT|Suporte Terapêutico Usou Drogas Vasoativas (dopamina, dobutamina ou similares)|character|investigacao
+TREINA_MIL|HANT|Nas últimas 8 semanas (60 dias antes do inicio dos sintomas) desenvolveu e/ ou expôs-se atividades ligada a: Treinamento militar em parques, área rural ou silvestre|character|investigacao
+TRESMAIS|HEPA|O paciente foi submetido ou exposto à: Três ou mais parceiros sexuais|character|investigacao
+TRONCO|RAIV|Localização Tronco|character|investigacao
+TUBE|DERM LEIV LERD PAIR PNEU|Agravos associados Tuberculose|character|investigacao
+T_FEBRE|ROTA|Sem descrição oficial|character|investigacao
+UF|CHIK DENG|UF De Hospitalização|character|investigacao
+UF|FTIF|UF do Hospital|character|investigacao
+UF|RAIV|O caso é Autóctone de residência?|character|investigacao
+UFATUAL|HANS|UF de atendimento atual|character|investigacao
+UFINTERNA|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+UFRESAT|HANS|UF de residência atual (*)|character|investigacao
+UFTRANSFU|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+UF_ACID|ACGR|UF: UF Acidente|character|investigacao
+UF_ATENDE|ACGR|UF: UF Atendimento|character|investigacao
+UF_EMP|ACBI ACGR CANC DERM LERD MENT PAIR PNEU|Uf|character|investigacao
+UF_EMP|IEXO|UF: UF Empresa|character|investigacao
+UF_H|EXAN|Uf|character|investigacao
+UF_HOSP|BOTU|UF de internação|character|investigacao
+UF_HOSP|IEXO|Uf|character|investigacao
+UF_HOSPITA|COLE|Uf|character|investigacao
+UF_ING|BOTU|Uf|character|investigacao
+UF_PRE_NAT|SIFC|UF do Local da realização do Pré-Natal|character|investigacao
+UF_TRANSF|TUBE|UF transferência|character|investigacao
+UNI_ATENDE|ACGR|Nome da Unidade de Saúde de Atendimento|character|investigacao
+URINA|FTIF|Material coletado Urina|character|investigacao
+URO_D|FTIF|Urocultura Resultado da 1°coleta Especificar|character|investigacao
+URO_D_2|FTIF|Urocultura Resultado da 2° coleta Especificar|character|investigacao
+URO_D_3|FTIF|Urocultura Resultado da 3° coleta Especificar|character|investigacao
+URO_R1|FTIF|Urocultura Resultado da 1°coleta|character|investigacao
+URO_R2|FTIF|Urocultura Resultado da 2° coleta|character|investigacao
+URO_R3|FTIF|Urocultura Resultado da 3° coleta|character|investigacao
+UTILIZACAO|IEXO|Se agrotóxico, qual a finalidade da utilização|character|investigacao
+UTIL_DESC|IEXO|Se agrotóxico, qual a finalidade da utilização Outro (especificar)|character|investigacao
+UTRANSFU|MALA|Sem descrição oficial (campo só dos arquivos até 2006)|character|investigacao
+VACINA|ACBI|Situação vacinal do acidentado em relação a hepatite B (3 Doses)|character|investigacao
+VACINA|ROTA|Vacina contra Rotavírus|character|investigacao
+VACINACAO|SRC|Vacinação tríplice viral (sarampo, rubéola, cachumba)|character|investigacao
+VACINAD|RAIV|Animal vacinado|character|investigacao
+VACINADO|DENG|Vacinado contra febre amarela (arquivos até 2006)|character|investigacao
+VACINADUPL|SRC|Vacinação dupla viral (sarampo e rubéola)|character|investigacao
+VACINARUBE|SRC|Vacinação rubéola (monovalente)|character|investigacao
+VAC_HEP_B|ACBI|Conduta no momento do acidente Vacina contra hepatite B|character|investigacao
+VARIA_VIR|RAIV|Variante|character|investigacao
+VIA_1|IEXO|Via de exposição / contaminação (1ª opção)|character|investigacao
+VIA_2|IEXO|Via de exposição / contaminação (2ª opção)|character|investigacao
+VIA_3|IEXO|Via de exposição / contaminação (3ª opção)|character|investigacao
+VINCULO|COLE|Sugestão de vinculo|character|investigacao
+VINC_ESP|PNEU|Especificar|character|investigacao
+VINC_OUT|FTIF|Se outros, especificar|character|investigacao
+VIOL_ESPEC|VIOL|Outros tipos de violência (especificar)|character|investigacao
+VIOL_FINAN|VIOL|Tipo de Violência|character|investigacao
+VIOL_FISIC|VIOL|Tipo de Violência - Física|character|investigacao
+VIOL_INFAN|VIOL|Tipo de Violência - Trabalho infantil|character|investigacao
+VIOL_LEGAL|VIOL|Tipo de Violência - Intervenção legal|character|investigacao
+VIOL_MOTIV|VIOL|Viol motivada por|character|investigacao
+VIOL_NEGLI|VIOL|Tipo de Violência - Negligencia/ abandono|character|investigacao
+VIOL_OUTR|VIOL|Tipo de Violência - Outros|character|investigacao
+VIOL_PSICO|VIOL|Tipo de Violência - psicológica/ moral|character|investigacao
+VIOL_SEXU|VIOL|Tipo de Violência - Sexual|character|investigacao
+VIOL_TORT|VIOL|Tipo de Violência - Tortura|character|investigacao
+VIOL_TRAF|VIOL|Tipo de Violência - Tráfico de seres humanos|character|investigacao
+VOMITO|CHIK DENG|Sinais clínicos (Vômito)|character|investigacao
+VOMITO|ROTA|Sinais e sintomas Vômito|character|investigacao
+VOMITOS|FTIF|Sinais e sintomas Vômitos|character|investigacao
+VOP_VORH|ROTA|Adm Vacina VOP|character|investigacao
+XENODIAG|CHAG|EXAMES realizados Parasitológico Indireto Xenodiagnóstico|character|investigacao
+ZONA|FMAC|Característica do Local Provável de Infecção Zona|character|investigacao
+ZUMBIDO|PAIR|Sintomas|character|investigacao
+CLASSI_FIN|BOTU CHAG CHIK COLE COQU DCRJ DENG DIFT EXAN FMAC FTIF HANT HEPA HIVE IEXO LEIV LEPT MALA MENI PEST PFAN RAIV ROTA SIFA SIFG SRC TETA TETN TOXC TOXG VARC VIOL ZIKA|Classificação final do caso|character|conclusao
+COMUNINF|CHAG CHIK COLE DCRJ DENG ESQU EXAN FMAC FTIF HANT LEIV LEPT LTAN MALA PEST RAIV TETA TETN TOXC TOXG VARC ZIKA|Município provável de infecção (IBGE 6 dígitos)|character|conclusao
+CON_CRITER|CHAG DENG HANT LEPT LTAN|Critério de confirmação ou descarte (arquivos até 2006)|character|conclusao
+CON_DOENCA|CHAG DENG HANT LEIV LEPT LTAN MALA|Doença relacionada ao trabalho (arquivos até 2006)|character|conclusao
+CON_DT_ENC|CHAG DENG LEIV LEPT LTAN MALA|Data do encerramento (arquivos até 2006)|date|conclusao
+CON_DT_ENC|HANT|Data do encerramento (arquivos até 2006)|character|conclusao
+CON_DT_OBI|CHAG DENG LEPT MALA|Data do óbito (arquivos até 2006)|date|conclusao
+CON_DT_OBI|HANT LEIV LTAN|Data do óbito (arquivos até 2006)|character|conclusao
+CON_EVOLUC|CHAG DENG HANT LEIV LEPT LTAN MALA|Evolução do caso (arquivos até 2006)|character|conclusao
+CON_INF_MU|CHAG DENG LEIV LEPT MALA|Município provável de infecção (arquivos até 2006)|character|conclusao
+CON_INF_PA|CHAG DENG HANT LEIV LEPT MALA|País provável de infecção (arquivos até 2006)|character|conclusao
+CON_INF_UF|CHAG DENG LEIV LEPT MALA|UF provável de infecção (arquivos até 2006)|character|conclusao
+COPAISINF|CHAG CHIK COLE DCRJ DENG ESQU EXAN FMAC FTIF HANT LEIV LEPT LTAN MALA PEST RAIV TETA TETN TOXC TOXG VARC ZIKA|País provável de infecção|character|conclusao
+COUFINF|CHAG CHIK COLE DCRJ DENG ESQU EXAN FMAC FTIF HANT LEIV LEPT LTAN MALA PEST RAIV TETA TETN TOXC TOXG VARC ZIKA|UF provável de infecção (código IBGE)|character|conclusao
+CRITERIO|AIDA AIDC BOTU CHAG CHIK COLE COQU DCRJ DENG DIFT EXAN FMAC FTIF HANT HIVA HIVC HIVE IEXO LEIV LEPT LTAN MENI PEST PFAN RAIV ROTA SDTA SIFA SRC TOXC TOXG VARC ZIKA|Critério de confirmação ou descarte|character|conclusao
+DOENCA_TRA|ANIM BOTU CHAG CHIK COLE COQU DCRJ DENG DIFT ESQU FMAC FTIF HANT HIVE IEXO LEIV LEPT LTAN MENI PEST RAIV SIFA TOXC TOXG TUBE VARC ZIKA|Doença relacionada ao trabalho|character|conclusao
+DT_ENCERRA|ANIM ANTR BOTU CHAG CHIK COLE COQU DCRJ DENG DIFT ESQU EXAN FMAC FTIF HANT HEPA HIVE IEXO LEIV LEPT LTAN MALA MENI PEST PFAN RAIV ROTA SDTA SIFA SRC TETA TETN TOXC TOXG TUBE VARC VIOL ZIKA|Data do encerramento da investigação|date|conclusao
+DT_OBITO|ACBI ACGR AIDA ANIM BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HIVA HIVE IEXO LEIV LEPT LERD LTAN MENT PAIR PEST PFAN PNEU RAIV ROTA SIFA SIFC SRC TETA TETN TOXC TOXG VARC VIOL ZIKA|Data do óbito|date|conclusao
+EVOLUCAO|ACBI ACGR AIDA AIDC ANIM BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DERM DIFT ESQU EXAN FMAC FTIF HANT HIVA HIVC HIVE IEXO LEIV LEPT LERD LTAN MENI MENT PAIR PEST PFAN PNEU ROTA SIFA SIFC SRC TETA TETN TOXC TOXG VARC VIOL ZIKA|Evolução do caso|character|conclusao
+TPAUTOCTO|CHAG CHIK COLE DCRJ DENG ESQU EXAN FMAC FTIF HANT LEIV LEPT LTAN MALA PEST RAIV TETA TETN TOXC TOXG VARC ZIKA|Caso autóctone do município de residência|character|conclusao
+ANT_REL_CA|AIDA HIVA|Categoria de exposição (Campo interno)|character|controle
+CS_FLXRET|CHIK COQU DENG DIFT EXAN HANS LEIV LEPT LTAN MENI PFAN RAIV TUBE VARC|Fluxo de retorno (campo interno)|character|controle
+DTTRANSDM|SDTA|Data de transferência do distrito municipal (campo interno)|date|controle
+DTTRANSRM|SDTA|Data de transferência da regional municipal (campo interno)|character|controle
+DTTRANSSE|SDTA|Data de transferência da secretaria (campo interno)|date|controle
+DTTRANSSM|SDTA|Data de transferência da secretaria municipal de saúde (campo interno)|date|controle
+DTTRANSUS|SDTA|Data de transferência da unidade de saúde (campo interno)|date|controle
+DT_DIGITA|ANIM ANTR BOTU CANC CHAG CHIK COLE COQU DCRJ DENG DIFT ESPO ESQU EXAN FMAC FTIF HANS HANT IEXO LEIV LEPT LTAN MALA MENI MENT NTRA PEST PFAN PNEU RAIV ROTA SRC TETA TETN TOXC TOXG TRAC TUBE VARC VIOL ZIKA|Data de digitação|date|controle
+DT_DIGITA|SDTA|Data de digitação|character|controle
+DT_TRANSDM|ANTR BOTU CANC CHAG COLE COQU DIFT ESQU EXAN FMAC FTIF HANS HANT IEXO LEIV LEPT LTAN MALA MENI MENT NTRA PEST PFAN PNEU RAIV ROTA SRC TETA TETN TRAC TUBE VIOL|Data de transferência do distrito para o município (campo interno)|date|controle
+DT_TRANSRM|ANTR CHAG COLE COQU DIFT EXAN FMAC FTIF HANS HANT IEXO LEIV LEPT LTAN MALA MENI MENT NTRA PEST PFAN PNEU RAIV TETA TETN TRAC TUBE VIOL|Data de transferência da regional para o município (campo interno)|date|controle
+DT_TRANSRM|ROTA|Data de transferência da regional para o município (campo interno)|character|controle
+DT_TRANSRS|ANTR BOTU CANC CHAG COLE COQU DIFT ESQU EXAN FMAC FTIF HANS IEXO LEIV LEPT LTAN MALA MENI MENT NTRA PEST PFAN PNEU RAIV ROTA SRC TETA TETN TRAC TUBE VIOL|Data de transferência da regional para a secretaria (campo interno)|date|controle
+DT_TRANSSE|ANTR BOTU CANC CHAG COLE COQU DIFT ESQU EXAN FMAC FTIF HANS HANT IEXO LEIV LEPT LTAN MALA MENI MENT NTRA PEST PFAN PNEU RAIV ROTA SRC TETA TETN TRAC TUBE VIOL|Data de transferência da secretaria estadual (campo interno)|date|controle
+DT_TRANSSM|ANTR BOTU CANC CHAG COLE COQU DIFT ESQU EXAN FTIF HANS HANT IEXO LEIV LEPT LTAN MALA MENI MENT NTRA PEST PFAN PNEU RAIV ROTA SRC TETA TETN TRAC TUBE VIOL|Data de transferência da secretaria municipal (campo interno)|date|controle
+DT_TRANSUS|ANTR BOTU CANC CHAG COLE COQU DIFT ESQU EXAN FMAC FTIF HANS HANT IEXO LEIV LEPT LTAN MALA MENI MENT NTRA PEST PFAN PNEU RAIV ROTA SRC TETA TETN TRAC TUBE VIOL|Data de transferência da unidade de saúde (campo interno)|date|controle
+DT_TRNASRM|BOTU CANC|Data de transferência da regional para o município (campo interno)|date|controle
+DT_TRNASRS|HANT|Data de transferência da regional para a secretaria (campo interno)|date|controle
+EVO_DIAG_N|SIFC|Diagnóstic o Final Campo Interno|character|controle
+FLXRECEBI|CHIK COQU DENG DIFT EXAN HANS LEIV LEPT LTAN MENI PFAN RAIV TUBE VARC|Fluxo de retorno recebido (campo interno)|character|controle
+IDENT_MICR|FMAC LEIV NTRA|Identificação da microrregião (campo interno)|character|controle
+MIGRADO_W|CHIK COQU DENG DIFT EXAN HANS LEIV LEPT LTAN MENI PFAN RAIV TUBE VARC|Registro migrado do SinanW (campo interno)|character|controle
+NDUPLIC|CHAG DENG LEPT MALA VIOL|Identificação de duplicidade (campo interno)|character|controle
+NDUPLIC_N|CHAG CHIK COQU DCRJ DENG DIFT EXAN HANS LEIV LEPT LTAN MENI PFAN RAIV TOXC TOXG TUBE VARC ZIKA|Identificação de duplicidade (campo interno)|character|controle
+NU_LOTE_H|ANTR BOTU CANC CHAG COLE COQU DIFT FMAC FTIF HANS HANT IEXO LEIV LEPT LTAN MALA MENI MENT NTRA PEST PFAN PNEU ROTA SRC TETA TETN TRAC|Lote de transferência horizontal (campo interno)|character|controle
+NU_LOTE_I|CHIK COQU DERM DIFT FTIF IEXO LEIV LEPT LERD LTAN MALA MENI MENT PAIR PFAN PNEU TETA TETN|Lote de transferência da investigação (campo interno)|character|controle
+NU_LOTE_V|ANTR BOTU CANC CHAG COLE COQU DIFT FMAC FTIF HANS HANT IEXO LEIV LEPT LTAN MALA MENI MENT NTRA PEST PFAN PNEU ROTA SRC TETA TETN TRAC|Lote de transferência vertical (campo interno)|character|controle
+TPUNINOT|DCRJ NTRA TOXC TOXG TUBE VARC VIOL ZIKA|Tipo da unidade notificadora|character|controle
+TP_SISTEMA|CHIK DCRJ DENG TOXC TOXG VARC ZIKA|Sistema de origem do registro (campo interno)|character|controle
