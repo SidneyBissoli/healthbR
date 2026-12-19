@@ -11,7 +11,7 @@
 #
 # NOTE: the 2020+ microdata on R2 comes from the Ministry's JSON exports
 # (56 fields, names like `dt_vacina`, `ds_vacina`), NOT from the CSV exports
-# healthbR <= 0.2.0 used (names like `data_vacina`, `descricao_vacina`).
+# `source = "datasus"` reads (same 56 fields, seven with another name).
 # Each source returns its own column set, exactly as published.
 
 # ============================================================================
@@ -151,6 +151,43 @@ sipni_r2_manifest_paths <- c(
 }
 
 
+#' ETag of the Ministry file behind each month of the mirror microdata
+#'
+#' @param creds Credentials list: the manifest only describes the public
+#'   bucket, so nothing is returned for another one.
+#' @return Named character ("2025-05" -> ETag), or NULL if unknown.
+#' @noRd
+.sipni_r2_month_etags <- function(cache_dir, creds = NULL) {
+  if (
+    !is.null(creds) &&
+      !(identical(creds$endpoint, healthbr_r2_endpoint) &&
+        identical(creds$bucket, healthbr_r2_bucket))
+  ) {
+    return(NULL)
+  }
+  manifest <- tryCatch(
+    .r2_manifest(sipni_r2_manifest_paths[["microdados"]], cache_dir),
+    error = function(e) NULL
+  )
+  if (is.null(manifest$partitions)) {
+    return(NULL)
+  }
+  vapply(
+    manifest$partitions,
+    function(p) as.character(p$source_etag %||% NA_character_)[1],
+    character(1)
+  )
+}
+
+
+#' ETag of one month, or NULL if unknown
+#' @noRd
+.sipni_month_etag <- function(etags, year, month) {
+  key <- sprintf("%d-%02d", as.integer(year), as.integer(month))
+  if (is.null(etags) || !key %in% names(etags)) NULL else etags[[key]]
+}
+
+
 #' Years available in the R2 microdata (session-cached), or NULL
 #' @noRd
 .sipni_r2_microdados_years <- function() {
@@ -218,8 +255,9 @@ sipni_r2_manifest_paths <- c(
 
 #' Fetch SI-PNI microdata (2020+) from R2
 #'
-#' Serves whatever is already in the local partitioned cache and reads the
-#' remaining (year, month, uf) combos from the bucket, opening one dataset
+#' Serves what is in the local partitioned cache and still matches the mirror
+#' (months are republished at any time, see `.cache_matches_source()`) and
+#' reads the remaining (year, month, uf) combos from the bucket, opening one dataset
 #' per year (`ano=YYYY/` subtree) so no bucket-wide listing is needed.
 #'
 #' @return list(results = list of tibbles, failed_labels = character).
@@ -236,6 +274,7 @@ sipni_r2_manifest_paths <- c(
   dataset_name <- "sipni_r2_data"
   results <- list()
   failed <- character(0)
+  etags <- .sipni_r2_month_etags(cache_dir, creds)
 
   # 1. serve cached combos locally
   wanted <- expand.grid(
@@ -255,6 +294,25 @@ sipni_r2_manifest_paths <- c(
       dataset_name,
       c("year", "month", "uf_source")
     )
+    combos <- dplyr::semi_join(
+      combos,
+      wanted,
+      by = c("year", "month", "uf_source")
+    )
+    # a month republished after it was cached is read again
+    fresh <- vapply(
+      seq_len(nrow(combos)),
+      function(i) {
+        .cache_matches_source(
+          cache_dir,
+          dataset_name,
+          as.list(combos[i, c("uf_source", "year", "month")]),
+          .sipni_month_etag(etags, combos$year[i], combos$month[i])
+        )
+      },
+      logical(1)
+    )
+    combos <- combos[fresh, , drop = FALSE]
     if (nrow(combos) > 0) {
       have <- dplyr::inner_join(
         wanted,
@@ -273,10 +331,11 @@ sipni_r2_manifest_paths <- c(
             .data$uf_source %in% !!unique(have$uf_source)
           ) |>
           dplyr::collect()
-        # the coarse filter may bring extra combos; trim to the wanted set
+        # trim to the servable combos: the coarse filter also brings others,
+        # including outdated partitions that are read again below
         cached <- .r2_trim_to_wanted(
           cached,
-          wanted,
+          have,
           c("year", "month", "uf_source")
         )
         cached <- .sipni_front_cols(cached, c("year", "month", "uf_source"))
@@ -331,12 +390,29 @@ sipni_r2_manifest_paths <- c(
 
       df <- .sipni_r2_shape_microdados(df, y)
       if (isTRUE(cache)) {
+        keys <- lapply(unique(df$uf_source), function(u) {
+          list(uf_source = u, year = as.integer(y), month = as.integer(m))
+        })
+        for (k in keys) {
+          unlink(
+            .cache_partition_path(cache_dir, dataset_name, k),
+            recursive = TRUE
+          )
+        }
         .cache_append_partitioned(
           df,
           cache_dir,
           dataset_name,
           c("uf_source", "year", "month")
         )
+        for (k in keys) {
+          .cache_stamp(
+            cache_dir,
+            dataset_name,
+            k,
+            .sipni_month_etag(etags, y, m)
+          )
+        }
       }
       results <- c(results, list(df))
     }
@@ -620,6 +696,39 @@ sipni_r2_dict_files <- tibble::tibble(
     ) |>
     dplyr::arrange(.data$variable, .data$description, .data$code) |>
     dplyr::select("variable", "description", "code", "label")
+}
+
+
+#' Complete and correct the published dictionaries
+#'
+#' IMUNO.CNV has one line cut short, so the conversion read its data code
+#' ("30") as the end of the label; and IMUNOCOB.DBF lacks coverage codes that
+#' other official tables explain (`sipni_coverage_labels`).
+#' @param dict A tibble as returned by `.sipni_r2_dictionary()`.
+#' @return The same tibble, corrected.
+#' @noRd
+.sipni_fix_dictionary <- function(dict) {
+  cut <- dict$variable == "IMUNO" &
+    is.na(dict$source_codes) &
+    grepl("\\(IGHVZ\\) 30$", dict$label)
+  dict$label[cut] <- sub(" 30$", "", dict$label[cut])
+  dict$source_codes[cut] <- "30"
+
+  coverage <- sipni_r2_dict_files$description[
+    sipni_r2_dict_files$file == "imunocob"
+  ]
+  known <- dict$code[dict$description == coverage]
+  extra <- sipni_coverage_labels[!names(sipni_coverage_labels) %in% known]
+  dplyr::bind_rows(
+    dict,
+    tibble::tibble(
+      variable = "IMUNO",
+      description = coverage,
+      code = names(extra),
+      label = unname(extra),
+      source_codes = NA_character_
+    )
+  )
 }
 
 

@@ -76,7 +76,7 @@ test_that("sipni_variables CPNI has expected variables", {
   expect_true("QT_DOSE" %in% vars$variable)
   expect_true("POP" %in% vars$variable)
   expect_true("COBERT" %in% vars$variable)
-  expect_equal(nrow(vars), 7)
+  expect_equal(nrow(vars), 9)
 })
 
 test_that("sipni_variables API has expected variables", {
@@ -87,19 +87,19 @@ test_that("sipni_variables API has expected variables", {
     c("variable", "description", "type", "section") %in% names(vars)
   ))
   expect_equal(nrow(vars), 56)
-  # DATASUS CSV exports: 47 fields
+  # DATASUS CSV exports: the same 56 fields, seven renamed
   vars_csv <- sipni_variables(type = "API", source = "datasus")
-  expect_equal(nrow(vars_csv), 47)
+  expect_equal(nrow(vars_csv), 56)
 })
 
 test_that("sipni_variables API has key variables", {
   vars <- sipni_variables(type = "API", source = "datasus")
-  expect_true("data_vacina" %in% vars$variable)
-  expect_true("descricao_vacina" %in% vars$variable)
-  expect_true("tipo_sexo_paciente" %in% vars$variable)
-  expect_true("numero_idade_paciente" %in% vars$variable)
-  expect_true("sigla_uf_estabelecimento" %in% vars$variable)
-  expect_true("codigo_paciente" %in% vars$variable)
+  expect_true("dt_vacina" %in% vars$variable)
+  expect_true("ds_nome" %in% vars$variable)
+  expect_true("tp_sexo_paciente" %in% vars$variable)
+  expect_true("nu_idade_paciente" %in% vars$variable)
+  expect_true("sg_uf_estabelecimento" %in% vars$variable)
+  expect_true("co_paciente" %in% vars$variable)
 })
 
 test_that("sipni_variables API has correct sections", {
@@ -353,11 +353,11 @@ test_that(".sipni_validate_vars silent on known variables", {
 
 test_that(".sipni_validate_vars works for API type", {
   expect_no_warning(
-    .sipni_validate_vars("data_vacina", type = "API")
+    .sipni_validate_vars("dt_vacina", type = "API")
   )
   expect_no_warning(
     .sipni_validate_vars(
-      c("descricao_vacina", "tipo_sexo_paciente"),
+      c("ds_nome", "tp_sexo_paciente"),
       type = "API"
     )
   )
@@ -653,9 +653,9 @@ test_that("sipni_variables type column has non-character types (CPNI)", {
 
 test_that("sipni_variables type column has non-character types (API)", {
   vars <- sipni_variables(type = "API", source = "datasus")
-  expect_equal(vars$type[vars$variable == "data_vacina"], "date")
-  expect_equal(vars$type[vars$variable == "numero_idade_paciente"], "integer")
-  expect_equal(vars$type[vars$variable == "tipo_sexo_paciente"], "character")
+  expect_equal(vars$type[vars$variable == "dt_vacina"], "date")
+  expect_equal(vars$type[vars$variable == "nu_idade_paciente"], "integer")
+  expect_equal(vars$type[vars$variable == "tp_sexo_paciente"], "character")
 })
 
 test_that("sipni parse converts mock FTP data correctly", {
@@ -678,16 +678,16 @@ test_that("sipni parse converts mock API data correctly", {
     year = 2024L,
     month = 1L,
     uf_source = "AC",
-    data_vacina = "2024-01-15",
-    numero_idade_paciente = "30",
-    tipo_sexo_paciente = "F"
+    dt_vacina = "2024-01-15",
+    nu_idade_paciente = "30",
+    tp_sexo_paciente = "F"
   )
   spec <- .build_type_spec(sipni_variables_api)
   parsed <- .parse_columns(mock_data, spec)
 
-  expect_s3_class(parsed$data_vacina, "Date")
-  expect_type(parsed$numero_idade_paciente, "integer")
-  expect_type(parsed$tipo_sexo_paciente, "character")
+  expect_s3_class(parsed$dt_vacina, "Date")
+  expect_type(parsed$nu_idade_paciente, "integer")
+  expect_type(parsed$tp_sexo_paciente, "character")
 })
 
 
@@ -879,7 +879,7 @@ test_that(".sipni_resolve_params validates API vars correctly", {
       type = "DPNI",
       uf = "AC",
       month = 1,
-      vars = c("data_vacina"),
+      vars = c("dt_vacina"),
       missing_type = TRUE
     )
   )
@@ -1069,13 +1069,13 @@ test_that(".sipni_bind_results binds API results only", {
     year = 2024L,
     month = 1L,
     uf_source = "AC",
-    data_vacina = "2024-01-15"
+    dt_vacina = "2024-01-15"
   )
   api2 <- tibble::tibble(
     year = 2024L,
     month = 2L,
     uf_source = "AC",
-    data_vacina = "2024-02-15"
+    dt_vacina = "2024-02-15"
   )
 
   result <- healthbR:::.sipni_bind_results(
@@ -1084,7 +1084,7 @@ test_that(".sipni_bind_results binds API results only", {
   )
   expect_s3_class(result, "tbl_df")
   expect_equal(nrow(result), 2)
-  expect_true("data_vacina" %in% names(result))
+  expect_true("dt_vacina" %in% names(result))
 })
 
 test_that(".sipni_bind_results combines FTP and API with different columns", {
@@ -1098,7 +1098,7 @@ test_that(".sipni_bind_results combines FTP and API with different columns", {
     year = 2024L,
     month = 1L,
     uf_source = "AC",
-    data_vacina = "2024-01-15"
+    dt_vacina = "2024-01-15"
   )
 
   result <- healthbR:::.sipni_bind_results(
@@ -1109,7 +1109,7 @@ test_that(".sipni_bind_results combines FTP and API with different columns", {
   expect_equal(nrow(result), 2)
   # both column sets should be present with NAs for missing
   expect_true("IMUNO" %in% names(result))
-  expect_true("data_vacina" %in% names(result))
+  expect_true("dt_vacina" %in% names(result))
 })
 
 test_that(".sipni_bind_results errors when both empty", {
@@ -1196,9 +1196,9 @@ test_that(".sipni_apply_parsing with parse=TRUE converts API data", {
     year = 2024L,
     month = 1L,
     uf_source = "AC",
-    data_vacina = "2024-01-15",
-    numero_idade_paciente = "30",
-    tipo_sexo_paciente = "F"
+    dt_vacina = "2024-01-15",
+    nu_idade_paciente = "30",
+    tp_sexo_paciente = "F"
   )
 
   result <- healthbR:::.sipni_apply_parsing(
@@ -1211,9 +1211,9 @@ test_that(".sipni_apply_parsing with parse=TRUE converts API data", {
     lazy = FALSE
   )
 
-  expect_s3_class(result$data_vacina, "Date")
-  expect_type(result$numero_idade_paciente, "integer")
-  expect_type(result$tipo_sexo_paciente, "character")
+  expect_s3_class(result$dt_vacina, "Date")
+  expect_type(result$nu_idade_paciente, "integer")
+  expect_type(result$tp_sexo_paciente, "character")
 })
 
 test_that(".sipni_apply_parsing returns unchanged when lazy=TRUE", {
@@ -1264,7 +1264,7 @@ test_that(".sipni_apply_parsing with mixed FTP+API specs", {
     year = c(2019L, 2024L),
     uf_source = c("AC", "AC"),
     QT_DOSE = c("100", NA_character_),
-    data_vacina = c(NA_character_, "2024-01-15")
+    dt_vacina = c(NA_character_, "2024-01-15")
   )
 
   result <- healthbR:::.sipni_apply_parsing(
@@ -1278,7 +1278,7 @@ test_that(".sipni_apply_parsing with mixed FTP+API specs", {
   )
 
   expect_type(result$QT_DOSE, "integer")
-  expect_s3_class(result$data_vacina, "Date")
+  expect_s3_class(result$dt_vacina, "Date")
 })
 
 # --- .sipni_download_ftp (mocked) ---
@@ -1389,7 +1389,7 @@ test_that(".sipni_download_api returns results for single UF/year", {
         year = as.integer(year),
         month = 1L,
         uf_source = uf,
-        data_vacina = "2024-01-15"
+        dt_vacina = "2024-01-15"
       )
     },
     .map_parallel = function(.x, .f, ..., .delay = NULL) {
@@ -1420,7 +1420,7 @@ test_that(".sipni_download_api records failures", {
         year = as.integer(year),
         month = 1L,
         uf_source = uf,
-        data_vacina = "2024-01-15"
+        dt_vacina = "2024-01-15"
       )
     },
     .map_parallel = function(.x, .f, ..., .delay = NULL) {
@@ -1598,9 +1598,9 @@ test_that("sipni_data returns parsed API data via mock", {
         year = as.integer(year),
         month = 1L,
         uf_source = uf,
-        data_vacina = "2024-01-15",
-        numero_idade_paciente = "30",
-        tipo_sexo_paciente = "F"
+        dt_vacina = "2024-01-15",
+        nu_idade_paciente = "30",
+        tp_sexo_paciente = "F"
       )
     },
     .map_parallel = function(.x, .f, ..., .delay = NULL) {
@@ -1618,8 +1618,8 @@ test_that("sipni_data returns parsed API data via mock", {
   )
 
   expect_s3_class(result, "tbl_df")
-  expect_s3_class(result$data_vacina, "Date")
-  expect_type(result$numero_idade_paciente, "integer")
+  expect_s3_class(result$dt_vacina, "Date")
+  expect_type(result$nu_idade_paciente, "integer")
 })
 
 # --- sipni_data mocked mixed FTP+API ---
@@ -1639,7 +1639,7 @@ test_that("sipni_data handles mixed FTP and API years via mock", {
         year = as.integer(year),
         month = 1L,
         uf_source = uf,
-        data_vacina = "2024-01-15"
+        dt_vacina = "2024-01-15"
       )
     },
     .map_parallel = function(.x, .f, ..., .delay = NULL) {
@@ -1737,7 +1737,7 @@ test_that(".sipni_csv_process_national reads CSV from zip and splits by UF", {
 
   # create a fake CSV with semicolon delimiter and latin1 encoding
   csv_content <- paste(
-    "sigla_uf_estabelecimento;data_vacina;descricao_vacina",
+    "sigla_uf_estabelecimento;dt_vacina;ds_nome",
     "AC;2024-01-15;BCG",
     "AC;2024-01-16;Hepatite B",
     "SP;2024-01-15;COVID-19",
@@ -1767,7 +1767,7 @@ test_that(".sipni_csv_process_national reads CSV from zip and splits by UF", {
   expect_equal(unique(result$uf_source), "AC")
   expect_equal(unique(result$year), 2024L)
   expect_equal(unique(result$month), 1L)
-  expect_true("data_vacina" %in% names(result))
+  expect_true("dt_vacina" %in% names(result))
 })
 
 test_that(".sipni_csv_process_national returns empty tibble for missing UF", {
@@ -1775,7 +1775,7 @@ test_that(".sipni_csv_process_national returns empty tibble for missing UF", {
   cache_dir <- withr::local_tempdir()
 
   csv_content <- paste(
-    "sigla_uf_estabelecimento;data_vacina;descricao_vacina",
+    "sigla_uf_estabelecimento;dt_vacina;ds_nome",
     "SP;2024-01-15;BCG",
     sep = "\n"
   )
@@ -1808,7 +1808,7 @@ test_that(".sipni_csv_process_national handles uf_estabelecimento alt column", {
 
   # use alternative UF column name
   csv_content <- paste(
-    "uf_estabelecimento;data_vacina;descricao_vacina",
+    "uf_estabelecimento;dt_vacina;ds_nome",
     "AC;2024-01-15;BCG",
     sep = "\n"
   )
@@ -1840,7 +1840,7 @@ test_that(".sipni_csv_process_national handles CSV with no UF column", {
 
   # CSV without any UF column
   csv_content <- paste(
-    "data_vacina;descricao_vacina",
+    "dt_vacina;ds_nome",
     "2024-01-15;BCG",
     sep = "\n"
   )
@@ -1904,11 +1904,12 @@ test_that(".sipni_csv_process_national recognises the 56-field header (sg_uf_est
 })
 
 test_that(".sipni_csv_process_national caches when cache=TRUE", {
+  local_mocked_bindings(.r2_head_etag = function(url) NULL)
   cache_dir <- withr::local_tempdir()
   temp_dir <- withr::local_tempdir()
 
   csv_content <- paste(
-    "sigla_uf_estabelecimento;data_vacina;descricao_vacina",
+    "sigla_uf_estabelecimento;dt_vacina;ds_nome",
     "AC;2024-01-15;BCG",
     sep = "\n"
   )
@@ -1939,7 +1940,7 @@ test_that(".sipni_csv_process_national caches when cache=TRUE", {
 # 9 rows, 3 UFs interleaved so that every 2-row chunk mixes UFs
 .sipni_csv_fixture_zip <- function(dir) {
   csv_content <- paste(
-    "sigla_uf_estabelecimento;data_vacina;descricao_vacina",
+    "sigla_uf_estabelecimento;dt_vacina;ds_nome",
     "AC;2024-01-01;BCG",
     "SP;2024-01-02;BCG",
     "RJ;2024-01-03;BCG",
@@ -1959,6 +1960,7 @@ test_that(".sipni_csv_process_national caches when cache=TRUE", {
 }
 
 test_that(".sipni_csv_process_national (arrow) caches every UF and returns the requested one", {
+  local_mocked_bindings(.r2_head_etag = function(url) NULL)
   skip_if_not_installed("arrow")
   temp_dir <- withr::local_tempdir()
   cache_dir <- withr::local_tempdir()
@@ -1979,7 +1981,7 @@ test_that(".sipni_csv_process_national (arrow) caches every UF and returns the r
   expect_equal(names(result)[1:3], c("year", "month", "uf_source"))
   expect_true(all(vapply(result, is.character, logical(1))[-(1:3)]))
   expect_equal(
-    sort(result$data_vacina),
+    sort(result$dt_vacina),
     c("2024-01-01", "2024-01-05", "2024-01-09")
   )
 
@@ -1988,7 +1990,7 @@ test_that(".sipni_csv_process_national (arrow) caches every UF and returns the r
   rj <- healthbR:::.sipni_csv_check_cache("RJ", 2024, 1, TRUE, cache_dir)
   expect_equal(nrow(sp), 4)
   expect_equal(
-    sort(sp$data_vacina),
+    sort(sp$dt_vacina),
     c("2024-01-02", "2024-01-04", "2024-01-06", "2024-01-08")
   )
   expect_equal(nrow(rj), 2)
@@ -2047,7 +2049,7 @@ test_that(".sipni_csv_process_national without arrow keeps only the requested UF
   expect_equal(nrow(result), 2)
   expect_equal(unique(result$uf_source), "RJ")
   expect_equal(names(result)[1:3], c("year", "month", "uf_source"))
-  expect_equal(sort(result$data_vacina), c("2024-01-03", "2024-01-07"))
+  expect_equal(sort(result$dt_vacina), c("2024-01-03", "2024-01-07"))
   expect_false(dir.exists(file.path(cache_dir, "sipni_csv_staging")))
 })
 
@@ -2216,7 +2218,7 @@ test_that(".sipni_csv_download_months processes single month via mock", {
         year = as.integer(year),
         month = as.integer(month),
         uf_source = uf,
-        data_vacina = "2024-01-15"
+        dt_vacina = "2024-01-15"
       )
     }
   )
@@ -2248,7 +2250,7 @@ test_that(".sipni_csv_download_months processes multiple months via mock", {
         year = as.integer(year),
         month = as.integer(month),
         uf_source = uf,
-        data_vacina = paste0("2024-0", month, "-15")
+        dt_vacina = paste0("2024-0", month, "-15")
       )
     },
     .multi_download = function(urls, destfiles, ...) {
@@ -2448,9 +2450,9 @@ test_that("sipni_data API path selects vars via mock", {
         year = as.integer(year),
         month = 1L,
         uf_source = uf,
-        data_vacina = "2024-01-15",
-        descricao_vacina = "BCG",
-        tipo_sexo_paciente = "F"
+        dt_vacina = "2024-01-15",
+        ds_nome = "BCG",
+        tp_sexo_paciente = "F"
       )
     },
     .map_parallel = function(.x, .f, ..., .delay = NULL) {
@@ -2462,15 +2464,15 @@ test_that("sipni_data API path selects vars via mock", {
     year = 2024,
     uf = "AC",
     month = 1,
-    vars = c("data_vacina", "descricao_vacina"),
+    vars = c("dt_vacina", "ds_nome"),
     parse = FALSE,
     cache = FALSE,
     source = "datasus"
   )
 
-  expect_true("data_vacina" %in% names(result))
-  expect_true("descricao_vacina" %in% names(result))
-  expect_false("tipo_sexo_paciente" %in% names(result))
+  expect_true("dt_vacina" %in% names(result))
+  expect_true("ds_nome" %in% names(result))
+  expect_false("tp_sexo_paciente" %in% names(result))
   expect_true("year" %in% names(result))
   expect_true("uf_source" %in% names(result))
 })
@@ -2504,8 +2506,8 @@ test_that("sipni_data with col_types override in API path", {
         year = as.integer(year),
         month = 1L,
         uf_source = uf,
-        data_vacina = "2024-01-15",
-        numero_idade_paciente = "30"
+        dt_vacina = "2024-01-15",
+        nu_idade_paciente = "30"
       )
     },
     .map_parallel = function(.x, .f, ..., .delay = NULL) {
@@ -2518,13 +2520,13 @@ test_that("sipni_data with col_types override in API path", {
     uf = "AC",
     month = 1,
     parse = TRUE,
-    col_types = list(numero_idade_paciente = "character"),
+    col_types = list(nu_idade_paciente = "character"),
     cache = FALSE,
     source = "datasus"
   )
 
   # override should keep it as character
-  expect_type(result$numero_idade_paciente, "character")
+  expect_type(result$nu_idade_paciente, "character")
 })
 
 # ============================================================================
@@ -2538,7 +2540,7 @@ test_that(".sipni_api_download_and_read delegates to csv_download_months", {
         year = as.integer(year),
         month = months[1],
         uf_source = uf,
-        data_vacina = "2024-01-15"
+        dt_vacina = "2024-01-15"
       )
     }
   )
@@ -2569,7 +2571,7 @@ test_that("sipni_data reports partial download failures (API)", {
         year = as.integer(year),
         month = 1L,
         uf_source = uf,
-        data_vacina = "2024-01-15"
+        dt_vacina = "2024-01-15"
       )
     },
     .map_parallel = function(.x, .f, ..., .delay = NULL) {
