@@ -124,8 +124,10 @@ stops in May, and TabNet has later corrections to 2017 and 2018.
 
 \emph{Subtotals in the doses, 2004--2016.} Some rows do not count a vaccine but
 repeat doses of other rows, for the coverage calculation: \code{IMUNO} 73,
-74, 75, 80, 95, 98, X150 to X160, XX or empty. They are in no DATASUS code
-table, and adding up \code{QT_DOSE} with them inflates the total by up to
+74, 75, 80, 95, 98, X150 to X160, XX or empty. They are not in the
+vaccine table of DATASUS (IMUNO.CNV): the numeric ones are only in its
+coverage tables, as groups of vaccines, and the others are in no table.
+Adding up \code{QT_DOSE} with them inflates the total by up to
 69\% (2016). Keep only the codes of the dictionary:
 \code{subset(x, IMUNO \%in\% sipni_dictionary("IMUNO", lookup = TRUE)$code)}.
 The result is the TabNet total of every state from 1994 to 2016 (two doses
