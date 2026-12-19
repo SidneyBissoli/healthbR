@@ -40,9 +40,9 @@ falls back automatically to the official DATASUS/OpenDataSUS sources.
 
 Why the mirror is the default:
 
-- The Ministry decommissioned the old OpenDataSUS host in 2026 and
-  removed the 2020–2025 microdata files from the new one; **only the
-  mirror holds the complete 2020+ series**.
+- The Ministry republishes the files of any month, old ones included.
+  The mirror follows, and a month in your local cache is read again when
+  it changed at the source.
 - Only the requested UF/month partitions are transferred (no ~1.4 GB
   national CSV download to extract one UF).
 - Aggregates read in seconds (the DATASUS FTP is slow and unstable for
@@ -96,15 +96,15 @@ The default type returns aggregated dose counts (1994–2019):
 
 ### Key variables (DPNI)
 
-| Variable  | Description                         |
-|-----------|-------------------------------------|
-| ANO       | Reference year                      |
-| UF        | UF code (IBGE 2 digits)             |
-| MUNIC     | Municipality code (IBGE 6 digits)   |
-| IMUNO     | Immunobiological code               |
-| DOSE      | Dose type (1st, 2nd, booster, etc.) |
-| QT_DOSE   | Number of doses applied             |
-| FX_ETARIA | Age group (coded)                   |
+| Variable  | Description                                                |
+|-----------|------------------------------------------------------------|
+| ANO       | Reference year                                             |
+| UF        | UF code (IBGE 2 digits)                                    |
+| MUNIC     | Municipality code (IBGE; 7 digits until 2012, 6 from 2013) |
+| IMUNO     | Immunobiological code                                      |
+| DOSE      | Dose type (1st, 2nd, booster, etc.)                        |
+| QT_DOSE   | Number of doses applied                                    |
+| FX_ETARIA | Age group (coded)                                          |
 
 ### Using the dictionary
 
@@ -150,15 +150,15 @@ The CPNI type provides coverage rates per municipality:
 
 ### Key variables (CPNI)
 
-| Variable | Description                       |
-|----------|-----------------------------------|
-| ANO      | Reference year                    |
-| UF       | UF code (IBGE 2 digits)           |
-| MUNIC    | Municipality code (IBGE 6 digits) |
-| IMUNO    | Immunobiological code             |
-| QT_DOSE  | Number of doses applied           |
-| POP      | Target population                 |
-| COBERT   | Vaccination coverage (%)          |
+| Variable | Description                                                |
+|----------|------------------------------------------------------------|
+| ANO      | Reference year                                             |
+| UF       | UF code (IBGE 2 digits)                                    |
+| MUNIC    | Municipality code (IBGE; 7 digits until 2012, 6 from 2013) |
+| IMUNO    | Immunobiological code                                      |
+| QT_DOSE  | Number of doses applied                                    |
+| POP      | Target population                                          |
+| COBERT   | Vaccination coverage (%)                                   |
 
 ## Microdata (2020+)
 
@@ -173,17 +173,21 @@ these years:
 
 **Column names differ by source.** The mirror publishes the Ministry’s
 JSON exports (56 fields, no CSV serialization artifacts); the
-OpenDataSUS CSVs use different names (~47 fields). Each source returns
-its columns exactly as published — healthbR does not rename or remap
-them:
+OpenDataSUS CSVs have the same 56 fields, seven with another name. Each
+source returns its columns exactly as published — healthbR does not
+rename or remap them:
 
-| R2 mirror (default)     | DATASUS CSV                |
-|-------------------------|----------------------------|
-| `dt_vacina`             | `data_vacina`              |
-| `ds_vacina`             | `descricao_vacina`         |
-| `tp_sexo_paciente`      | `tipo_sexo_paciente`       |
-| `nu_idade_paciente`     | `numero_idade_paciente`    |
-| `sg_uf_estabelecimento` | `sigla_uf_estabelecimento` |
+| R2 mirror (default)               | DATASUS CSV            |
+|-----------------------------------|------------------------|
+| `sg_vacina`                       | `sg_imunobiologico`    |
+| `ds_vacina`                       | `ds_nome`              |
+| `ds_dose_vacina`                  | `ds_tipo_dose`         |
+| `ds_estrategia_vacinacao`         | `no_estrategia`        |
+| `ds_vacina_grupo_atendimento`     | `no_grupo_atendimento` |
+| `co_vacina_categoria_atendimento` | `co_categoria`         |
+| `ds_vacina_categoria_atendimento` | `ds_categoria`         |
+
+The other 49 fields have the same name in both.
 
 ### Key variables (R2 microdata)
 
@@ -210,7 +214,7 @@ them:
 `# microdata variables, R2 mirror (default; 56 fields)`\
 [`sipni_variables`](https://sidneybissoli.github.io/healthbR/reference/sipni_variables.md)`(``type ``=`` ``"API"``)`\
 \
-`# microdata variables, OpenDataSUS CSV (~47 fields)`\
+`# microdata variables, OpenDataSUS CSV (same 56 fields, seven renamed)`\
 [`sipni_variables`](https://sidneybissoli.github.io/healthbR/reference/sipni_variables.md)`(``type ``=`` ``"API"``, source ``=`` ``"datasus"``)`\
 \
 `# search`\
@@ -247,14 +251,22 @@ because the files are annual.
 `  `[`group_by`](https://dplyr.tidyverse.org/reference/group_by.html)`(``IMUNO``)`` ``|>`\
 `  `[`summarize`](https://dplyr.tidyverse.org/reference/summarise.html)`(``total_doses ``=`` `[`sum`](https://rdrr.io/r/base/sum.html)`(`[`as.integer`](https://rdrr.io/r/base/integer.html)`(``QT_DOSE``)``, na.rm ``=`` ``TRUE``)``,`\
 `            .groups ``=`` ``"drop"``)`` ``|>`\
-`  `[`left_join`](https://dplyr.tidyverse.org/reference/mutate-joins.html)`(``imuno_labels``, by ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"IMUNO"`` ``=`` ``"code"``)``)`` ``|>`\
+`  `[`inner_join`](https://dplyr.tidyverse.org/reference/mutate-joins.html)`(``imuno_labels``, by ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"IMUNO"`` ``=`` ``"code"``)``)`` ``|>`\
 `  `[`arrange`](https://dplyr.tidyverse.org/reference/arrange.html)`(`[`desc`](https://dplyr.tidyverse.org/reference/desc.html)`(``total_doses``)``)`\
 \
 `doses_by_vaccine`
 
-Note: the 2019 aggregated data are drastically incomplete *at the
-source* (the Ministry was migrating to the new SI-PNI that year); totals
-are a fraction of 2018’s. This is faithful to what DATASUS publishes.
+The
+[`inner_join()`](https://dplyr.tidyverse.org/reference/mutate-joins.html)
+matters in 2004, 2005, 2009 and from 2012 to 2016. In those years the
+files also have subtotals, under codes that are in no DATASUS table (73,
+74, 75, 80, 95, 98, X150 to X160, XX) or with no code at all, which
+repeat doses of other rows. Added up with the rest, they inflate the
+national total by 12% to 69%. Without them the totals are those of
+TabNet, which itself adds code 75 in 2004, 2005, 2009 and 2012.
+
+The 2019 files stop in May: DATASUS has not updated them since. For the
+whole year, and for later corrections to 2017 and 2018, use TabNet.
 
 ## Example: coverage trends over time
 
@@ -266,11 +278,13 @@ are a fraction of 2018’s. This is faithful to what DATASUS publishes.
 `  uf ``=`` ``"SP"`\
 `)`\
 \
-`# average coverage by year`\
+`# BCG coverage of the state by year: doses over target population. The mean`\
+`# of COBERT would give a small town the weight of the capital`\
 `sp_cov`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``IMUNO`` ``==`` ``"072"``)`` ``|>`\
 `  `[`group_by`](https://dplyr.tidyverse.org/reference/group_by.html)`(``year``)`` ``|>`\
 `  `[`summarize`](https://dplyr.tidyverse.org/reference/summarise.html)`(`\
-`    mean_coverage ``=`` `[`mean`](https://rdrr.io/r/base/mean.html)`(`[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(``COBERT``)``, na.rm ``=`` ``TRUE``)``,`\
+`    coverage ``=`` ``100`` ``*`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``QT_DOSE``, na.rm ``=`` ``TRUE``)`` ``/`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``POP``, na.rm ``=`` ``TRUE``)``,`\
 `    .groups ``=`` ``"drop"`\
 `  ``)`
 
@@ -336,9 +350,14 @@ as strings):
   [`collect()`](https://dplyr.tidyverse.org/reference/compute.html).
 - Results are cached locally per partition: a second request for the
   same year/month/UF is served from disk.
-- If you pin `source = "datasus"` for 2020+, only the current year’s
-  CSVs exist at the source, and each month is a ~1.4 GB national
-  download.
+- If you pin `source = "datasus"` for 2020+, each month is a national
+  download of 1 to 2 GB.
+- The two exports of the Ministry disagree in two months of 2025. In May
+  the JSON, which the mirror copies, has 5.9 million doses and the CSV
+  has 32.7 million; in October the CSV has 10.0 million and the JSON
+  13.3 million. The missing rows are spread evenly over states and days.
+  [`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md)
+  warns about them until the Ministry republishes the files.
 
 ## Smart type parsing
 

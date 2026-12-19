@@ -15,7 +15,7 @@ registry, vaccination data, and primary care coverage:
 | SIA | [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md) | BPA / APAC / RAAS | Monthly/type/UF | 1994–2026 (PA only before 2008) |
 | SINAN | [`sinan_data()`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md) | Ficha de Notificacao | Annual/National | 1999–2026 |
 | CNES | [`cnes_data()`](https://sidneybissoli.github.io/healthbR/reference/cnes_data.md) | Cadastro de Estabelecimentos | Monthly/type/UF | 2005–2026 |
-| SI-PNI | [`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md) | PNI (doses, cobertura, microdados) | Annual/UF | 1994–2025 |
+| SI-PNI | [`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md) | PNI (doses, cobertura, microdados) | Annual/UF; monthly from 2020 | 1994–2026 |
 | SISAB | [`sisab_data()`](https://sidneybissoli.github.io/healthbR/reference/sisab_data.md) | Cobertura da Atencao Primaria | Monthly | 2007–present |
 
 All seven modules share the same infrastructure:
@@ -420,8 +420,9 @@ provides vaccination data from two sources:
 - **FTP (1994–2019)**: Aggregated data with dose counts and coverage
   rates per municipality/vaccine/age group. Plain .DBF files (not
   DBC-compressed).
-- **OpenDataSUS API (2020–2025)**: Individual-level microdata with one
-  row per vaccination dose (~47 fields per record).
+- **OpenDataSUS (2020 onwards)**: Individual-level microdata with one
+  row per vaccination dose (56 fields per record), read by default from
+  the healthbr-data mirror.
 
 [`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md)
 transparently routes to the correct source based on the requested year.
@@ -450,24 +451,24 @@ transparently routes to the correct source based on the requested year.
 
 ### Key variables (DPNI)
 
-| Variable    | Description                         |
-|-------------|-------------------------------------|
-| `IMUNO`     | Vaccine code (immunobiological)     |
-| `QT_DOSE`   | Number of doses applied             |
-| `DOSE`      | Dose type (1st, 2nd, booster, etc.) |
-| `FX_ETARIA` | Age group (coded)                   |
-| `MUNIC`     | Municipality (IBGE 6-digit code)    |
-| `ANOMES`    | Year and month (YYYYMM)             |
+| Variable    | Description                                           |
+|-------------|-------------------------------------------------------|
+| `IMUNO`     | Vaccine code (immunobiological)                       |
+| `QT_DOSE`   | Number of doses applied                               |
+| `DOSE`      | Dose type (1st, 2nd, booster, etc.)                   |
+| `FX_ETARIA` | Age group (coded)                                     |
+| `MUNIC`     | Municipality (IBGE; 7 digits until 2012, 6 from 2013) |
+| `ANOMES`    | Year and month (YYYYMM)                               |
 
 ### Key variables (CPNI)
 
-| Variable  | Description                      |
-|-----------|----------------------------------|
-| `IMUNO`   | Vaccine code                     |
-| `QT_DOSE` | Number of doses applied          |
-| `POP`     | Target population                |
-| `COBERT`  | Vaccination coverage (%)         |
-| `MUNIC`   | Municipality (IBGE 6-digit code) |
+| Variable  | Description                                           |
+|-----------|-------------------------------------------------------|
+| `IMUNO`   | Vaccine code                                          |
+| `QT_DOSE` | Number of doses applied                               |
+| `POP`     | Target population                                     |
+| `COBERT`  | Vaccination coverage (%)                              |
+| `MUNIC`   | Municipality (IBGE; 7 digits until 2012, 6 from 2013) |
 
 ### Example: doses by vaccine
 
@@ -478,8 +479,10 @@ transparently routes to the correct source based on the requested year.
 `  `[`group_by`](https://dplyr.tidyverse.org/reference/group_by.html)`(``IMUNO``)`` ``|>`\
 `  `[`summarize`](https://dplyr.tidyverse.org/reference/summarise.html)`(``total_doses ``=`` `[`sum`](https://rdrr.io/r/base/sum.html)`(`[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(``QT_DOSE``)``, na.rm ``=`` ``TRUE``)``)`` ``|>`\
 `  `[`arrange`](https://dplyr.tidyverse.org/reference/arrange.html)`(`[`desc`](https://dplyr.tidyverse.org/reference/desc.html)`(``total_doses``)``)`` ``|>`\
-`  `[`left_join`](https://dplyr.tidyverse.org/reference/mutate-joins.html)`(`\
-`    `[`sipni_dictionary`](https://sidneybissoli.github.io/healthbR/reference/sipni_dictionary.md)`(``"IMUNO"``)`` ``|>`` `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``code``, ``label``)``,`\
+`  ``# lookup = TRUE gives the codes found in the data; inner_join() drops the`\
+`  ``# subtotals that the files of 2004-2016 have`\
+`  `[`inner_join`](https://dplyr.tidyverse.org/reference/mutate-joins.html)`(`\
+`    `[`sipni_dictionary`](https://sidneybissoli.github.io/healthbR/reference/sipni_dictionary.md)`(``"IMUNO"``, lookup ``=`` ``TRUE``)`` ``|>`` `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``code``, ``label``)``,`\
 `    by ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"IMUNO"`` ``=`` ``"code"``)`\
 `  ``)`
 

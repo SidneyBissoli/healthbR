@@ -156,8 +156,8 @@ facility registry, vaccination data, and primary care coverage:</p>
 <td>SI-PNI</td>
 <td><code><a href="../reference/sipni_data.html">sipni_data()</a></code></td>
 <td>PNI (doses, cobertura, microdados)</td>
-<td>Annual/UF</td>
-<td>1994–2025</td>
+<td>Annual/UF; monthly from 2020</td>
+<td>1994–2026</td>
 </tr>
 <tr class="even">
 <td>SISAB</td>
@@ -885,9 +885,9 @@ Imunizacoes) provides vaccination data from two sources:</p>
 and coverage rates per municipality/vaccine/age group. Plain .DBF files
 (not DBC-compressed).</li>
 <li>
-<strong>OpenDataSUS API (2020–2025)</strong>: Individual-level
-microdata with one row per vaccination dose (~47 fields per
-record).</li>
+<strong>OpenDataSUS (2020 onwards)</strong>: Individual-level
+microdata with one row per vaccination dose (56 fields per record), read
+by default from the healthbr-data mirror.</li>
 </ul>
 <p><code><a href="../reference/sipni_data.html">sipni_data()</a></code> transparently routes to the correct source
 based on the requested year.</p>
@@ -967,7 +967,7 @@ based on the requested year.</p>
 </tr>
 <tr class="odd">
 <td><code>MUNIC</code></td>
-<td>Municipality (IBGE 6-digit code)</td>
+<td>Municipality (IBGE; 7 digits until 2012, 6 from 2013)</td>
 </tr>
 <tr class="even">
 <td><code>ANOMES</code></td>
@@ -1003,7 +1003,7 @@ based on the requested year.</p>
 </tr>
 <tr class="odd">
 <td><code>MUNIC</code></td>
-<td>Municipality (IBGE 6-digit code)</td>
+<td>Municipality (IBGE; 7 digits until 2012, 6 from 2013)</td>
 </tr>
 </tbody>
 </table>
@@ -1018,8 +1018,10 @@ based on the requested year.</p>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">IMUNO</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarize</a></span><span class="op">(</span>total_doses <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">QT_DOSE</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">total_doses</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="../reference/sipni_dictionary.html">sipni_dictionary</a></span><span class="op">(</span><span class="st">"IMUNO"</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">code</span>, <span class="va">label</span><span class="op">)</span>,</span>
+<span>  <span class="co"># lookup = TRUE gives the codes found in the data; inner_join() drops the</span></span>
+<span>  <span class="co"># subtotals that the files of 2004-2016 have</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/sipni_dictionary.html">sipni_dictionary</a></span><span class="op">(</span><span class="st">"IMUNO"</span>, lookup <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">code</span>, <span class="va">label</span><span class="op">)</span>,</span>
 <span>    by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IMUNO"</span> <span class="op">=</span> <span class="st">"code"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 </div>

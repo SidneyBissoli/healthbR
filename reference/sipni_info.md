@@ -42,7 +42,7 @@ sipni_info()
 #> • R2 healthbr-data (padrão): Parquet idêntico à fonte, série completa
 #> • FTP DATASUS (1994–2019): Dados agregados (DPNI/CPNI) em .DBF
 #> • OpenDataSUS CSV (2020+): Microdados individuais (1 linha por dose);
-#>   em 2026 o Ministério removeu 2020–2025 da fonte — use o espelho R2
+#>   arquivo nacional por mês, de 1 a 2 GB
 #> 
 #> ── Dados disponíveis ──
 #> 
@@ -66,7 +66,7 @@ sipni_info()
 #> QT_DOSE Quantidade de doses aplicadas
 #> DOSE Tipo de dose (1ª, 2ª, Reforço, etc.)
 #> FX_ETARIA Faixa etária
-#> MUNIC Município (IBGE 6 dígitos)
+#> MUNIC Município (IBGE; 7 dígitos até 2012, 6 depois)
 #> 
 #> ── Variáveis-chave (microdados 2020+, R2) ──
 #> 

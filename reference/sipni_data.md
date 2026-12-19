@@ -102,9 +102,7 @@ sipni_data(
   (DATASUS FTP for 1994–2019, OpenDataSUS CSV for 2020+). The default
   `c("r2", "datasus")` tries the mirror first and falls back to the
   official source automatically; pass a single value to disable the
-  fallback. Note: as of 2026 the Ministry removed the 2020–2025
-  microdata files from OpenDataSUS, so those years are only served by
-  `"r2"`. The R2 backend requires the arrow package.
+  fallback. The R2 backend requires the arrow package.
 
 - r2_credentials:
 
@@ -123,15 +121,16 @@ processing timestamp and Ministry source URL from the mirror manifests).
 
 **Output differs by year range – and, for 2020+, by source:**
 
-- **1994–2019 (aggregated)**: DPNI (12 vars) or CPNI (7 vars) columns.
-  Identical for both sources.
+- **1994–2019 (aggregated)**: DPNI (12 columns; 7 until 2003) or CPNI (7
+  columns; 9 until 2012). Identical for both sources.
 
 - **2020+ via R2 (default)**: 56 fields from the Ministry's JSON exports
   (`dt_vacina`, `ds_vacina`, `sg_uf_paciente`, ...). Use
   `sipni_variables(type = "API", source = "r2")` to see the list.
 
-- **2020+ via DATASUS CSV**: ~47 fields with different names
-  (`data_vacina`, `descricao_vacina`, ...). Use
+- **2020+ via DATASUS CSV**: the same 56 fields, seven of them with
+  another name (`ds_nome` for `ds_vacina`, `ds_tipo_dose` for
+  `ds_dose_vacina`, ...). Use
   `sipni_variables(type = "API", source = "datasus")`.
 
 Each source returns its columns exactly as published by the Ministry;
@@ -152,7 +151,31 @@ manifests.
 **Aggregated data (1994–2019):** SI-PNI aggregated data (dose counts and
 coverage rates per municipality, vaccine, and age group). Two file
 types: DPNI (doses) and CPNI (coverage). Served from the R2 mirror as
-Parquet, or from DATASUS FTP as plain .DBF files.
+Parquet, or from DATASUS FTP as plain .DBF files. The files have not
+changed since May 2019, so 2019 stops in May, and TabNet has later
+corrections to 2017 and 2018.
+
+*Subtotals in the doses, 2004–2016.* Some rows do not count a vaccine
+but repeat doses of other rows, for the coverage calculation: `IMUNO`
+73, 74, 75, 80, 95, 98, X150 to X160, XX or empty. They are in no
+DATASUS code table, and adding up `QT_DOSE` with them inflates the total
+by up to 69% (2016). Keep only the codes of the dictionary:
+`subset(x, IMUNO %in% sipni_dictionary("IMUNO", lookup = TRUE)$code)`.
+The result is the TabNet total of every state from 1994 to 2016 (two
+doses apart in Sergipe in 2008), except in 2004, 2005, 2009 and 2012,
+when TabNet also adds code 75, as "Ignorado". The rows are returned
+because they are in the files.
+
+*Coverage.* For more than one municipality use
+`100 * sum(QT_DOSE) / sum(POP)`, as TabNet does, and not the mean of
+`COBERT`.
+
+*Municipality codes.* `MUNIC` has seven digits until 2012 and six from
+2013 on; use `substr(MUNIC, 1, 6)` to compare years.
+
+*States without data.* Twelve states sent nothing in 1994 (AL, AP, DF,
+MG, MS, PB, PR, RJ, RS, SE, SP, TO), three in 1995 (MG, MS, TO) and one
+in 1996 (MG).
 
 **Microdata (2020+):** Individual-level microdata (one row per
 vaccination dose). The `type` parameter is ignored for these years. Via
@@ -164,11 +187,17 @@ partition per state (so other states of that month cost no further
 download); without arrow only the requested state is kept. Either way
 the file is never held whole in memory.
 
-**Availability note (2026):** the Ministry decommissioned the old
-OpenDataSUS host and removed the 2020–2025 files from the new one. The
-R2 mirror holds the complete series; use
+**Months are republished.** The Ministry rewrites the files of any
+month, old ones included. A cached month is compared with the source at
+each call and read again if it changed.
 [`sipni_status()`](https://sidneybissoli.github.io/healthbR/reference/sipni_status.md)
-to see exactly which months are published and when they were processed.
+shows which months the mirror has and when they were processed.
+
+**Two incomplete months.** In May 2025 the Ministry's JSON export, which
+the mirror copies, has 5.9 million doses and the CSV has 32.7 million:
+use `source = "datasus"`. In October 2025 the CSV has 10.0 million and
+the JSON 13.3 million: use the mirror. The function warns when it reads
+the incomplete one, until the Ministry republishes it.
 
 **Lazy evaluation with R2:** with `lazy = TRUE` and the default source,
 the function returns the remote arrow dataset itself – dplyr verbs are
@@ -215,7 +244,6 @@ ac_api <- sipni_data(year = 2024, uf = "AC", month = 1)
 
 # API: select specific variables
 sipni_data(year = 2024, uf = "AC", month = 1,
-           vars = c("descricao_vacina", "tipo_sexo_paciente",
-                    "data_vacina"))
+           vars = c("ds_vacina", "tp_sexo_paciente", "dt_vacina"))
 }
 ```

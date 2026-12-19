@@ -62,6 +62,20 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0.9000" id="healthbr-0409000">healthbR 0.4.0.9000<a class="anchor" aria-label="anchor" href="#healthbr-0409000"></a></h2>
 <div class="section level3">
+<h3 id="si-pni-subtotals-counted-as-doses-outdated-cache-missing-labels-important-0-4-0-9000">SI-PNI: subtotals counted as doses, outdated cache, missing labels (important)<a class="anchor" aria-label="anchor" href="#si-pni-subtotals-counted-as-doses-outdated-cache-missing-labels-important-0-4-0-9000"></a></h3>
+<ul><li>The dose files have rows that repeat doses of other rows (<code>IMUNO</code> 73, 74, 75, 80, 95, 98, X150 to X160, XX or empty). Adding up <code>QT_DOSE</code> with them inflates the total by 12% to 69% in 2004, 2005, 2009 and 2012 to 2016: redo totals made that way. <code><a href="../reference/sipni_data.html">sipni_data()</a></code> now warns about them, also with <code>lazy = TRUE</code>, and <code><a href="../reference/sipni_data.html">?sipni_data</a></code> shows how to leave them out. Without them the totals by state are those of TabNet from 1994 to 2016 (two doses apart in Sergipe in 2008), except in 2004, 2005, 2009 and 2012, when TabNet itself adds one of these codes.</li>
+<li>The Ministry republishes months of the 2020+ microdata at any time, and a cached month was never read again. It is now compared with the source at each call. Months cached by earlier versions are read again once.</li>
+<li>
+<code><a href="../reference/sipni_data.html">sipni_data()</a></code> warns when it reads a month that is incomplete at the Ministry: May 2025 from the mirror, which copies the JSON export (5.9 million doses; the CSV has 32.7 million), and October 2025 with <code>source = "datasus"</code>, which reads the CSV (10.0 million; the JSON has 13.3 million).</li>
+<li>With <code>source = "datasus"</code>, dates and ages of the microdata were returned as text, and <code>sipni_variables("API", source = "datasus")</code> listed 47 column names that the files do not have. They have the 56 columns of the mirror, seven of them with another name.</li>
+<li>
+<code>sipni_dictionary("IMUNO")</code> gains 34 coverage codes (HPV, meningococcal C by age, the totals until 2012) and dose code 30, from official tables.</li>
+<li>
+<code>sipni_variables("CPNI")</code> describes <code>FX_ETARIA</code> and <code>DOSE</code>, which the coverage files have until 2012.</li>
+<li>States with no data at DATASUS in 1994 to 1996 are named in a message.</li>
+<li>The documentation no longer says that the Ministry removed the files of 2020 to 2025: they are back. A vignette example joined <code>sipni_dictionary("IMUNO")</code> without <code>lookup = TRUE</code>, which gives wrong vaccine names.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="sinan-dates-lost-wrong-labels-diseases-from-on-important-0-4-0-9000">SINAN: dates lost, wrong labels, 57 diseases from 1999 on (important)<a class="anchor" aria-label="anchor" href="#sinan-dates-lost-wrong-labels-diseases-from-on-important-0-4-0-9000"></a></h3>
 <ul><li>
 <code><a href="../reference/sinan_data.html">sinan_data()</a></code> with <code>parse = TRUE</code> (the default) turned every date it knew into <code>NA</code>: <code>DT_NOTIFIC</code>, <code>DT_SIN_PRI</code>, <code>DT_OBITO</code> and the others. The files have them as <code>yyyy-mm-dd</code>, not <code>ddmmyyyy</code>. All date columns of all diseases are now parsed.</li>

@@ -95,7 +95,7 @@ Other sipni:
 ``` r
 # built-in fallback dictionary: no network, no cache
 sipni_dictionary(source = "datasus")
-#> # A tibble: 387 × 4
+#> # A tibble: 422 × 4
 #>    variable description       code  label
 #>    <chr>    <chr>             <chr> <chr>
 #>  1 ANO      Ano de referência 1994  1994 
@@ -108,39 +108,39 @@ sipni_dictionary(source = "datasus")
 #>  8 ANO      Ano de referência 2001  2001 
 #>  9 ANO      Ano de referência 2002  2002 
 #> 10 ANO      Ano de referência 2003  2003 
-#> # ℹ 377 more rows
+#> # ℹ 412 more rows
 sipni_dictionary("IMUNO", source = "datasus")
-#> # A tibble: 112 × 4
+#> # A tibble: 147 × 4
 #>    variable description                                  code  label            
 #>    <chr>    <chr>                                        <chr> <chr>            
-#>  1 IMUNO    Código do imunobiológico (cobertura vacinal) 003   dTpa gestante    
-#>  2 IMUNO    Código do imunobiológico (cobertura vacinal) 006   Febre Amarela    
-#>  3 IMUNO    Código do imunobiológico (cobertura vacinal) 009   Haemophilus infl…
-#>  4 IMUNO    Código do imunobiológico (cobertura vacinal) 012   Pneumocócica     
-#>  5 IMUNO    Código do imunobiológico (cobertura vacinal) 018   Sarampo          
-#>  6 IMUNO    Código do imunobiológico (cobertura vacinal) 020   Influenza Campan…
-#>  7 IMUNO    Código do imunobiológico (cobertura vacinal) 021   Tríplice Viral  …
-#>  8 IMUNO    Código do imunobiológico (cobertura vacinal) 053   Meningococo C    
-#>  9 IMUNO    Código do imunobiológico (cobertura vacinal) 061   Rotavírus Humano 
-#> 10 IMUNO    Código do imunobiológico (cobertura vacinal) 072   BCG              
-#> # ℹ 102 more rows
+#>  1 IMUNO    Código do imunobiológico (cobertura vacinal) 002   BCG              
+#>  2 IMUNO    Código do imunobiológico (cobertura vacinal) 003   dTpa gestante    
+#>  3 IMUNO    Código do imunobiológico (cobertura vacinal) 006   Febre Amarela    
+#>  4 IMUNO    Código do imunobiológico (cobertura vacinal) 009   Haemophilus infl…
+#>  5 IMUNO    Código do imunobiológico (cobertura vacinal) 012   Pneumocócica     
+#>  6 IMUNO    Código do imunobiológico (cobertura vacinal) 016   Poliomielite ora…
+#>  7 IMUNO    Código do imunobiológico (cobertura vacinal) 018   Sarampo          
+#>  8 IMUNO    Código do imunobiológico (cobertura vacinal) 020   Influenza Campan…
+#>  9 IMUNO    Código do imunobiológico (cobertura vacinal) 021   Tríplice Viral  …
+#> 10 IMUNO    Código do imunobiológico (cobertura vacinal) 022   Influenza (campa…
+#> # ℹ 137 more rows
 
 # join-ready lookup (data code -> label)
 sipni_dictionary("IMUNO", source = "datasus", lookup = TRUE)
-#> # A tibble: 112 × 4
+#> # A tibble: 147 × 4
 #>    variable description                                  code  label            
 #>    <chr>    <chr>                                        <chr> <chr>            
-#>  1 IMUNO    Código do imunobiológico (cobertura vacinal) 003   dTpa gestante    
-#>  2 IMUNO    Código do imunobiológico (cobertura vacinal) 006   Febre Amarela    
-#>  3 IMUNO    Código do imunobiológico (cobertura vacinal) 009   Haemophilus infl…
-#>  4 IMUNO    Código do imunobiológico (cobertura vacinal) 012   Pneumocócica     
-#>  5 IMUNO    Código do imunobiológico (cobertura vacinal) 018   Sarampo          
-#>  6 IMUNO    Código do imunobiológico (cobertura vacinal) 020   Influenza Campan…
-#>  7 IMUNO    Código do imunobiológico (cobertura vacinal) 021   Tríplice Viral  …
-#>  8 IMUNO    Código do imunobiológico (cobertura vacinal) 053   Meningococo C    
-#>  9 IMUNO    Código do imunobiológico (cobertura vacinal) 061   Rotavírus Humano 
-#> 10 IMUNO    Código do imunobiológico (cobertura vacinal) 072   BCG              
-#> # ℹ 102 more rows
+#>  1 IMUNO    Código do imunobiológico (cobertura vacinal) 002   BCG              
+#>  2 IMUNO    Código do imunobiológico (cobertura vacinal) 003   dTpa gestante    
+#>  3 IMUNO    Código do imunobiológico (cobertura vacinal) 006   Febre Amarela    
+#>  4 IMUNO    Código do imunobiológico (cobertura vacinal) 009   Haemophilus infl…
+#>  5 IMUNO    Código do imunobiológico (cobertura vacinal) 012   Pneumocócica     
+#>  6 IMUNO    Código do imunobiológico (cobertura vacinal) 016   Poliomielite ora…
+#>  7 IMUNO    Código do imunobiológico (cobertura vacinal) 018   Sarampo          
+#>  8 IMUNO    Código do imunobiológico (cobertura vacinal) 020   Influenza Campan…
+#>  9 IMUNO    Código do imunobiológico (cobertura vacinal) 021   Tríplice Viral  …
+#> 10 IMUNO    Código do imunobiológico (cobertura vacinal) 022   Influenza (campa…
+#> # ℹ 137 more rows
 if (FALSE) { # interactive()
 # official .cnv dictionaries from the healthbr-data mirror (downloads once)
 sipni_dictionary()

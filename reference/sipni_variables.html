@@ -92,7 +92,8 @@ name or description. Case-insensitive and accent-insensitive.</p></dd>
 <dd><p>Character. Which source's column set to list for
 <code>type = "API"</code>: <code>"r2"</code> (default; 56 fields from the
 Ministry's JSON exports, served by the R2 mirror) or <code>"datasus"</code>
-(~47 fields of the OpenDataSUS CSV exports). Ignored for DPNI/CPNI
+(the OpenDataSUS CSV exports: the same 56 fields, seven of them with
+another name, such as <code>ds_nome</code> for <code>ds_vacina</code>). Ignored for DPNI/CPNI
 (identical in both sources).</p></dd>
 
 </dl></div>
@@ -116,31 +117,33 @@ Ministry's JSON exports, served by the R2 mirror) or <code>"datasus"</code>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">sipni_variables</span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 12 × 4</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    variable  description                       type      section    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                             <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> ANO       Ano de referência                 character temporal   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> ANOMES    Ano e mês (AAAAMM)                character temporal   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> MES       Mês (01-12)                       character temporal   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> UF        Código UF (IBGE 2 dígitos)        character localizacao</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> MUNIC     Código município (IBGE 6 dígitos) character localizacao</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> FX_ETARIA Faixa etária (codificada)         character paciente   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> IMUNO     Código do imunobiológico          character vacinacao  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> DOSE      Tipo de dose                      character vacinacao  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> QT_DOSE   Quantidade de doses aplicadas     integer   vacinacao  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> DOSE1     (Reservado)                       character vacinacao  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> DOSEN     (Reservado)                       character vacinacao  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">12</span> DIFER     (Reservado)                       character vacinacao  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    variable  description                                           type  section</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                                 <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> ANO       Ano de referência                                     char… tempor…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> ANOMES    Ano e mês (AAAAMM)                                    char… tempor…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> MES       Mês (01-12)                                           char… tempor…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> UF        Código UF (IBGE 2 dígitos)                            char… locali…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> MUNIC     Código município (IBGE; 7 dígitos até 2012, 6 desde … char… locali…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> FX_ETARIA Faixa etária (codificada)                             char… pacien…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> IMUNO     Código do imunobiológico                              char… vacina…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> DOSE      Tipo de dose                                          char… vacina…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> QT_DOSE   Quantidade de doses aplicadas                         inte… vacina…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> DOSE1     (Reservado)                                           char… vacina…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> DOSEN     (Reservado)                                           char… vacina…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">12</span> DIFER     (Reservado)                                           char… vacina…</span>
 <span class="r-in"><span><span class="fu">sipni_variables</span><span class="op">(</span>type <span class="op">=</span> <span class="st">"CPNI"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 7 × 4</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   variable description                       type      section    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                             <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> ANO      Ano de referência                 character temporal   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> UF       Código UF (IBGE 2 dígitos)        character localizacao</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> MUNIC    Código município (IBGE 6 dígitos) character localizacao</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> IMUNO    Código do imunobiológico          character vacinacao  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> QT_DOSE  Quantidade de doses aplicadas     integer   vacinacao  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> POP      População alvo                    integer   vacinacao  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> COBERT   Cobertura vacinal (%)             double    vacinacao  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 9 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   variable  description                                            type  section</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                                  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> ANO       Ano de referência                                      char… tempor…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> UF        Código UF (IBGE 2 dígitos)                             char… locali…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> MUNIC     Código município (IBGE; 7 dígitos até 2012, 6 desde 2… char… locali…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> FX_ETARIA Faixa etária (codificada; até 2012)                    char… pacien…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> IMUNO     Código do imunobiológico                               char… vacina…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> DOSE      Tipo de dose (até 2012)                                char… vacina…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> QT_DOSE   Quantidade de doses aplicadas                          inte… vacina…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">8</span> POP       População alvo                                         inte… vacina…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">9</span> COBERT    Cobertura vacinal (%)                                  doub… vacina…</span>
 <span class="r-in"><span><span class="fu">sipni_variables</span><span class="op">(</span>type <span class="op">=</span> <span class="st">"API"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 56 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    variable              description                               type  section</span>
@@ -157,20 +160,20 @@ Ministry's JSON exports, served by the R2 mirror) or <code>"datasus"</code>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> sg_uf_paciente        Sigla UF de residência do paciente        char… pacien…</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 46 more rows</span></span>
 <span class="r-in"><span><span class="fu">sipni_variables</span><span class="op">(</span>type <span class="op">=</span> <span class="st">"API"</span>, source <span class="op">=</span> <span class="st">"datasus"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 47 × 4</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    variable                          description                   type  section</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                             <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> sigla_uf_estabelecimento          Sigla UF do estabelecimento   char… estabe…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> nome_uf_estabelecimento           Nome UF do estabelecimento    char… estabe…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> codigo_municipio_estabelecimento  Código município do estabele… char… estabe…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> nome_municipio_estabelecimento    Nome município do estabeleci… char… estabe…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> codigo_cnes_estabelecimento       Código CNES do estabelecimen… char… estabe…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> nome_razao_social_estabelecimento Razão social do estabelecime… char… estabe…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> nome_fantasia_estalecimento       Nome fantasia do estabelecim… char… estabe…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> codigo_tipo_estabelecimento       Código tipo do estabelecimen… char… estabe…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> descricao_tipo_estabelecimento    Descrição tipo do estabeleci… char… estabe…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> codigo_natureza_estabelecimento   Código natureza jurídica do … char… estabe…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 37 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 56 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    variable              description                               type  section</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> co_documento          Código único do registro de vacinação (R… char… regist…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> co_paciente           Código anonimizado do paciente            char… pacien…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> tp_sexo_paciente      Sexo do paciente (M/F)                    char… pacien…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> co_raca_cor_paciente  Código raça/cor do paciente               char… pacien…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> no_raca_cor_paciente  Nome raça/cor do paciente                 char… pacien…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> co_municipio_paciente Código município de residência do pacien… char… pacien…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> co_pais_paciente      Código país de residência do paciente     char… pacien…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> no_municipio_paciente Nome município de residência do paciente  char… pacien…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> no_pais_paciente      Nome país de residência do paciente       char… pacien…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> sg_uf_paciente        Sigla UF de residência do paciente        char… pacien…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 46 more rows</span></span>
 <span class="r-in"><span><span class="fu">sipni_variables</span><span class="op">(</span>search <span class="op">=</span> <span class="st">"dose"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   variable description                   type      section  </span>

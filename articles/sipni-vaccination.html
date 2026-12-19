@@ -147,9 +147,9 @@ DATASUS/OpenDataSUS sources.</p>
 <span><span class="fu"><a href="../reference/sipni_data.html">sipni_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2019</span>, uf <span class="op">=</span> <span class="st">"AC"</span>, source <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"datasus"</span>, <span class="st">"r2"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Why the mirror is the default:</p>
 <ul>
-<li>The Ministry decommissioned the old OpenDataSUS host in 2026 and
-removed the 2020–2025 microdata files from the new one; <strong>only the
-mirror holds the complete 2020+ series</strong>.</li>
+<li>The Ministry republishes the files of any month, old ones included.
+The mirror follows, and a month in your local cache is read again when
+it changed at the source.</li>
 <li>Only the requested UF/month partitions are transferred (no ~1.4 GB
 national CSV download to extract one UF).</li>
 <li>Aggregates read in seconds (the DATASUS FTP is slow and unstable for
@@ -219,7 +219,7 @@ reads it:</p>
 </tr>
 <tr class="odd">
 <td>MUNIC</td>
-<td>Municipality code (IBGE 6 digits)</td>
+<td>Municipality code (IBGE; 7 digits until 2012, 6 from 2013)</td>
 </tr>
 <tr class="even">
 <td>IMUNO</td>
@@ -302,7 +302,7 @@ explicitly.</p>
 </tr>
 <tr class="odd">
 <td>MUNIC</td>
-<td>Municipality code (IBGE 6 digits)</td>
+<td>Municipality code (IBGE; 7 digits until 2012, 6 from 2013)</td>
 </tr>
 <tr class="even">
 <td>IMUNO</td>
@@ -336,9 +336,9 @@ ignored for these years:</p>
 <span><span class="va">ac_micro</span></span></code></pre></div>
 <p><strong>Column names differ by source.</strong> The mirror publishes
 the Ministry’s JSON exports (56 fields, no CSV serialization artifacts);
-the OpenDataSUS CSVs use different names (~47 fields). Each source
-returns its columns exactly as published — healthbR does not rename or
-remap them:</p>
+the OpenDataSUS CSVs have the same 56 fields, seven with another name.
+Each source returns its columns exactly as published — healthbR does not
+rename or remap them:</p>
 <table class="table">
 <thead><tr class="header">
 <th>R2 mirror (default)</th>
@@ -346,27 +346,36 @@ remap them:</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>dt_vacina</code></td>
-<td><code>data_vacina</code></td>
+<td><code>sg_vacina</code></td>
+<td><code>sg_imunobiologico</code></td>
 </tr>
 <tr class="even">
 <td><code>ds_vacina</code></td>
-<td><code>descricao_vacina</code></td>
+<td><code>ds_nome</code></td>
 </tr>
 <tr class="odd">
-<td><code>tp_sexo_paciente</code></td>
-<td><code>tipo_sexo_paciente</code></td>
+<td><code>ds_dose_vacina</code></td>
+<td><code>ds_tipo_dose</code></td>
 </tr>
 <tr class="even">
-<td><code>nu_idade_paciente</code></td>
-<td><code>numero_idade_paciente</code></td>
+<td><code>ds_estrategia_vacinacao</code></td>
+<td><code>no_estrategia</code></td>
 </tr>
 <tr class="odd">
-<td><code>sg_uf_estabelecimento</code></td>
-<td><code>sigla_uf_estabelecimento</code></td>
+<td><code>ds_vacina_grupo_atendimento</code></td>
+<td><code>no_grupo_atendimento</code></td>
+</tr>
+<tr class="even">
+<td><code>co_vacina_categoria_atendimento</code></td>
+<td><code>co_categoria</code></td>
+</tr>
+<tr class="odd">
+<td><code>ds_vacina_categoria_atendimento</code></td>
+<td><code>ds_categoria</code></td>
 </tr>
 </tbody>
 </table>
+<p>The other 49 fields have the same name in both.</p>
 <div class="section level3">
 <h3 id="key-variables-r2-microdata">Key variables (R2 microdata)<a class="anchor" aria-label="anchor" href="#key-variables-r2-microdata"></a>
 </h3>
@@ -424,7 +433,7 @@ remap them:</p>
 <span><span class="co"># microdata variables, R2 mirror (default; 56 fields)</span></span>
 <span><span class="fu"><a href="../reference/sipni_variables.html">sipni_variables</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"API"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># microdata variables, OpenDataSUS CSV (~47 fields)</span></span>
+<span><span class="co"># microdata variables, OpenDataSUS CSV (same 56 fields, seven renamed)</span></span>
 <span><span class="fu"><a href="../reference/sipni_variables.html">sipni_variables</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"API"</span>, source <span class="op">=</span> <span class="st">"datasus"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># search</span></span>
@@ -462,14 +471,20 @@ ignored because the files are annual.</p>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">IMUNO</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarize</a></span><span class="op">(</span>total_doses <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">QT_DOSE</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>            .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span><span class="va">imuno_labels</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IMUNO"</span> <span class="op">=</span> <span class="st">"code"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join</a></span><span class="op">(</span><span class="va">imuno_labels</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IMUNO"</span> <span class="op">=</span> <span class="st">"code"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc</a></span><span class="op">(</span><span class="va">total_doses</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">doses_by_vaccine</span></span></code></pre></div>
-<p>Note: the 2019 aggregated data are drastically incomplete <em>at the
-source</em> (the Ministry was migrating to the new SI-PNI that year);
-totals are a fraction of 2018’s. This is faithful to what DATASUS
-publishes.</p>
+<p>The <code><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">inner_join()</a></code> matters in 2004, 2005, 2009 and from
+2012 to 2016. In those years the files also have subtotals, under codes
+that are in no DATASUS table (73, 74, 75, 80, 95, 98, X150 to X160, XX)
+or with no code at all, which repeat doses of other rows. Added up with
+the rest, they inflate the national total by 12% to 69%. Without them
+the totals are those of TabNet, which itself adds code 75 in 2004, 2005,
+2009 and 2012.</p>
+<p>The 2019 files stop in May: DATASUS has not updated them since. For
+the whole year, and for later corrections to 2017 and 2018, use
+TabNet.</p>
 </div>
 <div class="section level2">
 <h2 id="example-coverage-trends-over-time">Example: coverage trends over time<a class="anchor" aria-label="anchor" href="#example-coverage-trends-over-time"></a>
@@ -482,11 +497,13 @@ publishes.</p>
 <span>  uf <span class="op">=</span> <span class="st">"SP"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># average coverage by year</span></span>
+<span><span class="co"># BCG coverage of the state by year: doses over target population. The mean</span></span>
+<span><span class="co"># of COBERT would give a small town the weight of the capital</span></span>
 <span><span class="va">sp_cov</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">IMUNO</span> <span class="op">==</span> <span class="st">"072"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarize</a></span><span class="op">(</span></span>
-<span>    mean_coverage <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">COBERT</span><span class="op">)</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>    coverage <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">QT_DOSE</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">POP</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
 </div>
@@ -554,9 +571,14 @@ start with a single month and UF, or use <code>lazy = TRUE</code> and
 aggregate before <code><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">collect()</a></code>.</li>
 <li>Results are cached locally per partition: a second request for the
 same year/month/UF is served from disk.</li>
-<li>If you pin <code>source = "datasus"</code> for 2020+, only the
-current year’s CSVs exist at the source, and each month is a ~1.4 GB
-national download.</li>
+<li>If you pin <code>source = "datasus"</code> for 2020+, each month is
+a national download of 1 to 2 GB.</li>
+<li>The two exports of the Ministry disagree in two months of 2025. In
+May the JSON, which the mirror copies, has 5.9 million doses and the CSV
+has 32.7 million; in October the CSV has 10.0 million and the JSON 13.3
+million. The missing rows are spread evenly over states and days.
+<code><a href="../reference/sipni_data.html">sipni_data()</a></code> warns about them until the Ministry
+republishes the files.</li>
 </ul>
 </div>
 <div class="section level2">

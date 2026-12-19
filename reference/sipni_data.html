@@ -167,9 +167,7 @@ DuckDB backend requires the <span class="pkg">duckdb</span> package.</p></dd>
 <code>"datasus"</code> (DATASUS FTP for 1994–2019, OpenDataSUS CSV for
 2020+). The default <code>c("r2", "datasus")</code> tries the mirror first
 and falls back to the official source automatically; pass a single
-value to disable the fallback. Note: as of 2026 the Ministry removed
-the 2020–2025 microdata files from OpenDataSUS, so those years are
-only served by <code>"r2"</code>. The R2 backend requires the <span class="pkg">arrow</span>
+value to disable the fallback. The R2 backend requires the <span class="pkg">arrow</span>
 package.</p></dd>
 
 
@@ -188,14 +186,16 @@ the source partition when multiple years/states are combined.
 Attributes: <code>healthbr_source</code> (which source served each era) and,
 for R2 reads, <code>healthbr_provenance</code> (per-partition processing
 timestamp and Ministry source URL from the mirror manifests).</p>
-<p><strong>Output differs by year range – and, for 2020+, by source:</strong></p><ul><li><p><strong>1994–2019 (aggregated)</strong>: DPNI (12 vars) or CPNI (7 vars)
-columns. Identical for both sources.</p></li>
+<p><strong>Output differs by year range – and, for 2020+, by source:</strong></p><ul><li><p><strong>1994–2019 (aggregated)</strong>: DPNI (12 columns; 7 until
+2003) or CPNI (7 columns; 9 until 2012). Identical for both
+sources.</p></li>
 <li><p><strong>2020+ via R2 (default)</strong>: 56 fields from the Ministry's JSON
 exports (<code>dt_vacina</code>, <code>ds_vacina</code>,
 <code>sg_uf_paciente</code>, ...). Use <code>sipni_variables(type =
       "API", source = "r2")</code> to see the list.</p></li>
-<li><p><strong>2020+ via DATASUS CSV</strong>: ~47 fields with different names
-(<code>data_vacina</code>, <code>descricao_vacina</code>, ...). Use
+<li><p><strong>2020+ via DATASUS CSV</strong>: the same 56 fields, seven of them
+with another name (<code>ds_nome</code> for <code>ds_vacina</code>,
+<code>ds_tipo_dose</code> for <code>ds_dose_vacina</code>, ...). Use
 <code>sipni_variables(type = "API", source = "datasus")</code>.</p></li>
 </ul><p>Each source returns its columns exactly as published by the Ministry;
 healthbR does not rename or remap them.</p>
@@ -214,7 +214,26 @@ Ministry source URL of each partition, taken from the mirror's manifests.</p>
 SI-PNI aggregated data (dose counts and coverage rates per municipality,
 vaccine, and age group). Two file types: DPNI (doses) and CPNI
 (coverage). Served from the R2 mirror as Parquet, or from DATASUS FTP
-as plain .DBF files.</p>
+as plain .DBF files. The files have not changed since May 2019, so 2019
+stops in May, and TabNet has later corrections to 2017 and 2018.</p>
+<p><em>Subtotals in the doses, 2004–2016.</em> Some rows do not count a vaccine but
+repeat doses of other rows, for the coverage calculation: <code>IMUNO</code> 73,
+74, 75, 80, 95, 98, X150 to X160, XX or empty. They are in no DATASUS code
+table, and adding up <code>QT_DOSE</code> with them inflates the total by up to
+69% (2016). Keep only the codes of the dictionary:
+<code>subset(x, IMUNO %in% sipni_dictionary("IMUNO", lookup = TRUE)$code)</code>.
+The result is the TabNet total of every state from 1994 to 2016 (two doses
+apart in Sergipe in 2008), except in 2004, 2005, 2009 and 2012, when TabNet
+also adds code 75, as "Ignorado".
+The rows are returned because they are in the files.</p>
+<p><em>Coverage.</em> For more than one municipality use
+<code>100 * sum(QT_DOSE) / sum(POP)</code>, as TabNet does, and not the mean of
+<code>COBERT</code>.</p>
+<p><em>Municipality codes.</em> <code>MUNIC</code> has seven digits until 2012 and six from
+2013 on; use <code>substr(MUNIC, 1, 6)</code> to compare years.</p>
+<p><em>States without data.</em> Twelve states sent nothing in 1994 (AL, AP, DF, MG,
+MS, PB, PR, RJ, RS, SE, SP, TO), three in 1995 (MG, MS, TO) and one in 1996
+(MG).</p>
 <p><strong>Microdata (2020+):</strong>
 Individual-level microdata (one row per vaccination dose). The
 <code>type</code> parameter is ignored for these years. Via R2 the data come
@@ -225,11 +244,15 @@ installed, streamed straight into the local cache with one partition per
 state (so other states of that month cost no further download); without
 <span class="pkg">arrow</span> only the requested state is kept. Either way the file is
 never held whole in memory.</p>
-<p><strong>Availability note (2026):</strong> the Ministry decommissioned the old
-OpenDataSUS host and removed the 2020–2025 files from the new one.
-The R2 mirror holds the complete series; use
-<code><a href="sipni_status.html">sipni_status()</a></code> to see exactly which months are published
-and when they were processed.</p>
+<p><strong>Months are republished.</strong> The Ministry rewrites the files of any month,
+old ones included. A cached month is compared with the source at each call
+and read again if it changed. <code><a href="sipni_status.html">sipni_status()</a></code> shows which
+months the mirror has and when they were processed.</p>
+<p><strong>Two incomplete months.</strong> In May 2025 the Ministry's JSON export, which the
+mirror copies, has 5.9 million doses and the CSV has 32.7 million: use
+<code>source = "datasus"</code>. In October 2025 the CSV has 10.0 million and the
+JSON 13.3 million: use the mirror. The function warns when it reads the
+incomplete one, until the Ministry republishes it.</p>
 <p><strong>Lazy evaluation with R2:</strong> with <code>lazy = TRUE</code> and the default
 source, the function returns the remote arrow dataset itself – dplyr
 verbs are pushed down and only the touched partitions are transferred.
@@ -274,8 +297,7 @@ In this mode the partition columns keep the bucket layout names
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># API: select specific variables</span></span></span>
 <span class="r-in"><span><span class="fu">sipni_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, uf <span class="op">=</span> <span class="st">"AC"</span>, month <span class="op">=</span> <span class="fl">1</span>,</span></span>
-<span class="r-in"><span>           vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"descricao_vacina"</span>, <span class="st">"tipo_sexo_paciente"</span>,</span></span>
-<span class="r-in"><span>                    <span class="st">"data_vacina"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>           vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ds_vacina"</span>, <span class="st">"tp_sexo_paciente"</span>, <span class="st">"dt_vacina"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>

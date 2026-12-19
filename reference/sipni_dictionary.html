@@ -160,7 +160,7 @@ explicit age groups). The built-in fallback dictionary
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># built-in fallback dictionary: no network, no cache</span></span></span>
 <span class="r-in"><span><span class="fu">sipni_dictionary</span><span class="op">(</span>source <span class="op">=</span> <span class="st">"datasus"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 387 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 422 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    variable description       code  label</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> ANO      Ano de referência 1994  1994 </span>
@@ -173,39 +173,39 @@ explicit age groups). The built-in fallback dictionary
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> ANO      Ano de referência 2001  2001 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> ANO      Ano de referência 2002  2002 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> ANO      Ano de referência 2003  2003 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 377 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 412 more rows</span></span>
 <span class="r-in"><span><span class="fu">sipni_dictionary</span><span class="op">(</span><span class="st">"IMUNO"</span>, source <span class="op">=</span> <span class="st">"datasus"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 112 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 147 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    variable description                                  code  label            </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> IMUNO    Código do imunobiológico (cobertura vacinal) 003   dTpa gestante    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> IMUNO    Código do imunobiológico (cobertura vacinal) 006   Febre Amarela    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> IMUNO    Código do imunobiológico (cobertura vacinal) 009   Haemophilus infl…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> IMUNO    Código do imunobiológico (cobertura vacinal) 012   Pneumocócica     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> IMUNO    Código do imunobiológico (cobertura vacinal) 018   Sarampo          </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> IMUNO    Código do imunobiológico (cobertura vacinal) 020   Influenza Campan…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> IMUNO    Código do imunobiológico (cobertura vacinal) 021   Tríplice Viral  …</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> IMUNO    Código do imunobiológico (cobertura vacinal) 053   Meningococo C    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> IMUNO    Código do imunobiológico (cobertura vacinal) 061   Rotavírus Humano </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> IMUNO    Código do imunobiológico (cobertura vacinal) 072   BCG              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 102 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> IMUNO    Código do imunobiológico (cobertura vacinal) 002   BCG              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> IMUNO    Código do imunobiológico (cobertura vacinal) 003   dTpa gestante    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> IMUNO    Código do imunobiológico (cobertura vacinal) 006   Febre Amarela    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> IMUNO    Código do imunobiológico (cobertura vacinal) 009   Haemophilus infl…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> IMUNO    Código do imunobiológico (cobertura vacinal) 012   Pneumocócica     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> IMUNO    Código do imunobiológico (cobertura vacinal) 016   Poliomielite ora…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> IMUNO    Código do imunobiológico (cobertura vacinal) 018   Sarampo          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> IMUNO    Código do imunobiológico (cobertura vacinal) 020   Influenza Campan…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> IMUNO    Código do imunobiológico (cobertura vacinal) 021   Tríplice Viral  …</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> IMUNO    Código do imunobiológico (cobertura vacinal) 022   Influenza (campa…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 137 more rows</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># join-ready lookup (data code -&gt; label)</span></span></span>
 <span class="r-in"><span><span class="fu">sipni_dictionary</span><span class="op">(</span><span class="st">"IMUNO"</span>, source <span class="op">=</span> <span class="st">"datasus"</span>, lookup <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 112 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 147 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    variable description                                  code  label            </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> IMUNO    Código do imunobiológico (cobertura vacinal) 003   dTpa gestante    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> IMUNO    Código do imunobiológico (cobertura vacinal) 006   Febre Amarela    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> IMUNO    Código do imunobiológico (cobertura vacinal) 009   Haemophilus infl…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> IMUNO    Código do imunobiológico (cobertura vacinal) 012   Pneumocócica     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> IMUNO    Código do imunobiológico (cobertura vacinal) 018   Sarampo          </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> IMUNO    Código do imunobiológico (cobertura vacinal) 020   Influenza Campan…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> IMUNO    Código do imunobiológico (cobertura vacinal) 021   Tríplice Viral  …</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> IMUNO    Código do imunobiológico (cobertura vacinal) 053   Meningococo C    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> IMUNO    Código do imunobiológico (cobertura vacinal) 061   Rotavírus Humano </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> IMUNO    Código do imunobiológico (cobertura vacinal) 072   BCG              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 102 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> IMUNO    Código do imunobiológico (cobertura vacinal) 002   BCG              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> IMUNO    Código do imunobiológico (cobertura vacinal) 003   dTpa gestante    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> IMUNO    Código do imunobiológico (cobertura vacinal) 006   Febre Amarela    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> IMUNO    Código do imunobiológico (cobertura vacinal) 009   Haemophilus infl…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> IMUNO    Código do imunobiológico (cobertura vacinal) 012   Pneumocócica     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> IMUNO    Código do imunobiológico (cobertura vacinal) 016   Poliomielite ora…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> IMUNO    Código do imunobiológico (cobertura vacinal) 018   Sarampo          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> IMUNO    Código do imunobiológico (cobertura vacinal) 020   Influenza Campan…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> IMUNO    Código do imunobiológico (cobertura vacinal) 021   Tríplice Viral  …</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> IMUNO    Código do imunobiológico (cobertura vacinal) 022   Influenza (campa…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 137 more rows</span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># interactive()</span></span></span>
 <span class="r-in"><span><span class="co"># official .cnv dictionaries from the healthbr-data mirror (downloads once)</span></span></span>
 <span class="r-in"><span><span class="fu">sipni_dictionary</span><span class="op">(</span><span class="op">)</span></span></span>
