@@ -255,11 +255,11 @@ because the files are annual.
 The
 [`inner_join()`](https://dplyr.tidyverse.org/reference/mutate-joins.html)
 matters in 2004, 2005, 2009 and from 2012 to 2016. In those years the
-files also have subtotals, under codes that are in no DATASUS table (73,
-74, 75, 80, 95, 98, X150 to X160, XX) or with no code at all, which
-repeat doses of other rows. Added up with the rest, they inflate the
-national total by 12% to 69%. Without them the totals are those of
-TabNet, which itself adds code 75 in 2004, 2005, 2009 and 2012.
+files also have subtotals, under codes that are not in the vaccine table
+of DATASUS (73, 74, 75, 80, 95, 98, X150 to X160, XX) or with no code at
+all, which repeat doses of other rows. Added up with the rest, they
+inflate the national total by 12% to 69%. Without them the totals are
+those of TabNet, which itself adds code 75 in 2004, 2005, 2009 and 2012.
 
 The 2019 files stop in May: DATASUS has not updated them since. For the
 whole year, and for later corrections to 2017 and 2018, use TabNet.
