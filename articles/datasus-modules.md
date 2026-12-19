@@ -13,7 +13,7 @@ registry, vaccination data, and primary care coverage:
 | SINASC | [`sinasc_data()`](https://sidneybissoli.github.io/healthbR/reference/sinasc_data.md) | Declaracao de Nascido Vivo (DN) | Annual/UF | 1994–2024 (+ preliminary) |
 | SIH | [`sih_data()`](https://sidneybissoli.github.io/healthbR/reference/sih_data.md) | AIH (Autorizacao de Internacao Hospitalar) | Monthly/UF | 1992–2024 (R2 mirror; FTP from 2008) |
 | SIA | [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md) | BPA / APAC / RAAS | Monthly/type/UF | 1994–2026 (PA only before 2008) |
-| SINAN | [`sinan_data()`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md) | Ficha de Notificacao | Annual/National | 2007–2024 |
+| SINAN | [`sinan_data()`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md) | Ficha de Notificacao | Annual/National | 1999–2026 |
 | CNES | [`cnes_data()`](https://sidneybissoli.github.io/healthbR/reference/cnes_data.md) | Cadastro de Estabelecimentos | Monthly/type/UF | 2005–2026 |
 | SI-PNI | [`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md) | PNI (doses, cobertura, microdados) | Annual/UF | 1994–2025 |
 | SISAB | [`sisab_data()`](https://sidneybissoli.github.io/healthbR/reference/sisab_data.md) | Cobertura da Atencao Primaria | Monthly | 2007–present |
@@ -278,25 +278,23 @@ file types** covering different categories of outpatient care.
 ## SINAN – Notifiable diseases
 
 The SINAN (Sistema de Informacao de Agravos de Notificacao) contains
-individual notification records for 31 compulsorily notifiable diseases.
+individual notification records for 57 compulsorily notifiable diseases.
 Unlike other DATASUS modules, SINAN files are **national** (one file per
 disease per year, covering all of Brazil).
 
 ### Available diseases
 
-SINAN covers 31 diseases. Use
+SINAN covers 57 diseases. Use
 [`sinan_diseases()`](https://sidneybissoli.github.io/healthbR/reference/sinan_diseases.md)
-to see all available codes:
+to see the codes and the years of each one:
 
 \
 [`sinan_diseases`](https://sidneybissoli.github.io/healthbR/reference/sinan_diseases.md)`(``)`\
-`#> # A tibble: 31 x 3`\
-`#>    code  name                      description`\
-`#>    <chr> <chr>                     <chr>`\
-`#>  1 DENG  Dengue                    Dengue`\
-`#>  2 CHIK  Chikungunya               Febre de Chikungunya`\
-`#>  3 ZIKA  Zika                      Zika virus`\
-`#>  4 TUBE  Tuberculose               Tuberculose`\
+`#> # A tibble: 57 x 5`\
+`#>    code  name               description               final     preliminary`\
+`#>    <chr> <chr>              <chr>                     <chr>     <chr>`\
+`#>  1 ACBI  Acidente Biologico Acidente de trabalho com~ 2006-2022 2023-2026`\
+`#>  2 ACGR  Acidente Grave     Acidente de trabalho (gr~ 2006-2022 2023-2026`\
 `#>  ...`\
 \
 `# search for a specific disease`\
@@ -308,8 +306,9 @@ to see all available codes:
 `# dengue notifications, 2022 (default disease)`\
 `dengue`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2022``)`\
 \
-`# tuberculosis notifications, 2020-2022`\
-`tb`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2020``:``2022``, disease ``=`` ``"TUBE"``)`\
+`# tuberculosis notifications, 2020-2022: each disease closes its years on its`\
+`# own schedule, and these are still preliminary`\
+`tb`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2020``:``2022``, disease ``=`` ``"TUBE"``, preliminary ``=`` ``TRUE``)`\
 \
 `# select specific variables`\
 [`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2022``, disease ``=`` ``"DENG"``,`\
@@ -333,15 +332,15 @@ Since files are national, filter by UF after download:
 
 ### Key variables
 
-| Variable     | Description                                         |
-|--------------|-----------------------------------------------------|
-| `DT_NOTIFIC` | Notification date                                   |
-| `ID_AGRAVO`  | Disease code (CID-10)                               |
-| `CS_SEXO`    | Sex (M = Male, F = Female, I = Unknown)             |
+| Variable | Description |
+|----|----|
+| `DT_NOTIFIC` | Notification date |
+| `ID_AGRAVO` | Disease code (CID-10) |
+| `CS_SEXO` | Sex (M = Male, F = Female, I = Unknown) |
 | `NU_IDADE_N` | Age (encoded: 1st digit = unit, digits 2-4 = value) |
-| `ID_MUNICIP` | Municipality of notification (IBGE code)            |
-| `CLASSI_FIN` | Final classification (1 = Confirmed, 2 = Discarded) |
-| `EVOLUCAO`   | Outcome (1 = Cure, 2 = Death from disease)          |
+| `ID_MUNICIP` | Municipality of notification (IBGE code) |
+| `CLASSI_FIN` | Final classification; codes depend on the disease (see [`sinan_dictionary()`](https://sidneybissoli.github.io/healthbR/reference/sinan_dictionary.md)) |
+| `EVOLUCAO` | Outcome (1 = Cure, 2 = Death from disease) |
 
 ### Example: confirmed dengue by month
 
@@ -349,8 +348,8 @@ Since files are national, filter by UF after download:
 `dengue`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2022``, disease ``=`` ``"DENG"``)`\
 \
 `dengue`` ``|>`\
-`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``CLASSI_FIN`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``"1"``, ``"5"``)``)`` ``|>``  ``# confirmed cases`\
-`  `[`mutate`](https://dplyr.tidyverse.org/reference/mutate.html)`(``month ``=`` `[`substr`](https://rdrr.io/r/base/substr.html)`(``DT_NOTIFIC``, ``4``, ``5``)``)`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``CLASSI_FIN`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``"10"``, ``"11"``, ``"12"``)``)`` ``|>``  ``# confirmed cases`\
+`  `[`mutate`](https://dplyr.tidyverse.org/reference/mutate.html)`(``month ``=`` `[`format`](https://rdrr.io/r/base/format.html)`(``DT_NOTIFIC``, ``"%m"``)``)`` ``|>`\
 `  `[`count`](https://dplyr.tidyverse.org/reference/count.html)`(``month``, sort ``=`` ``TRUE``)`
 
 ## CNES – Health facility registry

@@ -17,7 +17,8 @@ sinan_data(
   cache = TRUE,
   cache_dir = NULL,
   lazy = FALSE,
-  backend = c("arrow", "duckdb")
+  backend = c("arrow", "duckdb"),
+  preliminary = FALSE
 )
 ```
 
@@ -25,7 +26,9 @@ sinan_data(
 
 - year:
 
-  Integer. Year(s) of the data. Required.
+  Integer. Year(s) of the data. Required. See
+  [`sinan_years()`](https://sidneybissoli.github.io/healthbR/reference/sinan_years.md)
+  for the years of each disease.
 
 - disease:
 
@@ -81,6 +84,14 @@ sinan_data(
   `"duckdb"`. Only used when `lazy = TRUE`. DuckDB backend requires the
   duckdb package.
 
+- preliminary:
+
+  Logical. If FALSE (default), only final years are accepted and asking
+  for a preliminary year is an error. Set to TRUE to read preliminary
+  years too (see
+  [`sinan_years()`](https://sidneybissoli.github.io/healthbR/reference/sinan_years.md)
+  with `status = "preliminary"`).
+
 ## Value
 
 A tibble with notifiable disease microdata. Includes columns `year` and
@@ -90,8 +101,35 @@ A tibble with notifiable disease microdata. Includes columns `year` and
 
 SINAN files are national (not per-state). Each file contains all
 notifications for a given disease in a given year across all of Brazil.
-To filter by state, use the `SG_UF_NOT` (UF of notification) or
-`ID_MUNICIP` (municipality code) columns after download.
+To filter by state, use the `SG_UF_NOT` (IBGE code of the state of
+notification, such as `"35"`) or `ID_MUNICIP` (municipality code)
+columns after download.
+
+Rows are notifications, not confirmed cases: most files include
+discarded and inconclusive ones (the dengue files have the inconclusive
+but not the discarded ones). Use `CLASSI_FIN` with the labels of
+[`sinan_dictionary()`](https://sidneybissoli.github.io/healthbR/reference/sinan_dictionary.md)
+for the same disease to select cases.
+
+### Preliminary years
+
+The Ministry of Health closes the years of each disease on its own
+schedule, and rewrites the preliminary files without notice. Some
+diseases (AIDS, HIV, viral hepatitis, syphilis, varicella and others)
+have only preliminary files. Preliminary years are read only with
+`preliminary = TRUE`; they are always downloaded again (the cache never
+serves them), and a partition cached while a year was preliminary is
+downloaded again once the year turns final.
+
+### Files up to 2006
+
+Dengue, Chagas disease, hantavirus, both leishmaniases, leptospirosis
+and malaria have files from before SINAN NET, in another layout,
+returned as published: several columns have other names (`NU_IDADE`,
+`CS_ESCOLAR`, `CON_EVOLUC`, `CON_CRITER`, `CON_DT_OBI` instead of
+`NU_IDADE_N`, `CS_ESCOL_N`, `EVOLUCAO`, `CRITERIO`, `DT_OBITO`) and
+codes may differ from those in
+[`sinan_dictionary()`](https://sidneybissoli.github.io/healthbR/reference/sinan_dictionary.md).
 
 Data is downloaded from DATASUS FTP as .dbc files. The .dbc format is
 decompressed internally using vendored C code from the blast library. No
@@ -123,8 +161,11 @@ if (FALSE) { # interactive()
 # dengue notifications, 2022
 dengue_2022 <- sinan_data(year = 2022)
 
-# tuberculosis, 2020-2022
-tb <- sinan_data(year = 2020:2022, disease = "TUBE")
+# tuberculosis, 2018-2019
+tb <- sinan_data(year = 2018:2019, disease = "TUBE")
+
+# viral hepatitis has only preliminary files
+hepatitis <- sinan_data(year = 2022, disease = "HEPA", preliminary = TRUE)
 
 # only key variables
 sinan_data(year = 2022, disease = "DENG",

@@ -62,6 +62,21 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0.9000" id="healthbr-0409000">healthbR 0.4.0.9000<a class="anchor" aria-label="anchor" href="#healthbr-0409000"></a></h2>
 <div class="section level3">
+<h3 id="sinan-dates-lost-wrong-labels-diseases-from-on-important-0-4-0-9000">SINAN: dates lost, wrong labels, 57 diseases from 1999 on (important)<a class="anchor" aria-label="anchor" href="#sinan-dates-lost-wrong-labels-diseases-from-on-important-0-4-0-9000"></a></h3>
+<ul><li>
+<code><a href="../reference/sinan_data.html">sinan_data()</a></code> with <code>parse = TRUE</code> (the default) turned every date it knew into <code>NA</code>: <code>DT_NOTIFIC</code>, <code>DT_SIN_PRI</code>, <code>DT_OBITO</code> and the others. The files have them as <code>yyyy-mm-dd</code>, not <code>ddmmyyyy</code>. All date columns of all diseases are now parsed.</li>
+<li>
+<code>sinan_dictionary("CLASSI_FIN")</code> labeled code <code>"5"</code> as confirmed, and in dengue and chikungunya it is a <strong>discarded</strong> case. The vignettes selected confirmed dengue with <code>c("1", "5")</code>: redo any count made with that filter. It finds no case from 2014 on, misses the severe cases until 2013, and in chikungunya counts the discarded cases (99,579 in 2022). Confirmed dengue is <code>"10"</code>, <code>"11"</code> and <code>"12"</code>, plus <code>"1"</code> to <code>"4"</code> until 2013. <code>EVOLUCAO</code>, <code>CRITERIO</code> and <code>CS_ESCOL_N</code> also had wrong codes.</li>
+<li>The same code means different things in different diseases, so <code><a href="../reference/sinan_dictionary.html">sinan_dictionary()</a></code> gains <code>disease</code> and covers the coded variables of every disease, from the code tables DATASUS publishes for TabWin.</li>
+<li>
+<code><a href="../reference/sinan_variables.html">sinan_variables()</a></code> ignored <code>disease</code> and described 32 columns. It now describes every column of the files of each disease.</li>
+<li>Viral hepatitis, tuberculosis from 2020, congenital and acquired syphilis and many others could not be downloaded, because final and preliminary years were the same for all diseases. Each disease now has its own years: <code><a href="../reference/sinan_years.html">sinan_years()</a></code> gains <code>disease</code>, and <code><a href="../reference/sinan_diseases.html">sinan_diseases()</a></code> shows them.</li>
+<li>27 diseases and events were missing, such as AIDS, HIV, rabies post-exposure care, measles and rubella, neonatal tetanus, toxoplasmosis and work-related diseases. <code>"FETI"</code> and <code>"LEIT"</code> never matched a file and now read <code>"FTIF"</code> and <code>"LTAN"</code>; <code>"FEAM"</code> was removed, as DATASUS has no such file.</li>
+<li>Files from before 2007 are read, starting in 1999 for hantavirus and 2000 for dengue. See <code><a href="../reference/sinan_data.html">?sinan_data</a></code> for their layout.</li>
+<li>
+<strong>Breaking:</strong> preliminary years need <code>preliminary = TRUE</code>, as in <code><a href="../reference/sim_data.html">sim_data()</a></code> and <code><a href="../reference/sinasc_data.html">sinasc_data()</a></code>, and are never served from the cache. Data cached by earlier versions is not reused, since it did not record which years were preliminary; <code><a href="../reference/sinan_clear_cache.html">sinan_clear_cache()</a></code> removes it.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="sia-outpatient-production-from-to-0-4-0-9000">SIA: outpatient production from 1994 to 2007<a class="anchor" aria-label="anchor" href="#sia-outpatient-production-from-to-0-4-0-9000"></a></h3>
 <ul><li>
 <code><a href="../reference/sia_data.html">sia_data()</a></code> reads the PA files from July 1994 to December 2007, which follow another layout. They are returned with their own columns, and <code><a href="../reference/sia_years.html">sia_years()</a></code> now starts in 1994.</li>

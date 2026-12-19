@@ -1,12 +1,12 @@
 # SINAN Data Dictionary
 
-Returns a tibble with the complete data dictionary for the SINAN,
-including variable descriptions and category labels.
+Returns a tibble with the codes and labels of the categorical variables
+of a disease, from the code tables DATASUS publishes for TabWin.
 
 ## Usage
 
 ``` r
-sinan_dictionary(variable = NULL)
+sinan_dictionary(variable = NULL, disease = "DENG")
 ```
 
 ## Arguments
@@ -16,9 +16,28 @@ sinan_dictionary(variable = NULL)
   Character. If provided, returns dictionary for a specific variable
   only. Default: NULL (returns all variables).
 
+- disease:
+
+  Character. Disease code. Default: `"DENG"` (dengue). See
+  [`sinan_diseases()`](https://sidneybissoli.github.io/healthbR/reference/sinan_diseases.md).
+
 ## Value
 
 A tibble with columns: variable, description, code, label.
+
+## Details
+
+The same code means different things in different diseases. `CLASSI_FIN`
+`"2"` is a discarded case in most of them, but a case confirmed by
+clinical and epidemiological criteria in viral hepatitis; in dengue and
+chikungunya, discarded cases are `"5"`. Always pass the disease of the
+data being read.
+
+The tables describe the forms in use since 2007. In dengue, confirmed
+cases are `CLASSI_FIN` 10 to 12 since 2014. Until 2013 they are 1 to 4,
+and some files also have a few 10 to 12, so select both sets. `CRITERIO`
+`"3"` meant clinical criterion until 2010. In `NU_IDADE_N` the first
+digit is the unit and the other three the amount: `"4025"` is 25 years.
 
 ## See also
 
@@ -34,34 +53,49 @@ Other sinan:
 ## Examples
 
 ``` r
-sinan_dictionary()
-#> # A tibble: 51 × 4
-#>    variable description         code  label     
-#>    <chr>    <chr>               <chr> <chr>     
-#>  1 TP_NOT   Tipo de notificação 1     Negativa  
-#>  2 TP_NOT   Tipo de notificação 2     Individual
-#>  3 TP_NOT   Tipo de notificação 3     Surto     
-#>  4 TP_NOT   Tipo de notificação 4     Agregado  
-#>  5 CS_SEXO  Sexo                M     Masculino 
-#>  6 CS_SEXO  Sexo                F     Feminino  
-#>  7 CS_SEXO  Sexo                I     Ignorado  
-#>  8 CS_RACA  Raça/cor            1     Branca    
-#>  9 CS_RACA  Raça/cor            2     Preta     
-#> 10 CS_RACA  Raça/cor            3     Amarela   
-#> # ℹ 41 more rows
-sinan_dictionary("CS_SEXO")
-#> # A tibble: 3 × 4
-#>   variable description code  label    
-#>   <chr>    <chr>       <chr> <chr>    
-#> 1 CS_SEXO  Sexo        M     Masculino
-#> 2 CS_SEXO  Sexo        F     Feminino 
-#> 3 CS_SEXO  Sexo        I     Ignorado 
-sinan_dictionary("EVOLUCAO")
-#> # A tibble: 4 × 4
-#>   variable description      code  label                       
-#>   <chr>    <chr>            <chr> <chr>                       
-#> 1 EVOLUCAO Evolução do caso 1     Cura                        
-#> 2 EVOLUCAO Evolução do caso 2     Óbito pelo agravo notificado
-#> 3 EVOLUCAO Evolução do caso 3     Óbito por outras causas     
-#> 4 EVOLUCAO Evolução do caso 9     Ignorado                    
+sinan_dictionary("CLASSI_FIN")
+#> # A tibble: 16 × 4
+#>    variable   description                 code  label                       
+#>    <chr>      <chr>                       <chr> <chr>                       
+#>  1 CLASSI_FIN Classificação final do caso 01    Dengue Clássico             
+#>  2 CLASSI_FIN Classificação final do caso 02    Dengue com complicações     
+#>  3 CLASSI_FIN Classificação final do caso 03    Febre Hemorrágica do Dengue 
+#>  4 CLASSI_FIN Classificação final do caso 04    Síndrome do Choque do Dengue
+#>  5 CLASSI_FIN Classificação final do caso 05    Descartado                  
+#>  6 CLASSI_FIN Classificação final do caso 08    Inconclusivo                
+#>  7 CLASSI_FIN Classificação final do caso 1     Dengue Clássico             
+#>  8 CLASSI_FIN Classificação final do caso 10    Dengue                      
+#>  9 CLASSI_FIN Classificação final do caso 11    Dengue com sinais de alarme 
+#> 10 CLASSI_FIN Classificação final do caso 12    Dengue grave                
+#> 11 CLASSI_FIN Classificação final do caso 2     Dengue com complicações     
+#> 12 CLASSI_FIN Classificação final do caso 3     Febre Hemorrágica do Dengue 
+#> 13 CLASSI_FIN Classificação final do caso 4     Síndrome do Choque do Dengue
+#> 14 CLASSI_FIN Classificação final do caso 5     Descartado                  
+#> 15 CLASSI_FIN Classificação final do caso 8     Inconclusivo                
+#> 16 CLASSI_FIN Classificação final do caso 99    Ignorado                    
+sinan_dictionary("CLASSI_FIN", disease = "HEPA")
+#> # A tibble: 6 × 4
+#>   variable   description                 code  label                            
+#>   <chr>      <chr>                       <chr> <chr>                            
+#> 1 CLASSI_FIN Classificação final do caso 1     Confirmação laboratorial         
+#> 2 CLASSI_FIN Classificação final do caso 2     Confirmação clínico-epidemiológi…
+#> 3 CLASSI_FIN Classificação final do caso 3     Descartado                       
+#> 4 CLASSI_FIN Classificação final do caso 4     Cicatriz sorológica              
+#> 5 CLASSI_FIN Classificação final do caso 8     Inconclusivo                     
+#> 6 CLASSI_FIN Classificação final do caso 9     Ignorado                         
+sinan_dictionary(disease = "TUBE")
+#> # A tibble: 334 × 4
+#>    variable   description                                code  label   
+#>    <chr>      <chr>                                      <chr> <chr>   
+#>  1 AGRAVAIDS  Aids                                       1     Sim     
+#>  2 AGRAVAIDS  Aids                                       2     Não     
+#>  3 AGRAVAIDS  Aids                                       9     Ignorado
+#>  4 AGRAVALCOO Doenças e agravos associados Alcoolismo    1     Sim     
+#>  5 AGRAVALCOO Doenças e agravos associados Alcoolismo    2     Não     
+#>  6 AGRAVALCOO Doenças e agravos associados Alcoolismo    9     Ignorado
+#>  7 AGRAVDIABE Doenças e agravos associados Diabetes      1     Sim     
+#>  8 AGRAVDIABE Doenças e agravos associados Diabetes      2     Não     
+#>  9 AGRAVDIABE Doenças e agravos associados Diabetes      9     Ignorado
+#> 10 AGRAVDOENC Doenças e agravos associados Doença Mental 1     Sim     
+#> # ℹ 324 more rows
 ```

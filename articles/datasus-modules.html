@@ -143,7 +143,7 @@ facility registry, vaccination data, and primary care coverage:</p>
 <td><code><a href="../reference/sinan_data.html">sinan_data()</a></code></td>
 <td>Ficha de Notificacao</td>
 <td>Annual/National</td>
-<td>2007–2024</td>
+<td>1999–2026</td>
 </tr>
 <tr class="even">
 <td>CNES</td>
@@ -617,23 +617,21 @@ outpatient care.</p>
 <h2 id="sinan-notifiable-diseases">SINAN – Notifiable diseases<a class="anchor" aria-label="anchor" href="#sinan-notifiable-diseases"></a>
 </h2>
 <p>The SINAN (Sistema de Informacao de Agravos de Notificacao) contains
-individual notification records for 31 compulsorily notifiable diseases.
+individual notification records for 57 compulsorily notifiable diseases.
 Unlike other DATASUS modules, SINAN files are <strong>national</strong>
 (one file per disease per year, covering all of Brazil).</p>
 <div class="section level3">
 <h3 id="available-diseases">Available diseases<a class="anchor" aria-label="anchor" href="#available-diseases"></a>
 </h3>
-<p>SINAN covers 31 diseases. Use <code><a href="../reference/sinan_diseases.html">sinan_diseases()</a></code> to see
-all available codes:</p>
+<p>SINAN covers 57 diseases. Use <code><a href="../reference/sinan_diseases.html">sinan_diseases()</a></code> to see
+the codes and the years of each one:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sinan_diseases.html">sinan_diseases</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 31 x 3</span></span>
-<span><span class="co">#&gt;    code  name                      description</span></span>
-<span><span class="co">#&gt;    &lt;chr&gt; &lt;chr&gt;                     &lt;chr&gt;</span></span>
-<span><span class="co">#&gt;  1 DENG  Dengue                    Dengue</span></span>
-<span><span class="co">#&gt;  2 CHIK  Chikungunya               Febre de Chikungunya</span></span>
-<span><span class="co">#&gt;  3 ZIKA  Zika                      Zika virus</span></span>
-<span><span class="co">#&gt;  4 TUBE  Tuberculose               Tuberculose</span></span>
+<span><span class="co">#&gt; # A tibble: 57 x 5</span></span>
+<span><span class="co">#&gt;    code  name               description               final     preliminary</span></span>
+<span><span class="co">#&gt;    &lt;chr&gt; &lt;chr&gt;              &lt;chr&gt;                     &lt;chr&gt;     &lt;chr&gt;</span></span>
+<span><span class="co">#&gt;  1 ACBI  Acidente Biologico Acidente de trabalho com~ 2006-2022 2023-2026</span></span>
+<span><span class="co">#&gt;  2 ACGR  Acidente Grave     Acidente de trabalho (gr~ 2006-2022 2023-2026</span></span>
 <span><span class="co">#&gt;  ...</span></span>
 <span></span>
 <span><span class="co"># search for a specific disease</span></span>
@@ -646,8 +644,9 @@ all available codes:</p>
 <code class="sourceCode R"><span><span class="co"># dengue notifications, 2022 (default disease)</span></span>
 <span><span class="va">dengue</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># tuberculosis notifications, 2020-2022</span></span>
-<span><span class="va">tb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"TUBE"</span><span class="op">)</span></span>
+<span><span class="co"># tuberculosis notifications, 2020-2022: each disease closes its years on its</span></span>
+<span><span class="co"># own schedule, and these are still preliminary</span></span>
+<span><span class="va">tb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"TUBE"</span>, preliminary <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># select specific variables</span></span>
 <span><span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"DENG"</span>,</span>
@@ -673,6 +672,10 @@ all available codes:</p>
 <h3 id="key-variables-3">Key variables<a class="anchor" aria-label="anchor" href="#key-variables-3"></a>
 </h3>
 <table class="table">
+<colgroup>
+<col width="43%">
+<col width="56%">
+</colgroup>
 <thead><tr class="header">
 <th>Variable</th>
 <th>Description</th>
@@ -700,7 +703,8 @@ all available codes:</p>
 </tr>
 <tr class="even">
 <td><code>CLASSI_FIN</code></td>
-<td>Final classification (1 = Confirmed, 2 = Discarded)</td>
+<td>Final classification; codes depend on the disease (see
+<code><a href="../reference/sinan_dictionary.html">sinan_dictionary()</a></code>)</td>
 </tr>
 <tr class="odd">
 <td><code>EVOLUCAO</code></td>
@@ -716,8 +720,8 @@ all available codes:</p>
 <code class="sourceCode R"><span><span class="va">dengue</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"DENG"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">dengue</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CLASSI_FIN</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1"</span>, <span class="st">"5"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span>  <span class="co"># confirmed cases</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>month <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">DT_NOTIFIC</span>, <span class="fl">4</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CLASSI_FIN</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"10"</span>, <span class="st">"11"</span>, <span class="st">"12"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span>  <span class="co"># confirmed cases</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>month <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">DT_NOTIFIC</span>, <span class="st">"%m"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">month</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>

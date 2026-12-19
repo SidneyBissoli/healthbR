@@ -84,7 +84,8 @@ decompressed internally, and returned as a tibble.</p>
 <span>  cache <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  cache_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  lazy <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"arrow"</span>, <span class="st">"duckdb"</span><span class="op">)</span></span>
+<span>  backend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"arrow"</span>, <span class="st">"duckdb"</span><span class="op">)</span>,</span>
+<span>  preliminary <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -93,7 +94,8 @@ decompressed internally, and returned as a tibble.</p>
 
 
 <dl><dt id="arg-year">year<a class="anchor" aria-label="anchor" href="#arg-year"></a></dt>
-<dd><p>Integer. Year(s) of the data. Required.</p></dd>
+<dd><p>Integer. Year(s) of the data. Required. See <code><a href="sinan_years.html">sinan_years()</a></code>
+for the years of each disease.</p></dd>
 
 
 <dt id="arg-disease">disease<a class="anchor" aria-label="anchor" href="#arg-disease"></a></dt>
@@ -145,6 +147,13 @@ to the query engine before collecting into memory. Call
 (default) or <code>"duckdb"</code>. Only used when <code>lazy = TRUE</code>.
 DuckDB backend requires the <span class="pkg">duckdb</span> package.</p></dd>
 
+
+<dt id="arg-preliminary">preliminary<a class="anchor" aria-label="anchor" href="#arg-preliminary"></a></dt>
+<dd><p>Logical. If FALSE (default), only final years are
+accepted and asking for a preliminary year is an error. Set to TRUE to
+read preliminary years too (see <code><a href="sinan_years.html">sinan_years()</a></code> with
+<code>status = "preliminary"</code>).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -156,11 +165,41 @@ combined.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>SINAN files are national (not per-state). Each file contains all
 notifications for a given disease in a given year across all of Brazil.
-To filter by state, use the <code>SG_UF_NOT</code> (UF of notification) or
-<code>ID_MUNICIP</code> (municipality code) columns after download.</p>
+To filter by state, use the <code>SG_UF_NOT</code> (IBGE code of the state of
+notification, such as <code>"35"</code>) or <code>ID_MUNICIP</code> (municipality code) columns
+after download.</p>
+<p>Rows are notifications, not confirmed cases: most files include
+discarded and inconclusive ones (the dengue files have the inconclusive
+but not the discarded ones). Use <code>CLASSI_FIN</code> with the labels of
+<code><a href="sinan_dictionary.html">sinan_dictionary()</a></code> for the same disease to select cases.</p><div class="section">
+<h3 id="preliminary-years">Preliminary years<a class="anchor" aria-label="anchor" href="#preliminary-years"></a></h3>
+
+
+<p>The Ministry of Health closes the years of each disease on its own
+schedule, and rewrites the preliminary files without notice. Some
+diseases (AIDS, HIV, viral hepatitis, syphilis, varicella and others)
+have only preliminary files. Preliminary years are read only with
+<code>preliminary = TRUE</code>; they are always downloaded again (the cache never
+serves them), and a partition cached while a year was preliminary is
+downloaded again once the year turns final.</p>
+</div>
+
+<div class="section">
+<h3 id="files-up-to-">Files up to 2006<a class="anchor" aria-label="anchor" href="#files-up-to-"></a></h3>
+
+
+<p>Dengue, Chagas disease, hantavirus, both leishmaniases, leptospirosis and
+malaria have files from before SINAN NET, in another layout, returned as
+published: several columns have other names (<code>NU_IDADE</code>, <code>CS_ESCOLAR</code>,
+<code>CON_EVOLUC</code>, <code>CON_CRITER</code>, <code>CON_DT_OBI</code> instead of <code>NU_IDADE_N</code>,
+<code>CS_ESCOL_N</code>, <code>EVOLUCAO</code>, <code>CRITERIO</code>, <code>DT_OBITO</code>) and codes may differ
+from those in <code><a href="sinan_dictionary.html">sinan_dictionary()</a></code>.</p>
 <p>Data is downloaded from DATASUS FTP as .dbc files. The .dbc format is
 decompressed internally using vendored C code from the blast library.
-No external dependencies are required.</p><div class="section">
+No external dependencies are required.</p>
+</div>
+
+<div class="section">
 <h3 id="parallel-downloads">Parallel downloads<a class="anchor" aria-label="anchor" href="#parallel-downloads"></a></h3>
 
 
@@ -189,8 +228,11 @@ No external dependencies are required.</p><div class="section">
 <span class="r-in"><span><span class="co"># dengue notifications, 2022</span></span></span>
 <span class="r-in"><span><span class="va">dengue_2022</span> <span class="op">&lt;-</span> <span class="fu">sinan_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># tuberculosis, 2020-2022</span></span></span>
-<span class="r-in"><span><span class="va">tb</span> <span class="op">&lt;-</span> <span class="fu">sinan_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"TUBE"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># tuberculosis, 2018-2019</span></span></span>
+<span class="r-in"><span><span class="va">tb</span> <span class="op">&lt;-</span> <span class="fu">sinan_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2018</span><span class="op">:</span><span class="fl">2019</span>, disease <span class="op">=</span> <span class="st">"TUBE"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># viral hepatitis has only preliminary files</span></span></span>
+<span class="r-in"><span><span class="va">hepatitis</span> <span class="op">&lt;-</span> <span class="fu">sinan_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"HEPA"</span>, preliminary <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># only key variables</span></span></span>
 <span class="r-in"><span><span class="fu">sinan_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"DENG"</span>,</span></span>

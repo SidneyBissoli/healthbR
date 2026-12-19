@@ -10,13 +10,13 @@ forms for compulsory-notification diseases.
 The `healthbR` package provides access to SINAN microdata from the
 DATASUS FTP:
 
-| Feature  | Details                                  |
-|----------|------------------------------------------|
-| Coverage | National (one file per disease per year) |
-| Diseases | 31 notifiable disease codes              |
-| Years    | 2007–2024 (final + preliminary)          |
-| Unit     | One row per notification record          |
-| Format   | .dbc files, decompressed internally      |
+| Feature  | Details                                                   |
+|----------|-----------------------------------------------------------|
+| Coverage | National (one file per disease per year)                  |
+| Diseases | 57 notifiable disease codes                               |
+| Years    | 1999–2026 (final + preliminary), depending on the disease |
+| Unit     | One row per notification record                           |
+| Format   | .dbc files, decompressed internally                       |
 
 ## Getting started
 
@@ -28,10 +28,14 @@ DATASUS FTP:
 
 \
 [`sinan_years`](https://sidneybissoli.github.io/healthbR/reference/sinan_years.md)`(``)`\
-`#> [1] 2007 2008 2009 ... 2022`\
+`#> [1] 2000 2001 2002 ... 2025`\
 \
 [`sinan_years`](https://sidneybissoli.github.io/healthbR/reference/sinan_years.md)`(``status ``=`` ``"all"``)`\
-`#> [1] 2007 2008 ... 2022 2023 2024`
+`#> [1] 2000 2001 ... 2025 2026`\
+\
+`# the default is dengue; each disease has its own years`\
+[`sinan_years`](https://sidneybissoli.github.io/healthbR/reference/sinan_years.md)`(``status ``=`` ``"final"``, disease ``=`` ``"TUBE"``)`\
+`#> [1] 2001 2002 ... 2019`
 
 ### Module information
 
@@ -40,7 +44,7 @@ DATASUS FTP:
 
 ## Exploring diseases
 
-SINAN covers 31 notifiable diseases. Use
+SINAN covers 57 notifiable diseases. Use
 [`sinan_diseases()`](https://sidneybissoli.github.io/healthbR/reference/sinan_diseases.md)
 to browse them:
 
@@ -79,7 +83,7 @@ Common disease codes:
 ### Multiple years
 
 \
-`tb`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2020``:``2022``, disease ``=`` ``"TUBE"``)`\
+`tb`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2017``:``2019``, disease ``=`` ``"TUBE"``)`\
 `tb`
 
 ### Selecting variables
@@ -98,7 +102,7 @@ Common disease codes:
 \
 [`sinan_variables`](https://sidneybissoli.github.io/healthbR/reference/sinan_variables.md)`(``)`\
 [`sinan_variables`](https://sidneybissoli.github.io/healthbR/reference/sinan_variables.md)`(``search ``=`` ``"sexo"``)`\
-[`sinan_variables`](https://sidneybissoli.github.io/healthbR/reference/sinan_variables.md)`(``search ``=`` ``"municipio"``)`
+[`sinan_variables`](https://sidneybissoli.github.io/healthbR/reference/sinan_variables.md)`(``disease ``=`` ``"TUBE"``, search ``=`` ``"tratamento"``)`
 
 ## Filtering by state
 
@@ -117,18 +121,18 @@ unit, use the `SG_UF_NOT` (UF of notification) or `ID_MUNICIP`
 
 ## Key variables
 
-| Variable   | Description                                                    |
-|------------|----------------------------------------------------------------|
-| DT_NOTIFIC | Notification date                                              |
-| ID_AGRAVO  | Disease code (CID-10)                                          |
-| SG_UF_NOT  | UF of notification (IBGE code)                                 |
-| ID_MUNICIP | Municipality of notification (IBGE 6 digits)                   |
-| CS_SEXO    | Sex (M/F/I)                                                    |
-| NU_IDADE_N | Age (encoded: 1st digit = unit, digits 2-3 = value)            |
-| CS_RACA    | Race/color (1=White, 2=Black, 3=Yellow, 4=Brown, 5=Indigenous) |
-| CLASSI_FIN | Final classification (1=Confirmed, 2=Discarded)                |
-| EVOLUCAO   | Outcome (1=Cured, 2=Death by disease, 3=Death other causes)    |
-| CRITERIO   | Confirmation criteria (1=Lab, 2=Clinical-epi)                  |
+| Variable | Description |
+|----|----|
+| DT_NOTIFIC | Notification date |
+| ID_AGRAVO | Disease code (CID-10) |
+| SG_UF_NOT | UF of notification (IBGE code) |
+| ID_MUNICIP | Municipality of notification (IBGE 6 digits) |
+| CS_SEXO | Sex (M/F/I) |
+| NU_IDADE_N | Age (encoded: 1st digit = unit, digits 2-4 = value; 4025 = 25 years) |
+| CS_RACA | Race/color (1=White, 2=Black, 3=Yellow, 4=Brown, 5=Indigenous) |
+| CLASSI_FIN | Final classification (codes depend on the disease) |
+| EVOLUCAO | Outcome (codes depend on the disease) |
+| CRITERIO | Confirmation criteria (codes depend on the disease) |
 
 ### Using the dictionary
 
@@ -138,8 +142,17 @@ unit, use the `SG_UF_NOT` (UF of notification) or `ID_MUNICIP`
 \
 `# specific variable`\
 [`sinan_dictionary`](https://sidneybissoli.github.io/healthbR/reference/sinan_dictionary.md)`(``"CS_SEXO"``)`\
-[`sinan_dictionary`](https://sidneybissoli.github.io/healthbR/reference/sinan_dictionary.md)`(``"EVOLUCAO"``)`\
-[`sinan_dictionary`](https://sidneybissoli.github.io/healthbR/reference/sinan_dictionary.md)`(``"CLASSI_FIN"``)`
+[`sinan_dictionary`](https://sidneybissoli.github.io/healthbR/reference/sinan_dictionary.md)`(``"CLASSI_FIN"``)`\
+\
+`# the codes of another disease`\
+[`sinan_dictionary`](https://sidneybissoli.github.io/healthbR/reference/sinan_dictionary.md)`(``"CLASSI_FIN"``, disease ``=`` ``"HEPA"``)`
+
+The same code can mean opposite things in two diseases. In dengue,
+`CLASSI_FIN` `"5"` is a **discarded** case, and confirmed cases are
+`"10"`, `"11"` and `"12"` (files until 2013 also have `"1"` to `"4"`).
+In most other diseases `"1"` is confirmed and `"2"` discarded, but in
+viral hepatitis `"2"` is also a confirmed case. Always ask for the
+dictionary of the disease you are reading.
 
 ## Preliminary vs. final data
 
@@ -158,15 +171,23 @@ returns only final years:
 `# both`\
 [`sinan_years`](https://sidneybissoli.github.io/healthbR/reference/sinan_years.md)`(``status ``=`` ``"all"``)`
 
-Preliminary data (2023–2024) may still be revised by the Ministry of
-Health.
+Each disease closes its years on its own schedule. In December 2026
+dengue was final up to 2025 and tuberculosis up to 2019, while AIDS,
+HIV, viral hepatitis and syphilis had only preliminary files.
+[`sinan_diseases()`](https://sidneybissoli.github.io/healthbR/reference/sinan_diseases.md)
+shows the years of all of them.
+
+Preliminary data may still be revised by the Ministry of Health, so they
+are read only when you ask for them, and always downloaded again:
+
+\
+`hepatitis`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2022``, disease ``=`` ``"HEPA"``, preliminary ``=`` ``TRUE``)`
 
 ## Example: confirmed dengue cases by month
 
 \
 `dengue`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2022``, disease ``=`` ``"DENG"``)`` ``|>`\
-`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``CLASSI_FIN`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``"1"``, ``"5"``)``)`` ``|>``  ``# confirmed cases`\
-\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``CLASSI_FIN`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``"10"``, ``"11"``, ``"12"``)``)`` ``|>``  ``# confirmed cases`\
 `  `[`mutate`](https://dplyr.tidyverse.org/reference/mutate.html)`(``month ``=`` `[`as.integer`](https://rdrr.io/r/base/integer.html)`(`[`format`](https://rdrr.io/r/base/format.html)`(``DT_NOTIFIC``, ``"%m"``)``)``)`\
 \
 `cases_by_month`` ``<-`` ``dengue`` ``|>`\
@@ -178,14 +199,15 @@ Health.
 ## Example: tuberculosis by sex and age group
 
 \
-`tb`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2022``, disease ``=`` ``"TUBE"``)`\
+`tb`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2019``, disease ``=`` ``"TUBE"``)`\
 \
-`# decode age: 4th digit means years`\
+`# every row is a tuberculosis case, except when the diagnosis was changed`\
+`# (SITUA_ENCE 6). Age: the first digit is the unit (4 = years)`\
 `tb_age`` ``<-`` ``tb`` ``|>`\
-`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``CLASSI_FIN`` ``==`` ``"1"``)`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``!``SITUA_ENCE`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``"6"``, ``"06"``)``)`` ``|>`\
 `  `[`mutate`](https://dplyr.tidyverse.org/reference/mutate.html)`(`\
 `    age_unit ``=`` `[`substr`](https://rdrr.io/r/base/substr.html)`(``NU_IDADE_N``, ``1``, ``1``)``,`\
-`    age_value ``=`` `[`as.integer`](https://rdrr.io/r/base/integer.html)`(`[`substr`](https://rdrr.io/r/base/substr.html)`(``NU_IDADE_N``, ``2``, ``3``)``)``,`\
+`    age_value ``=`` `[`as.integer`](https://rdrr.io/r/base/integer.html)`(`[`substr`](https://rdrr.io/r/base/substr.html)`(``NU_IDADE_N``, ``2``, ``4``)``)``,`\
 `    age_years ``=`` `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``age_unit`` ``==`` ``"4"``, ``age_value``, ``NA_integer_``)``,`\
 `    age_group ``=`` `[`cut`](https://rdrr.io/r/base/cut.html)`(``age_years``,`\
 `                    breaks ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``15``, ``30``, ``45``, ``60``, ``Inf``)``,`\
@@ -205,7 +227,7 @@ Combine SINAN data with Census population to calculate incidence rates:
 \
 `# step 1: confirmed dengue by UF`\
 `dengue_uf`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2022``, disease ``=`` ``"DENG"``)`` ``|>`\
-`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``CLASSI_FIN`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``"1"``, ``"5"``)``)`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``CLASSI_FIN`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``"10"``, ``"11"``, ``"12"``)``)`` ``|>`\
 `  `[`count`](https://dplyr.tidyverse.org/reference/count.html)`(``SG_UF_NOT``, name ``=`` ``"cases"``)`\
 \
 `# step 2: population from Census 2022`\
@@ -256,7 +278,7 @@ for faster loading. You can also use lazy evaluation:
 `# lazy query (requires arrow)`\
 `dengue_lazy`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2022``, disease ``=`` ``"DENG"``, lazy ``=`` ``TRUE``)`\
 `dengue_lazy`` ``|>`\
-`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``CLASSI_FIN`` ``==`` ``"1"``)`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``CLASSI_FIN`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``"10"``, ``"11"``, ``"12"``)``)`` ``|>`\
 `  `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``DT_NOTIFIC``, ``CS_SEXO``, ``NU_IDADE_N``, ``ID_MUNICIP``)`` ``|>`\
 `  `[`collect`](https://dplyr.tidyverse.org/reference/compute.html)`(``)`
 

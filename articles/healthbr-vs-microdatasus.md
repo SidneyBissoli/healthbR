@@ -629,7 +629,7 @@ read with one and label with the other:
 | SIH (admissions) | [`sih_data()`](https://sidneybissoli.github.io/healthbR/reference/sih_data.md): RD (reduced AIH), 1992–2026; SP (professional services), 1997–2026; RJ (rejected AIH), 2006–2026 | `"SIH-RD"`, `"SIH-RJ"`, `"SIH-SP"`, `"SIH-ER"` |
 | SIA (outpatient) | [`sia_data()`](https://sidneybissoli.github.io/healthbR/reference/sia_data.md): 14 file types, 2008–2026, and PA since 1994 | 12 file types |
 | CNES (facilities) | [`cnes_data()`](https://sidneybissoli.github.io/healthbR/reference/cnes_data.md): 13 file types, 2005–2026 | 13 file types |
-| SINAN (notifiable diseases) | [`sinan_data()`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md): 31 diseases, 2007–2026 | 8 diseases (dengue, chikungunya, zika, malaria, Chagas, visceral and cutaneous leishmaniasis, leptospirosis) |
+| SINAN (notifiable diseases) | [`sinan_data()`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md): 57 diseases, 1999–2026 | 8 diseases (dengue, chikungunya, zika, malaria, Chagas, visceral and cutaneous leishmaniasis, leptospirosis) |
 | SI-PNI (vaccination) | [`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md): 1994–2026 | – |
 | SISAB (primary care) | [`sisab_data()`](https://sidneybissoli.github.io/healthbR/reference/sisab_data.md) | – |
 | Surveys | VIGITEL, PNS, PNAD Continua, POF, Censo denominators | – |

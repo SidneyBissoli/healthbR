@@ -35,13 +35,13 @@ sinan_info()
 #> Fonte: Ministério da Saúde / DATASUS
 #> Acesso: FTP DATASUS
 #> Cobertura: Nacional (um arquivo por agravo por ano)
-#> Agravos: 31 doenças de notificação compulsória
+#> Agravos: 57 doenças e agravos de notificação
 #> 
 #> ── Dados disponíveis ──
 #> 
 #> • `sinan_data()`: Microdados de agravos notificáveis
-#>   Anos definitivos: 2007–2025
-#>   Anos preliminares: 2026–2026
+#>   Anos: 1999–2026, conforme o agravo
+#> • `sinan_years()`: Anos definitivos e preliminares de cada agravo
 #> • `sinan_diseases()`: Lista de agravos disponíveis
 #> • `sinan_variables()`: Lista de variáveis disponíveis
 #> • `sinan_dictionary()`: Dicionário completo com categorias

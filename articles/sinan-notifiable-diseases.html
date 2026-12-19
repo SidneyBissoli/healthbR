@@ -109,11 +109,11 @@ from the DATASUS FTP:</p>
 </tr>
 <tr class="even">
 <td>Diseases</td>
-<td>31 notifiable disease codes</td>
+<td>57 notifiable disease codes</td>
 </tr>
 <tr class="odd">
 <td>Years</td>
-<td>2007–2024 (final + preliminary)</td>
+<td>1999–2026 (final + preliminary), depending on the disease</td>
 </tr>
 <tr class="even">
 <td>Unit</td>
@@ -137,10 +137,14 @@ from the DATASUS FTP:</p>
 </h3>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sinan_years.html">sinan_years</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 2007 2008 2009 ... 2022</span></span>
+<span><span class="co">#&gt; [1] 2000 2001 2002 ... 2025</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/sinan_years.html">sinan_years</a></span><span class="op">(</span>status <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 2007 2008 ... 2022 2023 2024</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2000 2001 ... 2025 2026</span></span>
+<span></span>
+<span><span class="co"># the default is dengue; each disease has its own years</span></span>
+<span><span class="fu"><a href="../reference/sinan_years.html">sinan_years</a></span><span class="op">(</span>status <span class="op">=</span> <span class="st">"final"</span>, disease <span class="op">=</span> <span class="st">"TUBE"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 2001 2002 ... 2019</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="module-information">Module information<a class="anchor" aria-label="anchor" href="#module-information"></a>
@@ -152,7 +156,7 @@ from the DATASUS FTP:</p>
 <div class="section level2">
 <h2 id="exploring-diseases">Exploring diseases<a class="anchor" aria-label="anchor" href="#exploring-diseases"></a>
 </h2>
-<p>SINAN covers 31 notifiable diseases. Use
+<p>SINAN covers 57 notifiable diseases. Use
 <code><a href="../reference/sinan_diseases.html">sinan_diseases()</a></code> to browse them:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># all available diseases</span></span>
@@ -226,7 +230,7 @@ from the DATASUS FTP:</p>
 <h3 id="multiple-years">Multiple years<a class="anchor" aria-label="anchor" href="#multiple-years"></a>
 </h3>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"TUBE"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">tb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2017</span><span class="op">:</span><span class="fl">2019</span>, disease <span class="op">=</span> <span class="st">"TUBE"</span><span class="op">)</span></span>
 <span><span class="va">tb</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -247,7 +251,7 @@ from the DATASUS FTP:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sinan_variables.html">sinan_variables</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/sinan_variables.html">sinan_variables</a></span><span class="op">(</span>search <span class="op">=</span> <span class="st">"sexo"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/sinan_variables.html">sinan_variables</a></span><span class="op">(</span>search <span class="op">=</span> <span class="st">"municipio"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/sinan_variables.html">sinan_variables</a></span><span class="op">(</span>disease <span class="op">=</span> <span class="st">"TUBE"</span>, search <span class="op">=</span> <span class="st">"tratamento"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -301,7 +305,8 @@ download:</p>
 </tr>
 <tr class="even">
 <td>NU_IDADE_N</td>
-<td>Age (encoded: 1st digit = unit, digits 2-3 = value)</td>
+<td>Age (encoded: 1st digit = unit, digits 2-4 = value; 4025 = 25
+years)</td>
 </tr>
 <tr class="odd">
 <td>CS_RACA</td>
@@ -309,15 +314,15 @@ download:</p>
 </tr>
 <tr class="even">
 <td>CLASSI_FIN</td>
-<td>Final classification (1=Confirmed, 2=Discarded)</td>
+<td>Final classification (codes depend on the disease)</td>
 </tr>
 <tr class="odd">
 <td>EVOLUCAO</td>
-<td>Outcome (1=Cured, 2=Death by disease, 3=Death other causes)</td>
+<td>Outcome (codes depend on the disease)</td>
 </tr>
 <tr class="even">
 <td>CRITERIO</td>
-<td>Confirmation criteria (1=Lab, 2=Clinical-epi)</td>
+<td>Confirmation criteria (codes depend on the disease)</td>
 </tr>
 </tbody>
 </table>
@@ -330,8 +335,18 @@ download:</p>
 <span></span>
 <span><span class="co"># specific variable</span></span>
 <span><span class="fu"><a href="../reference/sinan_dictionary.html">sinan_dictionary</a></span><span class="op">(</span><span class="st">"CS_SEXO"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/sinan_dictionary.html">sinan_dictionary</a></span><span class="op">(</span><span class="st">"EVOLUCAO"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/sinan_dictionary.html">sinan_dictionary</a></span><span class="op">(</span><span class="st">"CLASSI_FIN"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/sinan_dictionary.html">sinan_dictionary</a></span><span class="op">(</span><span class="st">"CLASSI_FIN"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># the codes of another disease</span></span>
+<span><span class="fu"><a href="../reference/sinan_dictionary.html">sinan_dictionary</a></span><span class="op">(</span><span class="st">"CLASSI_FIN"</span>, disease <span class="op">=</span> <span class="st">"HEPA"</span><span class="op">)</span></span></code></pre></div>
+<p>The same code can mean opposite things in two diseases. In dengue,
+<code>CLASSI_FIN</code> <code>"5"</code> is a <strong>discarded</strong>
+case, and confirmed cases are <code>"10"</code>, <code>"11"</code> and
+<code>"12"</code> (files until 2013 also have <code>"1"</code> to
+<code>"4"</code>). In most other diseases <code>"1"</code> is confirmed
+and <code>"2"</code> discarded, but in viral hepatitis <code>"2"</code>
+is also a confirmed case. Always ask for the dictionary of the disease
+you are reading.</p>
 </div>
 </div>
 <div class="section level2">
@@ -348,16 +363,22 @@ default, <code><a href="../reference/sinan_years.html">sinan_years()</a></code> 
 <span></span>
 <span><span class="co"># both</span></span>
 <span><span class="fu"><a href="../reference/sinan_years.html">sinan_years</a></span><span class="op">(</span>status <span class="op">=</span> <span class="st">"all"</span><span class="op">)</span></span></code></pre></div>
-<p>Preliminary data (2023–2024) may still be revised by the Ministry of
-Health.</p>
+<p>Each disease closes its years on its own schedule. In December 2026
+dengue was final up to 2025 and tuberculosis up to 2019, while AIDS,
+HIV, viral hepatitis and syphilis had only preliminary files.
+<code><a href="../reference/sinan_diseases.html">sinan_diseases()</a></code> shows the years of all of them.</p>
+<p>Preliminary data may still be revised by the Ministry of Health, so
+they are read only when you ask for them, and always downloaded
+again:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">hepatitis</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"HEPA"</span>, preliminary <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="example-confirmed-dengue-cases-by-month">Example: confirmed dengue cases by month<a class="anchor" aria-label="anchor" href="#example-confirmed-dengue-cases-by-month"></a>
 </h2>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dengue</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"DENG"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CLASSI_FIN</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1"</span>, <span class="st">"5"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span>  <span class="co"># confirmed cases</span></span>
-<span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CLASSI_FIN</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"10"</span>, <span class="st">"11"</span>, <span class="st">"12"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span>  <span class="co"># confirmed cases</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>month <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">DT_NOTIFIC</span>, <span class="st">"%m"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cases_by_month</span> <span class="op">&lt;-</span> <span class="va">dengue</span> <span class="op">|&gt;</span></span>
@@ -369,15 +390,16 @@ Health.</p>
 <div class="section level2">
 <h2 id="example-tuberculosis-by-sex-and-age-group">Example: tuberculosis by sex and age group<a class="anchor" aria-label="anchor" href="#example-tuberculosis-by-sex-and-age-group"></a>
 </h2>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"TUBE"</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2019</span>, disease <span class="op">=</span> <span class="st">"TUBE"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># decode age: 4th digit means years</span></span>
+<span><span class="co"># every row is a tuberculosis case, except when the diagnosis was changed</span></span>
+<span><span class="co"># (SITUA_ENCE 6). Age: the first digit is the unit (4 = years)</span></span>
 <span><span class="va">tb_age</span> <span class="op">&lt;-</span> <span class="va">tb</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CLASSI_FIN</span> <span class="op">==</span> <span class="st">"1"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="va">SITUA_ENCE</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6"</span>, <span class="st">"06"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span></span>
 <span>    age_unit <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">NU_IDADE_N</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>,</span>
-<span>    age_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">NU_IDADE_N</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    age_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">NU_IDADE_N</span>, <span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    age_years <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">age_unit</span> <span class="op">==</span> <span class="st">"4"</span>, <span class="va">age_value</span>, <span class="cn">NA_integer_</span><span class="op">)</span>,</span>
 <span>    age_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">age_years</span>,</span>
 <span>                    breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">15</span>, <span class="fl">30</span>, <span class="fl">45</span>, <span class="fl">60</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
@@ -395,10 +417,10 @@ Health.</p>
 </h2>
 <p>Combine SINAN data with Census population to calculate incidence
 rates:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># step 1: confirmed dengue by UF</span></span>
 <span><span class="va">dengue_uf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"DENG"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CLASSI_FIN</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1"</span>, <span class="st">"5"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CLASSI_FIN</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"10"</span>, <span class="st">"11"</span>, <span class="st">"12"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">SG_UF_NOT</span>, name <span class="op">=</span> <span class="st">"cases"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># step 2: population from Census 2022</span></span>
@@ -415,7 +437,7 @@ rates:</p>
 </h2>
 <p>By default, <code><a href="../reference/sinan_data.html">sinan_data()</a></code> parses columns to appropriate
 types (dates, integers):</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># parsed types (default)</span></span>
 <span><span class="va">dengue</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"DENG"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">dengue</span><span class="op">$</span><span class="va">DT_NOTIFIC</span><span class="op">)</span>  <span class="co"># Date</span></span>
@@ -434,7 +456,7 @@ types (dates, integers):</p>
 <h2 id="cache-management">Cache management<a class="anchor" aria-label="anchor" href="#cache-management"></a>
 </h2>
 <p>Downloaded data is cached locally for faster future access:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># check cache status</span></span>
 <span><span class="fu"><a href="../reference/sinan_cache_status.html">sinan_cache_status</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -442,11 +464,11 @@ types (dates, integers):</p>
 <span><span class="fu"><a href="../reference/sinan_clear_cache.html">sinan_clear_cache</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>If the <code>arrow</code> package is installed, data is cached in
 Parquet format for faster loading. You can also use lazy evaluation:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># lazy query (requires arrow)</span></span>
 <span><span class="va">dengue_lazy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sinan_data.html">sinan_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, disease <span class="op">=</span> <span class="st">"DENG"</span>, lazy <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">dengue_lazy</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CLASSI_FIN</span> <span class="op">==</span> <span class="st">"1"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">CLASSI_FIN</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"10"</span>, <span class="st">"11"</span>, <span class="st">"12"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">DT_NOTIFIC</span>, <span class="va">CS_SEXO</span>, <span class="va">NU_IDADE_N</span>, <span class="va">ID_MUNICIP</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">collect</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>

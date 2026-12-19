@@ -28,7 +28,7 @@ groups:
 | SINASC | Live births | Annual/UF | 1994–2024 |
 | SIH | Hospital admissions (AIH) | Monthly/UF | 1992–2024 |
 | SIA | Outpatient procedures (14 file types; PA only before 2008) | Monthly/UF | 1994–2026 |
-| SINAN | Notifiable diseases (31 diseases) | Annual/National | 2007–2024 |
+| SINAN | Notifiable diseases (57 diseases) | Annual/National | 1999–2026 |
 | CNES | Health facility registry (13 file types) | Monthly/UF | 2005–2024 |
 | SI-PNI | Vaccination (aggregated FTP + microdata API) | Annual/UF | 1994–2025 |
 | SISAB | Primary care coverage indicators (REST API) | Monthly | 2007–present |
@@ -239,7 +239,7 @@ RAAS).
 
 ## SINAN – Notifiable diseases
 
-SINAN contains individual notification records for 31 notifiable
+SINAN contains individual notification records for 57 notifiable
 diseases including dengue, tuberculosis, chikungunya, zika, hepatitis,
 syphilis, and others. Files are **national** (not per-state), so each
 download covers all of Brazil for a given disease and year.
@@ -254,8 +254,8 @@ download covers all of Brazil for a given disease and year.
 `# dengue notifications, 2022`\
 `dengue`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2022``, disease ``=`` ``"DENG"``)`\
 \
-`# tuberculosis, 2020-2022`\
-`tb`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2020``:``2022``, disease ``=`` ``"TUBE"``)`\
+`# tuberculosis, 2020-2022: years still preliminary for this disease`\
+`tb`` ``<-`` `[`sinan_data`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)`(``year ``=`` ``2020``:``2022``, disease ``=`` ``"TUBE"``, preliminary ``=`` ``TRUE``)`\
 \
 `# explore variables and categories`\
 [`sinan_variables`](https://sidneybissoli.github.io/healthbR/reference/sinan_variables.md)`(``)`\

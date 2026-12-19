@@ -1,7 +1,7 @@
 # List Available SINAN Diseases
 
 Returns a tibble with all notifiable diseases (agravos) available in
-SINAN, including codes, names, and descriptions.
+SINAN, including codes, names, descriptions and the years of each one.
 
 ## Usage
 
@@ -18,7 +18,9 @@ sinan_diseases(search = NULL)
 
 ## Value
 
-A tibble with columns: code, name, description.
+A tibble with columns: code, name, description, final and preliminary
+(the years with definitive and with preliminary files, such as
+`"2007-2022"`; empty when there are none).
 
 ## See also
 
@@ -35,30 +37,30 @@ Other sinan:
 
 ``` r
 sinan_diseases()
-#> # A tibble: 31 × 3
-#>    code  name                description                                
-#>    <chr> <chr>               <chr>                                      
-#>  1 ACBI  Acidente Biologico  Acidente de trabalho com material biologico
-#>  2 ACGR  Acidente Grave      Acidente de trabalho grave                 
-#>  3 ANIM  Animais Peconhentos Acidentes por animais peçonhentos          
-#>  4 BOTU  Botulismo           Botulismo                                  
-#>  5 CHAG  Chagas              Doença de Chagas                           
-#>  6 CHIK  Chikungunya         Febre de Chikungunya                       
-#>  7 COQU  Coqueluche          Coqueluche (pertussis)                     
-#>  8 DENG  Dengue              Dengue                                     
-#>  9 DIFT  Difteria            Difteria                                   
-#> 10 ESQU  Esquistossomose     Esquistossomose                            
-#> # ℹ 21 more rows
+#> # A tibble: 57 × 5
+#>    code  name                    description                   final preliminary
+#>    <chr> <chr>                   <chr>                         <chr> <chr>      
+#>  1 ACBI  Acidente Biologico      Acidente de trabalho com exp… "200… 2023-2026  
+#>  2 ACGR  Acidente Grave          Acidente de trabalho (grave,… "200… 2023-2026  
+#>  3 AIDA  Aids Adulto             Aids em adultos (13 anos ou … ""    2007-2024  
+#>  4 AIDC  Aids Crianca            Aids em crianças (menores de… ""    2007-2024  
+#>  5 ANIM  Animais Peconhentos     Acidentes por animais peçonh… "200… 2023-2026  
+#>  6 ANTR  Atendimento Antirrabico Atendimento antirrábico huma… "200… 2025-2026  
+#>  7 BOTU  Botulismo               Botulismo                     "200… 2026       
+#>  8 CANC  Cancer Trabalho         Câncer relacionado ao trabal… "200… 2023-2026  
+#>  9 CHAG  Chagas                  Doença de Chagas aguda        "200… 2023-2025  
+#> 10 CHIK  Chikungunya             Febre de chikungunya          "201… 2026       
+#> # ℹ 47 more rows
 sinan_diseases(search = "dengue")
-#> # A tibble: 1 × 3
-#>   code  name   description
-#>   <chr> <chr>  <chr>      
-#> 1 DENG  Dengue Dengue     
+#> # A tibble: 1 × 5
+#>   code  name   description final     preliminary
+#>   <chr> <chr>  <chr>       <chr>     <chr>      
+#> 1 DENG  Dengue Dengue      2000-2025 2026       
 sinan_diseases(search = "sifilis")
-#> # A tibble: 3 × 3
-#>   code  name                description        
-#>   <chr> <chr>               <chr>              
-#> 1 SIFA  Sifilis Adquirida   Sífilis adquirida  
-#> 2 SIFC  Sifilis Congenita   Sífilis congênita  
-#> 3 SIFG  Sifilis Gestacional Sífilis em gestante
+#> # A tibble: 3 × 5
+#>   code  name                description         final preliminary
+#>   <chr> <chr>               <chr>               <chr> <chr>      
+#> 1 SIFA  Sifilis Adquirida   Sífilis adquirida   ""    2010-2025  
+#> 2 SIFC  Sifilis Congenita   Sífilis congênita   ""    2007-2025  
+#> 3 SIFG  Sifilis Gestacional Sífilis em gestante ""    2007-2025  
 ```

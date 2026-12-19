@@ -54,7 +54,7 @@ e o espelho Parquet lido sem pacote nenhum.
 | **SINASC** | Sistema de Informações sobre Nascidos Vivos | Anual/UF | 1994–2024 |
 | **SIH** | Sistema de Informações Hospitalares (internações) | Mensal/UF | 1992–2026 |
 | **SIA** | Sistema de Informações Ambulatoriais (14 tipos de arquivo; só PA antes de 2008) | Mensal/UF | 1994–2026 |
-| **SINAN** | Sistema de Informação de Agravos de Notificação (31 agravos) | Anual/UF | 2007–2026 |
+| **SINAN** | Sistema de Informação de Agravos de Notificação (57 agravos) | Anual/Nacional | 1999–2026 |
 | **CNES** | Cadastro Nacional de Estabelecimentos de Saúde (13 tipos de arquivo) | Mensal/UF | 2005–2026 |
 | **SI-PNI** | Programa Nacional de Imunizações (agregados 1994–2019, microdados 2020+; servido pelo espelho R2 do healthbr-data, com recurso automático ao DATASUS) | Anual ou Mensal/UF | 1994–2026 |
 
@@ -86,7 +86,7 @@ read.dbc](https://sidneybissoli.github.io/healthbR/articles/healthbr-vs-microdat
 
 |  | healthbR | microdatasus | read.dbc |
 |----|----|----|----|
-| Sistemas do DATASUS | SIM, SINASC, SIH, SIA, SINAN (31 agravos), CNES, SI-PNI | SIM, SINASC, SIH, SIA, SINAN (8 agravos), CNES | qualquer `.dbc` que você baixar |
+| Sistemas do DATASUS | SIM, SINASC, SIH, SIA, SINAN (57 agravos), CNES, SI-PNI | SIM, SINASC, SIH, SIA, SINAN (8 agravos), CNES | qualquer `.dbc` que você baixar |
 | Além do DATASUS | VIGITEL, PNS, PNAD Contínua, POF, Censo, SISAB, ANS, ANVISA | SIGTAP, CADGER e tabelas de municípios | – |
 | Leitor de `.dbc` | C embarcado (blast) | o mesmo código, adaptado do healthbR na 3.0.0 | C próprio; também grava `.dbc` |
 | Códigos | mantidos como códigos; tipados (`Date`, inteiro, double); rótulos por `*_dictionary()` | trocados por rótulos em `process_*()`; todas as colunas character | como o DBF os declara |

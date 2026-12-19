@@ -1,6 +1,6 @@
 # List SINAN Variables
 
-Returns a tibble with available variables in the SINAN microdata,
+Returns a tibble with the variables in the SINAN files of a disease,
 including descriptions and value types.
 
 ## Usage
@@ -13,9 +13,8 @@ sinan_variables(disease = "DENG", search = NULL)
 
 - disease:
 
-  Character. Disease code (e.g., "DENG"). Currently not used for
-  filtering but reserved for future disease-specific variables. Default:
-  "DENG".
+  Character. Disease code. Default: `"DENG"` (dengue). See
+  [`sinan_diseases()`](https://sidneybissoli.github.io/healthbR/reference/sinan_diseases.md).
 
 - search:
 
@@ -25,6 +24,16 @@ sinan_variables(disease = "DENG", search = NULL)
 ## Value
 
 A tibble with columns: variable, description, type, section.
+
+## Details
+
+Each disease has its own investigation form, so most variables are
+specific to it. The list covers every year published for the disease:
+files up to 2006 have other names for several columns (see
+[`sinan_data()`](https://sidneybissoli.github.io/healthbR/reference/sinan_data.md)).
+Descriptions come from the data dictionaries and the TabWin package of
+the Ministry of Health. The columns that neither describes say so
+(search for "sem descricao").
 
 ## See also
 
@@ -41,29 +50,30 @@ Other sinan:
 
 ``` r
 sinan_variables()
-#> # A tibble: 32 × 4
+#> # A tibble: 195 × 4
 #>    variable   description                                          type  section
 #>    <chr>      <chr>                                                <chr> <chr>  
-#>  1 NU_NOTIFIC Número da notificação                                char… notifi…
-#>  2 TP_NOT     Tipo de notificação (1=Negativa, 2=Individual, 3=Su… char… notifi…
-#>  3 ID_AGRAVO  Código do agravo notificado (CID-10)                 char… notifi…
-#>  4 DT_NOTIFIC Data da notificação (dd/mm/aaaa)                     date… notifi…
-#>  5 SEM_NOT    Semana epidemiológica da notificação                 char… notifi…
-#>  6 NU_ANO     Ano da notificação                                   inte… notifi…
-#>  7 DT_SIN_PRI Data dos primeiros sintomas                          date… notifi…
-#>  8 SEM_PRI    Semana epidemiológica dos primeiros sintomas         char… notifi…
-#>  9 NM_PACIENT Nome do paciente                                     char… pacien…
-#> 10 DT_NASC    Data de nascimento                                   date… pacien…
-#> # ℹ 22 more rows
+#>  1 DT_NOTIFIC Data da notificação                                  date  notifi…
+#>  2 DT_SIN_PRI Data dos primeiros sintomas                          date  notifi…
+#>  3 ID_AGRAVO  Código do agravo (CID-10)                            char… notifi…
+#>  4 ID_MUNICIP Município de notificação (IBGE 6 dígitos)            char… notifi…
+#>  5 ID_REGIONA Regional de saúde de notificação                     char… notifi…
+#>  6 ID_UNIDADE Unidade de saúde notificadora (CNES)                 char… notifi…
+#>  7 NU_ANO     Ano da notificação                                   inte… notifi…
+#>  8 SEM_NOT    Semana epidemiológica da notificação (AAAASS)        char… notifi…
+#>  9 SEM_PRI    Semana epidemiológica dos primeiros sintomas (AAAAS… char… notifi…
+#> 10 SG_UF_NOT  UF de notificação (código IBGE)                      char… notifi…
+#> # ℹ 185 more rows
 sinan_variables(search = "sexo")
 #> # A tibble: 1 × 4
-#>   variable description                                type      section 
-#>   <chr>    <chr>                                      <chr>     <chr>   
-#> 1 CS_SEXO  Sexo (M=Masculino, F=Feminino, I=Ignorado) character paciente
-sinan_variables(search = "municipio")
-#> # A tibble: 2 × 4
+#>   variable description             type      section 
+#>   <chr>    <chr>                   <chr>     <chr>   
+#> 1 CS_SEXO  Sexo (M, F, I=Ignorado) character paciente
+sinan_variables(disease = "TUBE", search = "tratamento")
+#> # A tibble: 3 × 4
 #>   variable   description                                      type      section 
 #>   <chr>      <chr>                                            <chr>     <chr>   
-#> 1 ID_MUNICIP Município de notificação (código IBGE 6 dígitos) character residen…
-#> 2 ID_MN_RESI Município de residência (código IBGE 6 dígitos)  character residen…
+#> 1 DT_INIC_TR Data de início do tratamento atual               date      investi…
+#> 2 TRATAMENTO Tipo de Entrada                                  character investi…
+#> 3 TRATSUP_AT Tratamento Diretamente Observado (TDO) realizado character investi…
 ```
