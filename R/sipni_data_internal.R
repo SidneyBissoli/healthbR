@@ -322,7 +322,8 @@ sipni_variables_microdados <- tibble::tribble(
 
 #' IMUNO codes of the dose files that are subtotals, not vaccines
 #'
-#' They are in no DATASUS code table and repeat doses counted in other rows.
+#' They are not in IMUNO.CNV (the numeric ones are only in the coverage tables,
+#' COBIMU*.CNV and IMUNOTC.CNV) and repeat doses counted in other rows.
 #' Without them (and without the rows with no IMUNO, 2013-2016) the files
 #' give the TabNet totals of every year and state from 1994 to 2016 (two
 #' doses apart in Sergipe in 2008), except
