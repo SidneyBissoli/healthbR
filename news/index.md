@@ -31,7 +31,8 @@
 - The documentation of
   [`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md)
   says how the microdata compare with the Ministry’s vaccination panel
-  and with TabNet.
+  and with TabNet. An article on the package site has the tables by
+  state and by vaccine.
 - With `source = "datasus"`, dates and ages of the microdata were
   returned as text, because the package expected 47 column names that
   the CSV files do not have.

@@ -213,7 +213,10 @@ incomplete months aside.
   influenza and card copies, the months of 2020 have 77\\ 101\\ TabNet
   has little influenza in these years: 0.8 million doses in 2021,
   against 11.6 million in the microdata. By year, the microdata have
-  140\\ 41\\
+  143\\ 40\\
+
+The tables by state and by vaccine are in
+<https://sidneybissoli.github.io/healthbR/articles/sipni-agreement.html>.
 
 **Lazy evaluation with R2:** with `lazy = TRUE` and the default source,
 the function returns the remote arrow dataset itself – dplyr verbs are

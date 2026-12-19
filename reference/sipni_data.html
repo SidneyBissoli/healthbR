@@ -35,6 +35,7 @@ are individual-level microdata (one row per vaccination dose)."></head><body>
     <li><a class="dropdown-item" href="../articles/sinan-notifiable-diseases.html">SINAN -- Notifiable diseases</a></li>
     <li><a class="dropdown-item" href="../articles/sinasc-live-births.html">SINASC -- Live births</a></li>
     <li><a class="dropdown-item" href="../articles/sipni-vaccination.html">SI-PNI -- Vaccination</a></li>
+    <li><a class="dropdown-item" href="../articles/sipni-agreement.html">SI-PNI -- Agreement with the official tabulations</a></li>
     <li><a class="dropdown-item" href="../articles/sisab-primary-care.html">SISAB -- Primary care</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Surveys</h6></li>
@@ -266,9 +267,11 @@ Without influenza and card copies, the months of 2020 have 77\<!-- % to -->
 101\<!-- % of its doses, and those of 2021 and 2022 have 87\\% to 106\\%. -->
 TabNet has little influenza in these years: 0.8 million doses in 2021,
 against 11.6 million in the microdata.
-By year, the microdata have 140\<!-- % to 145\\% of its hepatitis B doses and -->
-41\<!-- % to 44\\% of its BCG doses, for reasons not known. --></p></li>
-</ul><p><strong>Lazy evaluation with R2:</strong> with <code>lazy = TRUE</code> and the default
+By year, the microdata have 143\<!-- % to 149\\% of its hepatitis B doses and -->
+40\<!-- % to 45\\% of its BCG doses, for reasons not known. --></p></li>
+</ul><p>The tables by state and by vaccine are in
+<a href="https://sidneybissoli.github.io/healthbR/articles/sipni-agreement.html">https://sidneybissoli.github.io/healthbR/articles/sipni-agreement.html</a>.</p>
+<p><strong>Lazy evaluation with R2:</strong> with <code>lazy = TRUE</code> and the default
 source, the function returns the remote arrow dataset itself – dplyr
 verbs are pushed down and only the touched partitions are transferred.
 In this mode the partition columns keep the bucket layout names

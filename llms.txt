@@ -609,6 +609,8 @@ Product registrations, pharmacovigilance, and SNGPC (HTTPS CSV,
   healthbR](https://sidneybissoli.github.io/healthbR/articles/sinasc-live-births.md):
 - [Vaccination Data with
   SI-PNI](https://sidneybissoli.github.io/healthbR/articles/sipni-vaccination.md):
+- [SI-PNI microdata and the official
+  tabulations](https://sidneybissoli.github.io/healthbR/articles/sipni-agreement.md):
 - [Primary Care Coverage with
   SISAB](https://sidneybissoli.github.io/healthbR/articles/sisab-primary-care.md):
 

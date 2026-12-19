@@ -31,6 +31,7 @@
     <li><a class="dropdown-item" href="../articles/sinan-notifiable-diseases.html">SINAN -- Notifiable diseases</a></li>
     <li><a class="dropdown-item" href="../articles/sinasc-live-births.html">SINASC -- Live births</a></li>
     <li><a class="dropdown-item" href="../articles/sipni-vaccination.html">SI-PNI -- Vaccination</a></li>
+    <li><a class="dropdown-item" href="../articles/sipni-agreement.html">SI-PNI -- Agreement with the official tabulations</a></li>
     <li><a class="dropdown-item" href="../articles/sisab-primary-care.html">SISAB -- Primary care</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Surveys</h6></li>
@@ -69,7 +70,7 @@
 <code><a href="../reference/sipni_data.html">sipni_data()</a></code> warns when it reads a month that is incomplete at the Ministry: May 2025 from the mirror, which copies the JSON export (5.9 million doses; the CSV has 32.7 million), and October 2025 with <code>source = "datasus"</code>, which reads the CSV (10.0 million; the JSON has 13.3 million).</li>
 <li>
 <code><a href="../reference/sipni_data.html">sipni_data()</a></code> also warns in June 2020, December 2020 and August 2021, which are incomplete in both sources: they have about half (2020) and 60% (2021) of the doses of the Ministry’s own tabulations.</li>
-<li>The documentation of <code><a href="../reference/sipni_data.html">sipni_data()</a></code> says how the microdata compare with the Ministry’s vaccination panel and with TabNet.</li>
+<li>The documentation of <code><a href="../reference/sipni_data.html">sipni_data()</a></code> says how the microdata compare with the Ministry’s vaccination panel and with TabNet. An article on the package site has the tables by state and by vaccine.</li>
 <li>With <code>source = "datasus"</code>, dates and ages of the microdata were returned as text, because the package expected 47 column names that the CSV files do not have.</li>
 <li>
 <code>sipni_variables("API")</code> lists the 56 columns that the microdata have, the same in both sources. Seven names were wrong, among them the vaccine (<code>ds_nome</code>, not <code>ds_vacina</code>) and the dose (<code>ds_tipo_dose</code>, not <code>ds_dose_vacina</code>).</li>

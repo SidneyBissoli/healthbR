@@ -45,6 +45,7 @@
     <li><a class="dropdown-item" href="../articles/sinan-notifiable-diseases.html">SINAN -- Notifiable diseases</a></li>
     <li><a class="dropdown-item" href="../articles/sinasc-live-births.html">SINASC -- Live births</a></li>
     <li><a class="dropdown-item" href="../articles/sipni-vaccination.html">SI-PNI -- Vaccination</a></li>
+    <li><a class="dropdown-item" href="../articles/sipni-agreement.html">SI-PNI -- Agreement with the official tabulations</a></li>
     <li><a class="dropdown-item" href="../articles/sisab-primary-care.html">SISAB -- Primary care</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Surveys</h6></li>
@@ -341,7 +342,8 @@ same 56 columns, returned as published.</p>
 copied from a vaccination card, as the panel does by default. From 2021
 on the doses by month then agree to within about 2%, except in the
 current month and in the incomplete months that
-<code><a href="../reference/sipni_data.html">sipni_data()</a></code> warns about:</p>
+<code><a href="../reference/sipni_data.html">sipni_data()</a></code> warns about (<a href="https://sidneybissoli.github.io/healthbR/articles/sipni-agreement.html">tables
+by state and vaccine</a>):</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ac_micro</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">co_origem_registro</span> <span class="op">!=</span> <span class="st">"01"</span> <span class="op">|</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">co_origem_registro</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>

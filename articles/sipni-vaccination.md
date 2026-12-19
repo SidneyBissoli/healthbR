@@ -180,7 +180,8 @@ copied from a vaccination card, as the panel does by default. From 2021
 on the doses by month then agree to within about 2%, except in the
 current month and in the incomplete months that
 [`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md)
-warns about:
+warns about ([tables by state and
+vaccine](https://sidneybissoli.github.io/healthbR/articles/sipni-agreement.html)):
 
 \
 `ac_micro`` ``|>`\
