@@ -89,12 +89,8 @@ name or description. Case-insensitive and accent-insensitive.</p></dd>
 
 
 <dt id="arg-source">source<a class="anchor" aria-label="anchor" href="#arg-source"></a></dt>
-<dd><p>Character. Which source's column set to list for
-<code>type = "API"</code>: <code>"r2"</code> (default; 56 fields from the
-Ministry's JSON exports, served by the R2 mirror) or <code>"datasus"</code>
-(the OpenDataSUS CSV exports: the same 56 fields, seven of them with
-another name, such as <code>ds_nome</code> for <code>ds_vacina</code>). Ignored for DPNI/CPNI
-(identical in both sources).</p></dd>
+<dd><p>Character. <code>"r2"</code> (default) or <code>"datasus"</code>. Both
+sources have the same columns, so the result is the same.</p></dd>
 
 </dl></div>
     <div class="section level2">

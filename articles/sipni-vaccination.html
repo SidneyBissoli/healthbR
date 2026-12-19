@@ -334,50 +334,20 @@ ignored for these years:</p>
 <code class="sourceCode R"><span><span class="co"># microdata for Acre, January 2024</span></span>
 <span><span class="va">ac_micro</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sipni_data.html">sipni_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, uf <span class="op">=</span> <span class="st">"AC"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">ac_micro</span></span></code></pre></div>
-<p><strong>Column names differ by source.</strong> The mirror publishes
-the Ministry’s JSON exports (56 fields, no CSV serialization artifacts);
-the OpenDataSUS CSVs have the same 56 fields, seven with another name.
-Each source returns its columns exactly as published — healthbR does not
-rename or remap them:</p>
-<table class="table">
-<thead><tr class="header">
-<th>R2 mirror (default)</th>
-<th>DATASUS CSV</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>sg_vacina</code></td>
-<td><code>sg_imunobiologico</code></td>
-</tr>
-<tr class="even">
-<td><code>ds_vacina</code></td>
-<td><code>ds_nome</code></td>
-</tr>
-<tr class="odd">
-<td><code>ds_dose_vacina</code></td>
-<td><code>ds_tipo_dose</code></td>
-</tr>
-<tr class="even">
-<td><code>ds_estrategia_vacinacao</code></td>
-<td><code>no_estrategia</code></td>
-</tr>
-<tr class="odd">
-<td><code>ds_vacina_grupo_atendimento</code></td>
-<td><code>no_grupo_atendimento</code></td>
-</tr>
-<tr class="even">
-<td><code>co_vacina_categoria_atendimento</code></td>
-<td><code>co_categoria</code></td>
-</tr>
-<tr class="odd">
-<td><code>ds_vacina_categoria_atendimento</code></td>
-<td><code>ds_categoria</code></td>
-</tr>
-</tbody>
-</table>
-<p>The other 49 fields have the same name in both.</p>
+<p>The mirror copies the Ministry’s JSON exports and
+<code>source = "datasus"</code> reads its CSV exports. Both have the
+same 56 columns, returned as published.</p>
+<p>To compare with the Ministry’s vaccination panel, remove the doses
+copied from a vaccination card, as the panel does by default. From 2021
+on the doses by month then agree to within about 2%, except in the
+current month and in the incomplete months that
+<code><a href="../reference/sipni_data.html">sipni_data()</a></code> warns about:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ac_micro</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">co_origem_registro</span> <span class="op">!=</span> <span class="st">"01"</span> <span class="op">|</span> <span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">co_origem_registro</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">ds_nome</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
-<h3 id="key-variables-r2-microdata">Key variables (R2 microdata)<a class="anchor" aria-label="anchor" href="#key-variables-r2-microdata"></a>
+<h3 id="key-variables-microdata">Key variables (microdata)<a class="anchor" aria-label="anchor" href="#key-variables-microdata"></a>
 </h3>
 <table class="table">
 <thead><tr class="header">
@@ -406,11 +376,11 @@ rename or remap them:</p>
 <td>Race/color (descriptive)</td>
 </tr>
 <tr class="even">
-<td>ds_vacina</td>
+<td>ds_nome</td>
 <td>Vaccine name</td>
 </tr>
 <tr class="odd">
-<td>ds_dose_vacina</td>
+<td>ds_tipo_dose</td>
 <td>Dose description</td>
 </tr>
 <tr class="even">
@@ -423,18 +393,15 @@ rename or remap them:</p>
 <div class="section level3">
 <h3 id="exploring-variables">Exploring variables<a class="anchor" aria-label="anchor" href="#exploring-variables"></a>
 </h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># DPNI variables</span></span>
 <span><span class="fu"><a href="../reference/sipni_variables.html">sipni_variables</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># CPNI variables</span></span>
 <span><span class="fu"><a href="../reference/sipni_variables.html">sipni_variables</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"CPNI"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># microdata variables, R2 mirror (default; 56 fields)</span></span>
+<span><span class="co"># microdata variables (56 columns)</span></span>
 <span><span class="fu"><a href="../reference/sipni_variables.html">sipni_variables</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"API"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># microdata variables, OpenDataSUS CSV (same 56 fields, seven renamed)</span></span>
-<span><span class="fu"><a href="../reference/sipni_variables.html">sipni_variables</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"API"</span>, source <span class="op">=</span> <span class="st">"datasus"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># search</span></span>
 <span><span class="fu"><a href="../reference/sipni_variables.html">sipni_variables</a></span><span class="op">(</span>search <span class="op">=</span> <span class="st">"dose"</span><span class="op">)</span></span></code></pre></div>
@@ -445,7 +412,7 @@ rename or remap them:</p>
 </h2>
 <p>Each month is a separate partition. Use <code>month</code> to select
 specific months:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># single month</span></span>
 <span><span class="va">jan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sipni_data.html">sipni_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, uf <span class="op">=</span> <span class="st">"AC"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
@@ -460,7 +427,7 @@ ignored because the files are annual.</p>
 <div class="section level2">
 <h2 id="example-vaccine-doses-by-immunobiological">Example: vaccine doses by immunobiological<a class="anchor" aria-label="anchor" href="#example-vaccine-doses-by-immunobiological"></a>
 </h2>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ac_2019</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sipni_data.html">sipni_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2019</span>, uf <span class="op">=</span> <span class="st">"AC"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># decode immunobiological names: lookup = TRUE gives data-code rows</span></span>
@@ -489,7 +456,7 @@ TabNet.</p>
 <div class="section level2">
 <h2 id="example-coverage-trends-over-time">Example: coverage trends over time<a class="anchor" aria-label="anchor" href="#example-coverage-trends-over-time"></a>
 </h2>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># coverage data for Sao Paulo, 2015-2019</span></span>
 <span><span class="va">sp_cov</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sipni_data.html">sipni_data</a></span><span class="op">(</span></span>
 <span>  year <span class="op">=</span> <span class="fl">2015</span><span class="op">:</span><span class="fl">2019</span>,</span>
@@ -510,13 +477,13 @@ TabNet.</p>
 <div class="section level2">
 <h2 id="example-individual-level-analysis-2020">Example: individual-level analysis (2020+)<a class="anchor" aria-label="anchor" href="#example-individual-level-analysis-2020"></a>
 </h2>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># vaccinations in Acre, January 2024</span></span>
 <span><span class="va">ac_jan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sipni_data.html">sipni_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, uf <span class="op">=</span> <span class="st">"AC"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># vaccines administered</span></span>
 <span><span class="va">ac_jan</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">ds_vacina</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">ds_nome</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># doses by sex</span></span>
 <span><span class="va">ac_jan</span> <span class="op">|&gt;</span></span>
@@ -537,7 +504,7 @@ TabNet.</p>
 <p>When requesting years that span both eras (e.g., 2019 and 2024),
 <code><a href="../reference/sipni_data.html">sipni_data()</a></code> fetches each era and combines the results.
 Note that column names and structure differ between eras:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># aggregated (2019) + microdata (2024)</span></span>
 <span><span class="va">mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sipni_data.html">sipni_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2019</span>, <span class="fl">2024</span><span class="op">)</span>, uf <span class="op">=</span> <span class="st">"AC"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
@@ -554,7 +521,7 @@ dataset — dplyr verbs are pushed down to R2 and only the partitions your
 query touches are transferred. In this mode the partition columns keep
 the bucket layout names (<code>ano</code>, <code>mes</code>,
 <code>uf</code>, as strings):</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sipni_data.html">sipni_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2019</span>, uf <span class="op">=</span> <span class="st">"AC"</span>, lazy <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">ds</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">IMUNO</span> <span class="op">==</span> <span class="st">"02"</span><span class="op">)</span> <span class="op">|&gt;</span>   <span class="co"># data code 02 = BCG (see sipni_dictionary)</span></span>
@@ -584,7 +551,7 @@ republishes the files.</li>
 <div class="section level2">
 <h2 id="smart-type-parsing">Smart type parsing<a class="anchor" aria-label="anchor" href="#smart-type-parsing"></a>
 </h2>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># parsed types (default)</span></span>
 <span><span class="va">ac</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sipni_data.html">sipni_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2019</span>, uf <span class="op">=</span> <span class="st">"AC"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">ac</span><span class="op">$</span><span class="va">QT_DOSE</span><span class="op">)</span>  <span class="co"># integer</span></span>
@@ -596,7 +563,7 @@ republishes the files.</li>
 <h2 id="cache-management">Cache management<a class="anchor" aria-label="anchor" href="#cache-management"></a>
 </h2>
 <p>Downloaded data is cached locally for faster future access:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># check cache status</span></span>
 <span><span class="fu"><a href="../reference/sipni_cache_status.html">sipni_cache_status</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>

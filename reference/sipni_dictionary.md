@@ -63,7 +63,7 @@ files).
 The dictionary covers aggregated data variables (DPNI/CPNI, 1994–2019):
 IMUNO (separately for doses and coverage), DOSE, FX_ETARIA, ANO, MES.
 API microdata (2020+) has description fields embedded in the data itself
-(e.g., `ds_vacina`, `no_raca_cor_paciente`), so a separate dictionary is
+(e.g., `ds_nome`, `no_raca_cor_paciente`), so a separate dictionary is
 not needed.
 
 **code vs source_codes.** In the Ministry's .cnv dictionary files,

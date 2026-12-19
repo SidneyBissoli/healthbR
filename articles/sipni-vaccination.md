@@ -171,25 +171,23 @@ these years:
 `ac_micro`` ``<-`` `[`sipni_data`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md)`(``year ``=`` ``2024``, uf ``=`` ``"AC"``, month ``=`` ``1``)`\
 `ac_micro`
 
-**Column names differ by source.** The mirror publishes the Ministry’s
-JSON exports (56 fields, no CSV serialization artifacts); the
-OpenDataSUS CSVs have the same 56 fields, seven with another name. Each
-source returns its columns exactly as published — healthbR does not
-rename or remap them:
+The mirror copies the Ministry’s JSON exports and `source = "datasus"`
+reads its CSV exports. Both have the same 56 columns, returned as
+published.
 
-| R2 mirror (default)               | DATASUS CSV            |
-|-----------------------------------|------------------------|
-| `sg_vacina`                       | `sg_imunobiologico`    |
-| `ds_vacina`                       | `ds_nome`              |
-| `ds_dose_vacina`                  | `ds_tipo_dose`         |
-| `ds_estrategia_vacinacao`         | `no_estrategia`        |
-| `ds_vacina_grupo_atendimento`     | `no_grupo_atendimento` |
-| `co_vacina_categoria_atendimento` | `co_categoria`         |
-| `ds_vacina_categoria_atendimento` | `ds_categoria`         |
+To compare with the Ministry’s vaccination panel, remove the doses
+copied from a vaccination card, as the panel does by default. From 2021
+on the doses by month then agree to within about 2%, except in the
+current month and in the incomplete months that
+[`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md)
+warns about:
 
-The other 49 fields have the same name in both.
+\
+`ac_micro`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``co_origem_registro`` ``!=`` ``"01"`` ``|`` `[`is.na`](https://rdrr.io/r/base/NA.html)`(``co_origem_registro``)``)`` ``|>`\
+`  `[`count`](https://dplyr.tidyverse.org/reference/count.html)`(``ds_nome``, sort ``=`` ``TRUE``)`
 
-### Key variables (R2 microdata)
+### Key variables (microdata)
 
 | Variable                     | Description               |
 |------------------------------|---------------------------|
@@ -198,8 +196,8 @@ The other 49 fields have the same name in both.
 | tp_sexo_paciente             | Sex (M/F)                 |
 | nu_idade_paciente            | Patient age               |
 | no_raca_cor_paciente         | Race/color (descriptive)  |
-| ds_vacina                    | Vaccine name              |
-| ds_dose_vacina               | Dose description          |
+| ds_nome                      | Vaccine name              |
+| ds_tipo_dose                 | Dose description          |
 | dt_vacina                    | Vaccination date          |
 
 ### Exploring variables
@@ -211,11 +209,8 @@ The other 49 fields have the same name in both.
 `# CPNI variables`\
 [`sipni_variables`](https://sidneybissoli.github.io/healthbR/reference/sipni_variables.md)`(``type ``=`` ``"CPNI"``)`\
 \
-`# microdata variables, R2 mirror (default; 56 fields)`\
+`# microdata variables (56 columns)`\
 [`sipni_variables`](https://sidneybissoli.github.io/healthbR/reference/sipni_variables.md)`(``type ``=`` ``"API"``)`\
-\
-`# microdata variables, OpenDataSUS CSV (same 56 fields, seven renamed)`\
-[`sipni_variables`](https://sidneybissoli.github.io/healthbR/reference/sipni_variables.md)`(``type ``=`` ``"API"``, source ``=`` ``"datasus"``)`\
 \
 `# search`\
 [`sipni_variables`](https://sidneybissoli.github.io/healthbR/reference/sipni_variables.md)`(``search ``=`` ``"dose"``)`
@@ -296,7 +291,7 @@ whole year, and for later corrections to 2017 and 2018, use TabNet.
 \
 `# vaccines administered`\
 `ac_jan`` ``|>`\
-`  `[`count`](https://dplyr.tidyverse.org/reference/count.html)`(``ds_vacina``, sort ``=`` ``TRUE``)`\
+`  `[`count`](https://dplyr.tidyverse.org/reference/count.html)`(``ds_nome``, sort ``=`` ``TRUE``)`\
 \
 `# doses by sex`\
 `ac_jan`` ``|>`\

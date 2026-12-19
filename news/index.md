@@ -24,10 +24,21 @@
   2025 from the mirror, which copies the JSON export (5.9 million doses;
   the CSV has 32.7 million), and October 2025 with `source = "datasus"`,
   which reads the CSV (10.0 million; the JSON has 13.3 million).
+- [`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md)
+  also warns in June 2020, December 2020 and August 2021, which are
+  incomplete in both sources: they have about half (2020) and 60% (2021)
+  of the doses of the Ministry’s own tabulations.
+- The documentation of
+  [`sipni_data()`](https://sidneybissoli.github.io/healthbR/reference/sipni_data.md)
+  says how the microdata compare with the Ministry’s vaccination panel
+  and with TabNet.
 - With `source = "datasus"`, dates and ages of the microdata were
-  returned as text, and `sipni_variables("API", source = "datasus")`
-  listed 47 column names that the files do not have. They have the 56
-  columns of the mirror, seven of them with another name.
+  returned as text, because the package expected 47 column names that
+  the CSV files do not have.
+- `sipni_variables("API")` lists the 56 columns that the microdata have,
+  the same in both sources. Seven names were wrong, among them the
+  vaccine (`ds_nome`, not `ds_vacina`) and the dose (`ds_tipo_dose`, not
+  `ds_dose_vacina`).
 - `sipni_dictionary("IMUNO")` gains 34 coverage codes (HPV,
   meningococcal C by age, the totals until 2012) and dose code 30, from
   official tables.

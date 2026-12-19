@@ -186,18 +186,13 @@ the source partition when multiple years/states are combined.
 Attributes: <code>healthbr_source</code> (which source served each era) and,
 for R2 reads, <code>healthbr_provenance</code> (per-partition processing
 timestamp and Ministry source URL from the mirror manifests).</p>
-<p><strong>Output differs by year range – and, for 2020+, by source:</strong></p><ul><li><p><strong>1994–2019 (aggregated)</strong>: DPNI (12 columns; 7 until
+<p><strong>Output differs by year range, not by source:</strong></p><ul><li><p><strong>1994–2019 (aggregated)</strong>: DPNI (12 columns; 7 until
 2003) or CPNI (7 columns; 9 until 2012). Identical for both
 sources.</p></li>
-<li><p><strong>2020+ via R2 (default)</strong>: 56 fields from the Ministry's JSON
-exports (<code>dt_vacina</code>, <code>ds_vacina</code>,
-<code>sg_uf_paciente</code>, ...). Use <code>sipni_variables(type =
-      "API", source = "r2")</code> to see the list.</p></li>
-<li><p><strong>2020+ via DATASUS CSV</strong>: the same 56 fields, seven of them
-with another name (<code>ds_nome</code> for <code>ds_vacina</code>,
-<code>ds_tipo_dose</code> for <code>ds_dose_vacina</code>, ...). Use
-<code>sipni_variables(type = "API", source = "datasus")</code>.</p></li>
-</ul><p>Each source returns its columns exactly as published by the Ministry;
+<li><p><strong>2020+ (microdata)</strong>: 56 columns (<code>dt_vacina</code>,
+<code>ds_nome</code>, <code>sg_uf_paciente</code>, ...). Use
+<code>sipni_variables(type = "API")</code> to see the list.</p></li>
+</ul><p>Columns are returned exactly as published by the Ministry;
 healthbR does not rename or remap them.</p>
     </div>
     <div class="section level2">
@@ -253,7 +248,27 @@ mirror copies, has 5.9 million doses and the CSV has 32.7 million: use
 <code>source = "datasus"</code>. In October 2025 the CSV has 10.0 million and the
 JSON 13.3 million: use the mirror. The function warns when it reads the
 incomplete one, until the Ministry republishes it.</p>
-<p><strong>Lazy evaluation with R2:</strong> with <code>lazy = TRUE</code> and the default
+<p><strong>Three months incomplete in both sources.</strong> August 2021 has about 60% of
+the doses, and June and December 2020 about half. The function warns when it
+reads them.</p>
+<p><strong>Agreement with the official tabulations.</strong> Checked in December 2026,
+incomplete months aside.</p><ul><li><p><em>From 2021 on</em>, the doses by month of the Ministry's
+vaccination panel are matched to within about 2\<!-- %, except in the -->
+current month, which the panel updates daily. The panel leaves out doses
+copied from a vaccination card (<code>co_origem_registro == "01"</code>) and
+has routine vaccines only from 2023 on. The microdata have slightly more
+doses because some are recorded twice: one row per
+<code>co_paciente</code>, <code>co_vacina</code> and <code>co_dose_vacina</code> in the
+month gave the panel's count to within 0.03\<!-- % in three of the four -->
+states checked.</p></li>
+<li><p><em>Routine vaccines in 2020 to 2022</em> do not match TabNet.
+Without influenza and card copies, the months of 2020 have 77\<!-- % to -->
+101\<!-- % of its doses, and those of 2021 and 2022 have 87\\% to 106\\%. -->
+TabNet has little influenza in these years: 0.8 million doses in 2021,
+against 11.6 million in the microdata.
+By year, the microdata have 140\<!-- % to 145\\% of its hepatitis B doses and -->
+41\<!-- % to 44\\% of its BCG doses, for reasons not known. --></p></li>
+</ul><p><strong>Lazy evaluation with R2:</strong> with <code>lazy = TRUE</code> and the default
 source, the function returns the remote arrow dataset itself – dplyr
 verbs are pushed down and only the touched partitions are transferred.
 In this mode the partition columns keep the bucket layout names
@@ -297,7 +312,7 @@ In this mode the partition columns keep the bucket layout names
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># API: select specific variables</span></span></span>
 <span class="r-in"><span><span class="fu">sipni_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, uf <span class="op">=</span> <span class="st">"AC"</span>, month <span class="op">=</span> <span class="fl">1</span>,</span></span>
-<span class="r-in"><span>           vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ds_vacina"</span>, <span class="st">"tp_sexo_paciente"</span>, <span class="st">"dt_vacina"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>           vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ds_nome"</span>, <span class="st">"tp_sexo_paciente"</span>, <span class="st">"dt_vacina"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>
     </div>

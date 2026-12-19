@@ -24,11 +24,8 @@ sipni_variables(type = "DPNI", search = NULL, source = c("r2", "datasus"))
 
 - source:
 
-  Character. Which source's column set to list for `type = "API"`:
-  `"r2"` (default; 56 fields from the Ministry's JSON exports, served by
-  the R2 mirror) or `"datasus"` (the OpenDataSUS CSV exports: the same
-  56 fields, seven of them with another name, such as `ds_nome` for
-  `ds_vacina`). Ignored for DPNI/CPNI (identical in both sources).
+  Character. `"r2"` (default) or `"datasus"`. Both sources have the same
+  columns, so the result is the same.
 
 ## Value
 

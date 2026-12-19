@@ -70,8 +70,8 @@ sipni_info()
 #> 
 #> ── Variáveis-chave (microdados 2020+, R2) ──
 #> 
-#> ds_vacina Nome da vacina
-#> ds_dose_vacina Descrição da dose
+#> ds_nome Nome da vacina
+#> ds_tipo_dose Descrição da dose
 #> tp_sexo_paciente Sexo do paciente (M/F)
 #> nu_idade_paciente Idade do paciente
 #> dt_vacina Data da vacinação
