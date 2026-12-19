@@ -5,6 +5,7 @@
 ^\.github$
 ^docs$
 ^pkgdown$
+^vignettes/articles$
 ^_pkgdown\.yml$
 ^\.lintr$
 ^codecov\.yml$

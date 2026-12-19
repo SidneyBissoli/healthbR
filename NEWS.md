@@ -22,7 +22,8 @@
   are incomplete in both sources: they have about half (2020) and 60% (2021) of
   the doses of the Ministry's own tabulations.
 * The documentation of `sipni_data()` says how the microdata compare with the
-  Ministry's vaccination panel and with TabNet.
+  Ministry's vaccination panel and with TabNet. An article on the package site
+  has the tables by state and by vaccine.
 * With `source = "datasus"`, dates and ages of the microdata were returned as
   text, because the package expected 47 column names that the CSV files do not
   have.

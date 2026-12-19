@@ -32,6 +32,8 @@ navbar:
           href: articles/sinasc-live-births.html
         - text: "SI-PNI -- Vaccination"
           href: articles/sipni-vaccination.html
+        - text: "SI-PNI -- Agreement with the official tabulations"
+          href: articles/sipni-agreement.html
         - text: "SISAB -- Primary care"
           href: articles/sisab-primary-care.html
         - text: "---"
@@ -247,6 +249,7 @@ articles:
       - sinan-notifiable-diseases
       - sinasc-live-births
       - sipni-vaccination
+      - articles/sipni-agreement
       - sisab-primary-care
 
   - title: "Surveys"

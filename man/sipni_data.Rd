@@ -187,9 +187,11 @@ Without influenza and card copies, the months of 2020 have 77\\% to
 101\\% of its doses, and those of 2021 and 2022 have 87\\% to 106\\%.
 TabNet has little influenza in these years: 0.8 million doses in 2021,
 against 11.6 million in the microdata.
-By year, the microdata have 140\\% to 145\\% of its hepatitis B doses and
-41\\% to 44\\% of its BCG doses, for reasons not known.
+By year, the microdata have 143\\% to 149\\% of its hepatitis B doses and
+40\\% to 45\\% of its BCG doses, for reasons not known.
 }
+The tables by state and by vaccine are in
+\url{https://sidneybissoli.github.io/healthbR/articles/sipni-agreement.html}.
 
 \strong{Lazy evaluation with R2:} with \code{lazy = TRUE} and the default
 source, the function returns the remote arrow dataset itself -- dplyr

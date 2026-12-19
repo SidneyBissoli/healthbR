@@ -1,0 +1,150 @@
+---
+title: "SI-PNI microdata and the official tabulations"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+
+dir <- file.path("..", "..", "pkgdown", "assets", "sipni-agreement")
+read <- function(file) {
+  utils::read.csv(file.path(dir, file))
+}
+
+# one row per state or vaccine, one column per year, percentages in the cells
+wide <- function(data, rows) {
+  years <- sort(unique(data$year))
+  keys <- unique(data[rows])
+  cells <- vapply(
+    years,
+    function(y) {
+      d <- data[data$year == y, ]
+      d$percent[match(
+        do.call(paste, keys),
+        do.call(paste, d[rows])
+      )]
+    },
+    numeric(nrow(keys))
+  )
+  colnames(cells) <- years
+  out <- cbind(keys, cells)
+  rownames(out) <- NULL
+  out
+}
+
+show <- function(data) {
+  op <- options(knitr.kable.NA = "")
+  on.exit(options(op))
+  knitr::kable(data, digits = 1, format.args = list(big.mark = ","))
+}
+```
+
+This page compares the individual records of vaccination from 2020 on, which
+`sipni_data()` returns, with what the Ministry of Health publishes from the same
+system. In the tables, **100 means the same number of doses**; 95 means that the
+microdata have 5% fewer doses than the official source.
+
+* **From 2021 on**, the reference is the Ministry's
+  [vaccination panel](https://infoms.saude.gov.br/extensions/SEIDIGI_DEMAS_VACINACAO_CALENDARIO_NACIONAL_OCORRENCIA/index.html).
+  The microdata agree with it to within about 2% in almost every state and
+  vaccine. In 2021 and 2022 the panel has only COVID-19 vaccines.
+* **For the other vaccines in 2020 to 2022**, the reference is
+  [TabNet](http://tabnet.datasus.gov.br/cgi/dhdat.exe?bd_pni/dpnibr.def). The
+  microdata do **not** agree with it.
+
+Doses copied from a vaccination card (`co_origem_registro == "01"`) are left
+out, as the panel does by default. States are those of the health facility. The
+numbers are from 19 December 2026, and the Ministry revises both sides.
+
+## Months that are incomplete at the Ministry
+
+| Month | What is missing | Alternative |
+|-------|-----------------|-------------|
+| June 2020 | about half of the doses, judging by TabNet | none: the JSON and the CSV files are both short |
+| December 2020 | about half of the doses, judging by TabNet | none |
+| August 2021 | 39% of the COVID-19 doses of the panel | none |
+| May 2025 | 82% of the doses, in the JSON files and the mirror | the CSV: `source = "datasus"` |
+| October 2025 | a quarter of the doses, only in the CSV files | the mirror, which is the default |
+
+In each of them the doses are missing in every state. `sipni_data()` warns when
+it reads one. **The tables by state and vaccine leave out June and December
+2020, August 2021, May 2025 and December 2026** (the month in progress) on both
+sides, so that they show the other differences.
+
+## Compared with the panel
+
+### By state, vaccines other than COVID-19
+
+```{r}
+state <- read("panel-by-state.csv")
+show(wide(state[state$vaccines == "other", ], "state"))
+```
+
+Paraná in 2025 is the exception, with 95.9%. So it is for COVID-19, below, with
+87.7%.
+
+### By state, COVID-19 vaccines
+
+```{r}
+show(wide(state[state$vaccines == "COVID-19", ], "state"))
+```
+
+### By vaccine
+
+Vaccines with at least 100,000 doses in the panel in some year, under the
+panel's abbreviations. A blank cell is a year with fewer than 1,000 doses.
+
+```{r}
+vaccine <- read("panel-by-vaccine.csv")
+big <- unique(vaccine$code[vaccine$panel >= 1e5])
+few <- vaccine$panel < 1e3
+show(wide(vaccine[vaccine$code %in% big & !few, ], c("code", "vaccine")))
+```
+
+### Why the microdata have slightly more
+
+Some doses are recorded twice. In January 2024, one row per patient, vaccine and
+type of dose gives the number of the panel to within 0.03% in Acre, Pernambuco
+and Rio Grande do Sul. In Espírito Santo the same rule gives 99.8%, and we do not
+know why. BCG has the largest excess, 4% to 6% until 2025.
+
+```{r, echo = TRUE, eval = FALSE}
+library(dplyr)
+
+sipni_data(year = 2024, month = 1, uf = "AC") |>
+  filter(co_origem_registro != "01" | is.na(co_origem_registro)) |>
+  distinct(co_paciente, co_vacina, co_dose_vacina, .keep_all = TRUE) |>
+  count(co_vacina, ds_nome, sort = TRUE)
+```
+
+## Compared with TabNet, 2020 to 2022
+
+### By state, without COVID-19 and influenza
+
+```{r}
+show(wide(read("tabnet-by-state.csv"), "state"))
+```
+
+### By vaccine
+
+TabNet and the microdata name vaccines differently. `codes` has the values of
+`co_vacina` that we matched to each name of TabNet.
+
+```{r}
+show(wide(read("tabnet-by-vaccine.csv"), c("codes", "vaccine")))
+```
+
+TabNet has little influenza in these years, which explains the very high
+percentages. We do not know why the microdata have more hepatitis B, rabies and
+oral polio, or fewer BCG, meningococcal B, hexavalent and pentavalent rotavirus
+vaccines.
+
+## Download
+
+The doses of both sides are in these files:
+
+* [Panel, by month](../sipni-agreement/panel-by-month.csv), with the incomplete
+  months
+* [Panel, by state](../sipni-agreement/panel-by-state.csv)
+* [Panel, by vaccine](../sipni-agreement/panel-by-vaccine.csv), every vaccine
+* [TabNet, by state](../sipni-agreement/tabnet-by-state.csv)
+* [TabNet, by vaccine](../sipni-agreement/tabnet-by-vaccine.csv)
