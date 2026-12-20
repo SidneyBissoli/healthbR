@@ -26,7 +26,7 @@ sisab_data(
 \code{"municipality"}.}
 
 \item{month}{Integer. Month(s) to download (1--12). If NULL (default),
-downloads all 12 months.}
+downloads all the months the source has for the year.}
 
 \item{uf}{Character. Two-letter state abbreviation to filter by when
 \code{level} is \code{"uf"} or \code{"municipality"}.
@@ -44,9 +44,10 @@ faster future access.}
 \code{tools::R_user_dir("healthbR", "cache")}.}
 }
 \value{
-A tibble with coverage data. Includes columns \code{year} and
-\code{type} to identify the source when multiple years/types are
-combined. Column names are preserved from the API (camelCase).
+A tibble with coverage data. Includes columns \code{year},
+\code{month} and \code{type} to identify the source when multiple
+years/types are combined. The other column names are preserved from the API
+(camelCase).
 }
 \description{
 Downloads and returns primary care coverage data from the SISAB
@@ -58,21 +59,52 @@ Data is fetched from the relatorioaps REST API
 (\verb{https://relatorioaps.saude.gov.br}), the public reporting portal
 for primary care in Brazil.
 
-Four report types are available:
+Six report types are available:
 \itemize{
-\item \code{"aps"} (default): APS coverage -- number of primary care
-teams (eSF, eAP, eSFR, eCR, eAPP) and estimated coverage percentage.
-Available from 2019.
-\item \code{"sb"}: Oral health coverage -- dental care teams and
-coverage. Available from 2024.
-\item \code{"acs"}: Community health agents -- number of active ACS
-and population coverage. Available from 2007.
-\item \code{"pns"}: PNS coverage -- coverage estimates from the
-National Health Survey. Available 2020--2023.
+\item \code{"aps"} (default): APS potential coverage -- people the primary
+care teams (eSF, eAP, eSFR, eCR, eAPP) can serve, over the population.
+From 2021. It can exceed 100\\%.
+\item \code{"sb"}: Oral health coverage -- dental care teams. From 2023.
+\item \code{"acs"}: Community health agents -- 575 people per agent. From
+July 2007.
+\item \code{"pns"}: APS coverage as monitored in the National Health Plan
+(\emph{Plano Nacional de Saude}; it is not the National Health Survey of
+\code{\link{pns_data}()}) -- people registered with teams paid by the
+Ministry. December 2020 to May 2024.
+\item \code{"ab"}: Primary care and family health coverage by the previous
+method. July 2007 to December 2020.
+\item \code{"sb_v1"}: Oral health coverage by the previous method. July
+2007 to December 2024.
 }
+\subsection{Comparing types and years}{
+
+Each type has its own method, so do not join them in one series. An eSF team
+counts as 3,450 people in \code{"ab"}, which stops at 100\\%, and as 3,500 in
+\code{"aps"}, which does not. In December 2023, oral health coverage was
+61.2\\% in \code{"sb_v1"} and 46.5\\% in \code{"sb"}. Within a type, coverage
+also moves when the Ministry adopts a new population: \code{"aps"} went from
+87.8\\% in December 2022 to 92.8\\% in January 2023, when the population used
+fell from 213.3 to 203.1 million.
+}
+
+\subsection{Months that are incomplete at the source}{
+
+\code{sisab_data()} warns when a month has no teams, agents or registered
+people at the source. In December 2026 that was the case of July 2007
+(\code{"acs"}), May 2024 (\code{"pns"}), October 2024 (\code{"sb_v1"}) and
+several months of 2026 (\code{"aps"} and \code{"sb"}).
+}
+
+\subsection{Cache}{
+
+The Ministry recalculates past months without notice. Cached data are read
+from the source again after 30 days, or after one day when a requested month
+had not been published.
 
 For municipality-level data, it is recommended to filter by UF using the
 \code{uf} parameter to avoid large downloads.
+}
+
 \subsection{Parallel downloads}{
 
 When downloading multiple months, install \pkg{furrr} and \pkg{future} and
@@ -91,6 +123,9 @@ sisab_data(year = 2023, level = "brazil")
 
 # Oral health coverage by UF
 sisab_data(year = 2024, type = "sb", month = 6)
+
+# Primary care coverage before 2021, by the previous method
+sisab_data(year = 2019, type = "ab", month = 12)
 
 # Municipality level for Sao Paulo
 sisab_data(year = 2024, level = "municipality", uf = "SP", month = 1)

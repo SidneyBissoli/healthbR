@@ -141,7 +141,7 @@ reference:
       - sipni_clear_cache
 
   - title: "SISAB -- Primary care coverage"
-    desc: "Primary care coverage indicators from SISAB (REST API, 2019--present)"
+    desc: "Primary care coverage indicators from SISAB (REST API, 2007--present)"
     contents:
       - sisab_data
       - sisab_years

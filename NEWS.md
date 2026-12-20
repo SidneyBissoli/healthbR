@@ -1,5 +1,38 @@
 # healthbR 0.4.0.9000
 
+## SISAB: two reports added, wrong periods, months that were not asked for (important)
+
+* `sisab_data()` gains two report types that the Ministry publishes:
+  `type = "ab"`, primary care and family health coverage by the previous method
+  (July 2007 to December 2020), and `type = "sb_v1"`, oral health coverage by the
+  previous method (July 2007 to December 2024).
+* `type = "pns"` was described as coverage from the National Health Survey. It is
+  the indicator of the National Health Plan (*Plano Nacional de Saude*
+  2020-2023): people registered with teams paid by the Ministry. The data are
+  the same; correct any text that cites the survey.
+* The documented periods were wrong. `"aps"` starts in 2021, not 2019; `"sb"` in
+  2023, not 2024; `"pns"` goes from December 2020 to May 2024. A request outside
+  the period now says so, instead of failing with no reason.
+  `sisab_years()` gains `type`.
+* With months that are not in sequence, such as `month = c(1, 6)`, the result
+  also had the months in between. Redo averages made that way.
+* With `type = "acs"`, every number was text with a comma for thousands
+  (`"186,770,562"`), which `as.numeric()` turns into `NA`. They are now numbers.
+* The result has a `month` column. The reports write the month in three ways
+  (`"01/2024"`, `"202401"`, `"JAN/2024"`), two of which do not sort by date.
+* A year in progress was cached as complete, so months published later never
+  appeared, and months recalculated by the Ministry were never read again.
+  Cached data are now read again after 30 days, or after one day when a requested
+  month is missing.
+* On Windows, a cached file of SISAB, ANS or ANVISA already read in the
+  session could not be replaced by a newer one.
+* `sisab_data()` warns about months that are incomplete at the source, such as
+  October 2024 in `"sb_v1"` (8.1%, between 56.4% and 56.2%) and May 2024 in
+  `"pns"` (0%).
+* When every request fails, the error says why.
+* `sisab_variables()` lists the columns that each report has. Names that do not
+  exist were removed, and the population year and source were added to `"acs"`.
+
 ## SI-PNI: subtotals counted as doses, outdated cache, missing labels (important)
 
 * The dose files have rows that repeat doses of other rows (`IMUNO` 73, 74, 75,

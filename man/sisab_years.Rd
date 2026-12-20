@@ -4,27 +4,38 @@
 \alias{sisab_years}
 \title{List Available SISAB Years}
 \usage{
-sisab_years()
+sisab_years(type = NULL)
+}
+\arguments{
+\item{type}{Character. Report type. If NULL (default), returns the years
+covered by at least one type. See \code{\link{sisab_info}()} for all types.}
 }
 \value{
 An integer vector of available years.
 }
 \description{
-Returns an integer vector with years for which SISAB coverage data are
-potentially available from the relatorioaps API. Actual availability
-depends on the report type.
+Returns an integer vector with the years for which SISAB coverage data are
+available from the relatorioaps API.
 }
 \details{
 Availability by report type:
 \itemize{
-\item \code{aps}: APS coverage (2019--present)
-\item \code{sb}: Oral health coverage (2024--present)
-\item \code{acs}: Community health agents (2007--present)
-\item \code{pns}: PNS coverage (2020--2023)
+\item \code{aps}: APS potential coverage (2021--present)
+\item \code{sb}: Oral health coverage (2023--present)
+\item \code{acs}: Community health agents (July 2007--present)
+\item \code{pns}: APS coverage in the National Health Plan
+(December 2020--May 2024)
+\item \code{ab}: Primary care coverage, previous method
+(July 2007--December 2020)
+\item \code{sb_v1}: Oral health coverage, previous method
+(July 2007--December 2024)
 }
+
+The Ministry publishes each month with a lag of two to three months.
 }
 \examples{
 sisab_years()
+sisab_years(type = "aps")
 }
 \seealso{
 Other sisab:

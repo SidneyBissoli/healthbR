@@ -85,7 +85,7 @@ test_that("sisab_valid_types has expected structure", {
   expect_true(all(
     c("code", "name", "endpoint", "description") %in% names(sisab_valid_types)
   ))
-  expect_equal(nrow(sisab_valid_types), 4)
+  expect_equal(nrow(sisab_valid_types), 6)
   expect_true("aps" %in% sisab_valid_types$code)
   expect_true("sb" %in% sisab_valid_types$code)
   expect_true("acs" %in% sisab_valid_types$code)
@@ -405,19 +405,19 @@ test_that("sisab_data reports partial download failures", {
   local_mocked_bindings(
     .sisab_validate_year = function(year) as.integer(year),
     .sisab_download_and_read = function(year, ...) {
-      if (year == 9999L) {
+      if (year == 2023L) {
         return(NULL)
       }
       tibble::tibble(cobertura = 0.5)
     }
   )
   result <- suppressWarnings(
-    sisab_data(c(2024, 9999))
+    sisab_data(c(2024, 2023))
   )
   expect_s3_class(result, "data.frame")
   failures <- attr(result, "download_failures")
   expect_false(is.null(failures))
-  expect_true(any(grepl("9999", failures)))
+  expect_true(any(grepl("2023", failures)))
 })
 
 
@@ -431,7 +431,7 @@ test_that("sisab_info returns invisible result", {
   result <- sisab_info()
   expect_type(result, "list")
   expect_equal(result$source, "API REST relatorioaps")
-  expect_equal(result$n_types, 4)
+  expect_equal(result$n_types, 6)
   expect_true(result$n_variables_aps > 0)
 })
 
@@ -721,4 +721,254 @@ test_that("sisab_data type parameter works with different types", {
   result <- sisab_data(2024, type = "sb", month = 1)
   expect_s3_class(result, "tbl_df")
   expect_equal(unique(result$type), "sb")
+})
+
+# ============================================================================
+# periods, competencias and types (audit of 2026-12)
+# ============================================================================
+
+test_that("sisab_years() gives the period of each type", {
+  expect_equal(min(sisab_years("aps")), 2021L)
+  expect_equal(min(sisab_years("sb")), 2023L)
+  expect_equal(sisab_years("pns"), 2020:2024)
+  expect_equal(sisab_years("ab"), 2007:2020)
+  expect_equal(sisab_years("sb_v1"), 2007:2024)
+  expect_error(sisab_years("xyz"), "Invalid")
+})
+
+test_that("a request outside the period of the type says so", {
+  expect_error(sisab_data(2019), "from 01/2021 on")
+  expect_error(sisab_data(2019), "type = \"ab\"", fixed = TRUE)
+  expect_error(
+    sisab_data(2021, type = "ab"),
+    "from 07/2007 to 12/2020"
+  )
+})
+
+test_that("months outside the period are left out with a message", {
+  asked <- list()
+  local_mocked_bindings(
+    .sisab_download_and_read = function(year, months, ...) {
+      asked[[as.character(year)]] <<- months
+      tibble::tibble(vlCobertura = 50, nuComp = "JAN/2021")
+    }
+  )
+  expect_message(
+    sisab_data(2019:2021, type = "pns", level = "brazil"),
+    "from 12/2020 to 05/2024"
+  )
+  expect_equal(asked, list("2020" = 12L, "2021" = 1:12))
+})
+
+test_that(".sisab_parse_competencia reads the three formats", {
+  expect_equal(
+    .sisab_parse_competencia(c("202401", "02/2023", "DEC/2020", "x", NA)),
+    c(202401L, 202302L, 202012L, NA, NA)
+  )
+})
+
+test_that("months in between are dropped and month is added", {
+  local_mocked_bindings(
+    .sisab_api_fetch = function(type, level, year, months, uf = NULL) {
+      tibble::tibble(
+        nuComp = sprintf("%02d/%d", min(months):max(months), year),
+        qtCobertura = seq(80, by = 1, length.out = diff(range(months)) + 1)
+      )
+    }
+  )
+  result <- suppressMessages(
+    sisab_data(2024, level = "brazil", month = c(1, 6), cache = FALSE)
+  )
+  expect_equal(result$month, c(1L, 6L))
+  expect_equal(result$qtCobertura, c(80, 85))
+  expect_equal(names(result)[1:3], c("year", "month", "type"))
+})
+
+test_that("numbers sent as text with a comma for thousands are parsed", {
+  local_mocked_bindings(
+    .sisab_api_fetch = function(...) {
+      tibble::tibble(
+        nuComp = "202401",
+        coUfIbge = "12",
+        qtAcsAtivoAb = "1,774",
+        qtPopulacao = "186,770,562",
+        pcCoberturaAcsAb = "53.14"
+      )
+    }
+  )
+  result <- suppressMessages(
+    sisab_data(2024, type = "acs", month = 1, cache = FALSE)
+  )
+  expect_equal(result$qtPopulacao, 186770562)
+  expect_equal(result$pcCoberturaAcsAb, 53.14)
+  expect_type(result$coUfIbge, "character")
+})
+
+test_that("the error of a failed request reaches the user", {
+  local_mocked_bindings(
+    .sisab_api_fetch = function(...) stop("timeout {was} reached")
+  )
+  expect_error(
+    suppressMessages(sisab_data(2024, month = 1, cache = FALSE)),
+    "timeout {was} reached",
+    fixed = TRUE
+  )
+})
+
+# ============================================================================
+# cache renewal
+# ============================================================================
+
+# one cached year, with a count of the requests made to the API
+local_sisab_source <- function(env = parent.frame()) {
+  source <- new.env()
+  source$calls <- 0L
+  source$months <- 1:9
+  source$value <- 80
+  source$fail <- FALSE
+  local_mocked_bindings(
+    .sisab_api_fetch = function(type, level, year, months, uf = NULL) {
+      source$calls <- source$calls + 1L
+      if (source$fail) {
+        stop("server down")
+      }
+      tibble::tibble(
+        nuComp = sprintf("%02d/%d", source$months, year),
+        qtCobertura = source$value
+      )
+    },
+    .env = env
+  )
+  source
+}
+
+age_cache <- function(dir, days) {
+  files <- list.files(dir, pattern = "^sisab_", full.names = TRUE)
+  Sys.setFileTime(files, Sys.time() - days * 86400)
+}
+
+test_that("a complete cached year is read again only after 30 days", {
+  source <- local_sisab_source()
+  source$months <- 1:12
+  dir <- withr::local_tempdir()
+  get <- function() {
+    suppressMessages(
+      .sisab_download_and_read(2023L, 1:12, "aps", "brazil", cache_dir = dir)
+    )
+  }
+  get()
+  age_cache(dir, 20)
+  get()
+  expect_equal(source$calls, 1L)
+
+  age_cache(dir, 31)
+  source$value <- 90
+  expect_equal(unique(get()$qtCobertura), 90)
+  get()
+  expect_equal(source$calls, 2L)
+})
+
+test_that("a cached year with months missing is read again after one day", {
+  source <- local_sisab_source()
+  dir <- withr::local_tempdir()
+  get <- function() {
+    suppressMessages(
+      .sisab_download_and_read(2023L, 1:12, "aps", "brazil", cache_dir = dir)
+    )
+  }
+  expect_equal(nrow(get()), 9)
+  get()
+  expect_equal(source$calls, 1L)
+
+  age_cache(dir, 2)
+  source$months <- 1:10
+  expect_no_warning(renewed <- get())
+  expect_equal(nrow(renewed), 10)
+
+  # the new file replaced the old one: it is what the next call reads
+  expect_equal(nrow(get()), 10)
+  expect_equal(source$calls, 2L)
+})
+
+test_that("the cached copy is used when the source cannot be read", {
+  source <- local_sisab_source()
+  dir <- withr::local_tempdir()
+  get <- function() {
+    suppressMessages(
+      .sisab_download_and_read(2023L, 1:12, "aps", "brazil", cache_dir = dir)
+    )
+  }
+  get()
+  age_cache(dir, 40)
+  source$fail <- TRUE
+  expect_warning(result <- get(), "cached copy")
+  expect_equal(nrow(result), 9)
+})
+
+# ============================================================================
+# months incomplete at the source
+# ============================================================================
+
+test_that("a month with no teams at the source raises a warning", {
+  data <- tibble::tibble(
+    year = 2024L,
+    month = c(9L, 9L, 10L, 10L),
+    qtEquipeSb = c(10, 0, 0, 0)
+  )
+  expect_warning(.sisab_warn_incomplete(data, "sb_v1"), "10/2024")
+  expect_no_warning(.sisab_warn_incomplete(data[1:2, ], "sb_v1"))
+})
+
+test_that("missing registered people matter only where there are teams", {
+  data <- tibble::tibble(
+    year = 2026L,
+    month = 1:2,
+    qtEsfr = c(0, 3),
+    qtEcr = 0,
+    qtEapp20 = 0,
+    qtEapp30 = 0,
+    qtCadastroEquipeEsfrEcrEapp = 0
+  )
+  expect_warning(.sisab_warn_incomplete(data, "aps"), "02/2026")
+  expect_no_warning(.sisab_warn_incomplete(data[1, ], "aps"))
+})
+
+# ============================================================================
+# figures published by the Ministry
+# ============================================================================
+
+test_that("the pns report gives the coverage of the 2021 management report", {
+  skip_if_no_integration()
+
+  result <- sisab_data(
+    2021,
+    type = "pns",
+    month = 11,
+    cache_dir = withr::local_tempdir()
+  )
+  published <- c(AC = 69.98, AP = 42.19, PI = 95.14, SC = 92.40, SP = 52.80)
+  expect_equal(
+    result$vlCobertura[match(names(published), result$sgUf)],
+    unname(published)
+  )
+})
+
+test_that("every column of every report is described", {
+  skip_if_no_integration()
+
+  for (type in sisab_valid_types$code) {
+    year <- if (type == "ab") 2020 else 2024
+    result <- sisab_data(
+      year,
+      type = type,
+      level = "municipality",
+      uf = "AC",
+      month = 3,
+      cache_dir = withr::local_tempdir()
+    )
+    expect_setequal(
+      setdiff(names(result), c("year", "month", "type")),
+      sisab_variables(type)$variable
+    )
+  }
 })

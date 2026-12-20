@@ -54,7 +54,9 @@
   cache_rds <- file.path(cache_dir, paste0(cache_base, ".rds"))
 
   if (file.exists(cache_parquet) && .has_arrow()) {
-    return(arrow::read_parquet(cache_parquet))
+    # a memory-mapped file cannot be written over on Windows, and a cached file
+    # that is out of date has to be
+    return(arrow::read_parquet(cache_parquet, mmap = FALSE))
   }
 
   if (file.exists(cache_rds)) {
