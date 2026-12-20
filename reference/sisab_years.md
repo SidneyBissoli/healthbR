@@ -1,14 +1,22 @@
 # List Available SISAB Years
 
-Returns an integer vector with years for which SISAB coverage data are
-potentially available from the relatorioaps API. Actual availability
-depends on the report type.
+Returns an integer vector with the years for which SISAB coverage data
+are available from the relatorioaps API.
 
 ## Usage
 
 ``` r
-sisab_years()
+sisab_years(type = NULL)
 ```
+
+## Arguments
+
+- type:
+
+  Character. Report type. If NULL (default), returns the years covered
+  by at least one type. See
+  [`sisab_info()`](https://sidneybissoli.github.io/healthbR/reference/sisab_info.md)
+  for all types.
 
 ## Value
 
@@ -18,13 +26,21 @@ An integer vector of available years.
 
 Availability by report type:
 
-- `aps`: APS coverage (2019–present)
+- `aps`: APS potential coverage (2021–present)
 
-- `sb`: Oral health coverage (2024–present)
+- `sb`: Oral health coverage (2023–present)
 
-- `acs`: Community health agents (2007–present)
+- `acs`: Community health agents (July 2007–present)
 
-- `pns`: PNS coverage (2020–2023)
+- `pns`: APS coverage in the National Health Plan (December 2020–May
+  2024)
+
+- `ab`: Primary care coverage, previous method (July 2007–December 2020)
+
+- `sb_v1`: Oral health coverage, previous method (July 2007–December
+  2024)
+
+The Ministry publishes each month with a lag of two to three months.
 
 ## See also
 
@@ -41,4 +57,6 @@ Other sisab:
 sisab_years()
 #>  [1] 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019 2020 2021
 #> [16] 2022 2023 2024 2025 2026
+sisab_years(type = "aps")
+#> [1] 2021 2022 2023 2024 2025 2026
 ```

@@ -38,19 +38,23 @@ sisab_info()
 #> ── Dados disponíveis ──
 #> 
 #> • `sisab_data()`: Cobertura da atenção primária
-#>   4 tipos de relatório, 4 níveis geográficos
+#>   6 tipos de relatório, 4 níveis geográficos
 #> • `sisab_variables()`: Lista de variáveis disponíveis
 #> 
 #> ── Tipos de relatório ──
 #> 
-#> aps Cobertura da Atenção Primária
-#> Cobertura potencial da APS por equipes eSF, eAP, eSFR, eCR, eAPP (2019-atual)
+#> aps Cobertura Potencial da Atenção Primária
+#> Capacidade das equipes eSF, eAP, eSFR, eCR e eAPP (2021-atual)
 #> sb Cobertura de Saúde Bucal
-#> Cobertura de saúde bucal por equipes eSB e outras (2024-atual)
+#> Capacidade das equipes de saúde bucal (2023-atual)
 #> acs Cobertura de Agentes Comunitários de Saúde
 #> Cobertura de agentes comunitários de saúde (2007-atual)
-#> pns Cobertura PNS (Pesquisa Nacional de Saúde)
-#> Cobertura da Atenção Primária via PNS (2020-2023)
+#> pns Cobertura da APS no Plano Nacional de Saúde (PNS) 2020-2023
+#> Pessoas cadastradas em equipes pagas pelo Ministério (12/2020-05/2024)
+#> ab Cobertura da Atenção Básica (método anterior)
+#> Cobertura por eSF e equipes equivalentes (07/2007-12/2020)
+#> sb_v1 Cobertura de Saúde Bucal (método anterior)
+#> Cobertura por equipes de saúde bucal (07/2007-12/2024)
 #> 
 #> ── Níveis geográficos ──
 #> 

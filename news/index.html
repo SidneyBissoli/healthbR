@@ -63,6 +63,24 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0.9000" id="healthbr-0409000">healthbR 0.4.0.9000<a class="anchor" aria-label="anchor" href="#healthbr-0409000"></a></h2>
 <div class="section level3">
+<h3 id="sisab-two-reports-added-wrong-periods-months-that-were-not-asked-for-important-0-4-0-9000">SISAB: two reports added, wrong periods, months that were not asked for (important)<a class="anchor" aria-label="anchor" href="#sisab-two-reports-added-wrong-periods-months-that-were-not-asked-for-important-0-4-0-9000"></a></h3>
+<ul><li>
+<code><a href="../reference/sisab_data.html">sisab_data()</a></code> gains two report types that the Ministry publishes: <code>type = "ab"</code>, primary care and family health coverage by the previous method (July 2007 to December 2020), and <code>type = "sb_v1"</code>, oral health coverage by the previous method (July 2007 to December 2024).</li>
+<li>
+<code>type = "pns"</code> was described as coverage from the National Health Survey. It is the indicator of the National Health Plan (<em>Plano Nacional de Saude</em> 2020-2023): people registered with teams paid by the Ministry. The data are the same; correct any text that cites the survey.</li>
+<li>The documented periods were wrong. <code>"aps"</code> starts in 2021, not 2019; <code>"sb"</code> in 2023, not 2024; <code>"pns"</code> goes from December 2020 to May 2024. A request outside the period now says so, instead of failing with no reason. <code><a href="../reference/sisab_years.html">sisab_years()</a></code> gains <code>type</code>.</li>
+<li>With months that are not in sequence, such as <code>month = c(1, 6)</code>, the result also had the months in between. Redo averages made that way.</li>
+<li>With <code>type = "acs"</code>, every number was text with a comma for thousands (<code>"186,770,562"</code>), which <code><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric()</a></code> turns into <code>NA</code>. They are now numbers.</li>
+<li>The result has a <code>month</code> column. The reports write the month in three ways (<code>"01/2024"</code>, <code>"202401"</code>, <code>"JAN/2024"</code>), two of which do not sort by date.</li>
+<li>A year in progress was cached as complete, so months published later never appeared, and months recalculated by the Ministry were never read again. Cached data are now read again after 30 days, or after one day when a requested month is missing.</li>
+<li>On Windows, a cached file of SISAB, ANS or ANVISA already read in the session could not be replaced by a newer one.</li>
+<li>
+<code><a href="../reference/sisab_data.html">sisab_data()</a></code> warns about months that are incomplete at the source, such as October 2024 in <code>"sb_v1"</code> (8.1%, between 56.4% and 56.2%) and May 2024 in <code>"pns"</code> (0%).</li>
+<li>When every request fails, the error says why.</li>
+<li>
+<code><a href="../reference/sisab_variables.html">sisab_variables()</a></code> lists the columns that each report has. Names that do not exist were removed, and the population year and source were added to <code>"acs"</code>.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="si-pni-subtotals-counted-as-doses-outdated-cache-missing-labels-important-0-4-0-9000">SI-PNI: subtotals counted as doses, outdated cache, missing labels (important)<a class="anchor" aria-label="anchor" href="#si-pni-subtotals-counted-as-doses-outdated-cache-missing-labels-important-0-4-0-9000"></a></h3>
 <ul><li>The dose files have rows that repeat doses of other rows (<code>IMUNO</code> 73, 74, 75, 80, 95, 98, X150 to X160, XX or empty). Adding up <code>QT_DOSE</code> with them inflates the total by 12% to 69% in 2004, 2005, 2009 and 2012 to 2016: redo totals made that way. <code><a href="../reference/sipni_data.html">sipni_data()</a></code> now warns about them, also with <code>lazy = TRUE</code>, and <code><a href="../reference/sipni_data.html">?sipni_data</a></code> shows how to leave them out. Without them the totals by state are those of TabNet from 1994 to 2016 (two doses apart in Sergipe in 2008), except in 2004, 2005, 2009 and 2012, when TabNet itself adds one of these codes.</li>
 <li>The Ministry republishes months of the 2020+ microdata at any time, and a cached month was never read again. It is now compared with the source at each call. Months cached by earlier versions are read again once.</li>

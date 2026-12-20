@@ -149,7 +149,7 @@ mirror with DATASUS fallback)
 
 ## SISAB – Primary care coverage
 
-Primary care coverage indicators from SISAB (REST API, 2019–present)
+Primary care coverage indicators from SISAB (REST API, 2007–present)
 
 - [`sisab_data()`](https://sidneybissoli.github.io/healthbR/reference/sisab_data.md)
   : Download SISAB Coverage Data

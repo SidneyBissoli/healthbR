@@ -40,7 +40,7 @@ sisab_data(
 - month:
 
   Integer. Month(s) to download (1–12). If NULL (default), downloads all
-  12 months.
+  the months the source has for the year.
 
 - uf:
 
@@ -67,9 +67,9 @@ sisab_data(
 
 ## Value
 
-A tibble with coverage data. Includes columns `year` and `type` to
-identify the source when multiple years/types are combined. Column names
-are preserved from the API (camelCase).
+A tibble with coverage data. Includes columns `year`, `month` and `type`
+to identify the source when multiple years/types are combined. The other
+column names are preserved from the API (camelCase).
 
 ## Details
 
@@ -77,20 +77,49 @@ Data is fetched from the relatorioaps REST API
 (`https://relatorioaps.saude.gov.br`), the public reporting portal for
 primary care in Brazil.
 
-Four report types are available:
+Six report types are available:
 
-- `"aps"` (default): APS coverage – number of primary care teams (eSF,
-  eAP, eSFR, eCR, eAPP) and estimated coverage percentage. Available
-  from 2019.
+- `"aps"` (default): APS potential coverage – people the primary care
+  teams (eSF, eAP, eSFR, eCR, eAPP) can serve, over the population.
+  From 2021. It can exceed 100\\
 
-- `"sb"`: Oral health coverage – dental care teams and coverage.
-  Available from 2024.
+- `"sb"`: Oral health coverage – dental care teams. From 2023.
 
-- `"acs"`: Community health agents – number of active ACS and population
-  coverage. Available from 2007.
+- `"acs"`: Community health agents – 575 people per agent. From July
+  2007.
 
-- `"pns"`: PNS coverage – coverage estimates from the National Health
-  Survey. Available 2020–2023.
+- `"pns"`: APS coverage as monitored in the National Health Plan (*Plano
+  Nacional de Saude*; it is not the National Health Survey of
+  [`pns_data()`](https://sidneybissoli.github.io/healthbR/reference/pns_data.md))
+  – people registered with teams paid by the Ministry. December 2020 to
+  May 2024.
+
+- `"ab"`: Primary care and family health coverage by the previous
+  method. July 2007 to December 2020.
+
+- `"sb_v1"`: Oral health coverage by the previous method. July 2007 to
+  December 2024.
+
+### Comparing types and years
+
+Each type has its own method, so do not join them in one series. An eSF
+team counts as 3,450 people in `"ab"`, which stops at 100\\ `"aps"`,
+which does not. In December 2023, oral health coverage was 61.2\\ also
+moves when the Ministry adopts a new population: `"aps"` went from
+87.8\\ fell from 213.3 to 203.1 million.
+
+### Months that are incomplete at the source
+
+`sisab_data()` warns when a month has no teams, agents or registered
+people at the source. In December 2026 that was the case of July 2007
+(`"acs"`), May 2024 (`"pns"`), October 2024 (`"sb_v1"`) and several
+months of 2026 (`"aps"` and `"sb"`).
+
+### Cache
+
+The Ministry recalculates past months without notice. Cached data are
+read from the source again after 30 days, or after one day when a
+requested month had not been published.
 
 For municipality-level data, it is recommended to filter by UF using the
 `uf` parameter to avoid large downloads.
@@ -129,6 +158,9 @@ sisab_data(year = 2023, level = "brazil")
 
 # Oral health coverage by UF
 sisab_data(year = 2024, type = "sb", month = 6)
+
+# Primary care coverage before 2021, by the previous method
+sisab_data(year = 2019, type = "ab", month = 12)
 
 # Municipality level for Sao Paulo
 sisab_data(year = 2024, level = "municipality", uf = "SP", month = 1)

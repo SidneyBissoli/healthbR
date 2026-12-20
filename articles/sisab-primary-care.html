@@ -96,6 +96,10 @@ Basica)</strong> provides primary care coverage indicators for Brazil,
 maintained by the Ministry of Health (SAPS). Unlike other DATASUS
 modules that use FTP, SISAB data is fetched from a public REST API.</p>
 <table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
 <thead><tr class="header">
 <th>Feature</th>
 <th>Details</th>
@@ -111,7 +115,8 @@ modules that use FTP, SISAB data is fetched from a public REST API.</p>
 </tr>
 <tr class="odd">
 <td>Report types</td>
-<td>4 (APS, oral health, community agents, PNS)</td>
+<td>6 (APS, oral health, community agents, National Health Plan, and two
+earlier methods)</td>
 </tr>
 <tr class="even">
 <td>Geographic levels</td>
@@ -128,6 +133,11 @@ modules that use FTP, SISAB data is fetched from a public REST API.</p>
 <h2 id="report-types">Report types<a class="anchor" aria-label="anchor" href="#report-types"></a>
 </h2>
 <table class="table">
+<colgroup>
+<col width="24%">
+<col width="24%">
+<col width="52%">
+</colgroup>
 <thead><tr class="header">
 <th>Code</th>
 <th>Name</th>
@@ -136,26 +146,46 @@ modules that use FTP, SISAB data is fetched from a public REST API.</p>
 <tbody>
 <tr class="odd">
 <td><strong>aps</strong></td>
-<td>APS coverage (primary care teams)</td>
-<td>2019–present</td>
+<td>APS potential coverage (primary care teams)</td>
+<td>2021–present</td>
 </tr>
 <tr class="even">
 <td><strong>sb</strong></td>
 <td>Oral health coverage (dental teams)</td>
-<td>2024–present</td>
+<td>2023–present</td>
 </tr>
 <tr class="odd">
 <td><strong>acs</strong></td>
 <td>Community health agents (ACS)</td>
-<td>2007–present</td>
+<td>July 2007–present</td>
 </tr>
 <tr class="even">
 <td><strong>pns</strong></td>
-<td>PNS coverage (National Health Survey)</td>
-<td>2020–2023</td>
+<td>APS coverage in the National Health Plan (<em>Plano Nacional de
+Saude</em>)</td>
+<td>December 2020–May 2024</td>
+</tr>
+<tr class="odd">
+<td><strong>ab</strong></td>
+<td>Primary care coverage, previous method</td>
+<td>July 2007–December 2020</td>
+</tr>
+<tr class="even">
+<td><strong>sb_v1</strong></td>
+<td>Oral health coverage, previous method</td>
+<td>July 2007–December 2024</td>
 </tr>
 </tbody>
 </table>
+<p>The <code>pns</code> report is not the National Health Survey of
+<code><a href="../reference/pns_data.html">pns_data()</a></code>: it is the indicator the Ministry used to
+monitor its 2020–2023 health plan, and counts people registered with the
+teams it pays.</p>
+<p>Each report has its own method, so they do not form one series. For
+the years before 2021, use <code>ab</code>, and do not read the change
+from <code>ab</code> (76.1% in December 2020, limited to 100% in each
+municipality) to <code>aps</code> (85.8% in January 2021, no limit) as
+growth.</p>
 </div>
 <div class="section level2">
 <h2 id="geographic-levels">Geographic levels<a class="anchor" aria-label="anchor" href="#geographic-levels"></a>
@@ -195,7 +225,10 @@ modules that use FTP, SISAB data is fetched from a public REST API.</p>
 <h3 id="check-available-years">Check available years<a class="anchor" aria-label="anchor" href="#check-available-years"></a>
 </h3>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/sisab_years.html">sisab_years</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sisab_years.html">sisab_years</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># years of one report type</span></span>
+<span><span class="fu"><a href="../reference/sisab_years.html">sisab_years</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"aps"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="module-information">Module information<a class="anchor" aria-label="anchor" href="#module-information"></a>
@@ -242,9 +275,16 @@ modules that use FTP, SISAB data is fetched from a public REST API.</p>
 <span><span class="va">acs</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="pns-coverage">PNS coverage<a class="anchor" aria-label="anchor" href="#pns-coverage"></a>
+<h3 id="primary-care-coverage-before-2021">Primary care coverage before 2021<a class="anchor" aria-label="anchor" href="#primary-care-coverage-before-2021"></a>
 </h3>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sisab_data.html">sisab_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2010</span><span class="op">:</span><span class="fl">2020</span>, type <span class="op">=</span> <span class="st">"ab"</span>, month <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
+<span><span class="va">ab</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="national-health-plan-coverage">National Health Plan coverage<a class="anchor" aria-label="anchor" href="#national-health-plan-coverage"></a>
+</h3>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pns</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sisab_data.html">sisab_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2022</span>, type <span class="op">=</span> <span class="st">"pns"</span><span class="op">)</span></span>
 <span><span class="va">pns</span></span></code></pre></div>
 </div>
@@ -255,28 +295,28 @@ modules that use FTP, SISAB data is fetched from a public REST API.</p>
 <div class="section level3">
 <h3 id="national-total">National total<a class="anchor" aria-label="anchor" href="#national-total"></a>
 </h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">national</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sisab_data.html">sisab_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, level <span class="op">=</span> <span class="st">"brazil"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">national</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="by-region">By region<a class="anchor" aria-label="anchor" href="#by-region"></a>
 </h3>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">regions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sisab_data.html">sisab_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, level <span class="op">=</span> <span class="st">"region"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">regions</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="by-state-default">By state (default)<a class="anchor" aria-label="anchor" href="#by-state-default"></a>
 </h3>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">states</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sisab_data.html">sisab_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, level <span class="op">=</span> <span class="st">"uf"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">states</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="by-municipality">By municipality<a class="anchor" aria-label="anchor" href="#by-municipality"></a>
 </h3>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># filter by UF to avoid large downloads</span></span>
 <span><span class="va">sp_munic</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sisab_data.html">sisab_data</a></span><span class="op">(</span></span>
 <span>  year <span class="op">=</span> <span class="fl">2024</span>,</span>
@@ -290,7 +330,7 @@ modules that use FTP, SISAB data is fetched from a public REST API.</p>
 <div class="section level2">
 <h2 id="filtering-by-state-and-month">Filtering by state and month<a class="anchor" aria-label="anchor" href="#filtering-by-state-and-month"></a>
 </h2>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># single state, single month</span></span>
 <span><span class="va">sp_jan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sisab_data.html">sisab_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
@@ -303,7 +343,7 @@ modules that use FTP, SISAB data is fetched from a public REST API.</p>
 <div class="section level2">
 <h2 id="exploring-variables">Exploring variables<a class="anchor" aria-label="anchor" href="#exploring-variables"></a>
 </h2>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># APS variables (default)</span></span>
 <span><span class="fu"><a href="../reference/sisab_variables.html">sisab_variables</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -313,7 +353,7 @@ modules that use FTP, SISAB data is fetched from a public REST API.</p>
 <span><span class="co"># community agents</span></span>
 <span><span class="fu"><a href="../reference/sisab_variables.html">sisab_variables</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"acs"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># PNS variables</span></span>
+<span><span class="co"># National Health Plan variables</span></span>
 <span><span class="fu"><a href="../reference/sisab_variables.html">sisab_variables</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"pns"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># search</span></span>
@@ -323,7 +363,7 @@ modules that use FTP, SISAB data is fetched from a public REST API.</p>
 <div class="section level2">
 <h2 id="example-aps-coverage-by-state">Example: APS coverage by state<a class="anchor" aria-label="anchor" href="#example-aps-coverage-by-state"></a>
 </h2>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">aps</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sisab_data.html">sisab_data</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, level <span class="op">=</span> <span class="st">"uf"</span>, month <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># coverage by state</span></span>
@@ -334,21 +374,24 @@ modules that use FTP, SISAB data is fetched from a public REST API.</p>
 <div class="section level2">
 <h2 id="example-coverage-trends-over-time">Example: coverage trends over time<a class="anchor" aria-label="anchor" href="#example-coverage-trends-over-time"></a>
 </h2>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># monthly APS coverage, national level, 2020-2024</span></span>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># monthly APS coverage, national level, 2021-2024</span></span>
 <span><span class="va">trend</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sisab_data.html">sisab_data</a></span><span class="op">(</span></span>
-<span>  year <span class="op">=</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2024</span>,</span>
+<span>  year <span class="op">=</span> <span class="fl">2021</span><span class="op">:</span><span class="fl">2024</span>,</span>
 <span>  level <span class="op">=</span> <span class="st">"brazil"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">trend</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">nuComp</span>, <span class="va">qtCobertura</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">nuComp</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">month</span>, <span class="va">qtCobertura</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">month</span><span class="op">)</span></span></code></pre></div>
+<p>Coverage rises from 87.8% in December 2022 to 92.8% in January 2023
+because the population changed, from 213.3 to 203.1 million, when the
+Ministry adopted the 2022 census.</p>
 </div>
 <div class="section level2">
 <h2 id="example-municipal-level-analysis">Example: municipal-level analysis<a class="anchor" aria-label="anchor" href="#example-municipal-level-analysis"></a>
 </h2>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># municipality-level APS coverage in Minas Gerais</span></span>
 <span><span class="va">mg_munic</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sisab_data.html">sisab_data</a></span><span class="op">(</span></span>
 <span>  year <span class="op">=</span> <span class="fl">2024</span>,</span>
@@ -419,10 +462,60 @@ etc.):</p>
 explore them.</p>
 </div>
 <div class="section level2">
+<h2 id="months-that-are-incomplete-at-the-source">Months that are incomplete at the source<a class="anchor" aria-label="anchor" href="#months-that-are-incomplete-at-the-source"></a>
+</h2>
+<p><code><a href="../reference/sisab_data.html">sisab_data()</a></code> warns when a month has no teams, agents or
+registered people at the source. In December 2026 that was the case
+of:</p>
+<table class="table">
+<colgroup>
+<col width="19%">
+<col width="25%">
+<col width="54%">
+</colgroup>
+<thead><tr class="header">
+<th>Type</th>
+<th>Months</th>
+<th>What is missing</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>acs</code></td>
+<td>July 2007</td>
+<td>agents, so coverage is 0%</td>
+</tr>
+<tr class="even">
+<td><code>pns</code></td>
+<td>May 2024</td>
+<td>registered people, so coverage is 0%</td>
+</tr>
+<tr class="odd">
+<td><code>sb_v1</code></td>
+<td>October 2024</td>
+<td>dental teams: coverage falls to 8.1%, between 56.4% and 56.2%</td>
+</tr>
+<tr class="even">
+<td><code>aps</code></td>
+<td>March and May to September 2026</td>
+<td>people registered with eSFR, eCR and eAPP teams (about 0.7
+points)</td>
+</tr>
+<tr class="odd">
+<td><code>sb</code></td>
+<td>February, March and May to September 2026</td>
+<td>the same people (about 0.2 points)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
 <h2 id="cache-management">Cache management<a class="anchor" aria-label="anchor" href="#cache-management"></a>
 </h2>
-<p>Downloaded data is cached locally for faster future access:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<p>Downloaded data is cached locally for faster future access. The
+Ministry recalculates past months without notice, so cached data are
+read from the source again after 30 days, or after one day when a
+requested month had not been published:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># check cache status</span></span>
 <span><span class="fu"><a href="../reference/sisab_cache_status.html">sisab_cache_status</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>

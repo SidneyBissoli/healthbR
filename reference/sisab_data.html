@@ -106,7 +106,7 @@ geographic unit and period), not individual-level microdata.</p>
 
 <dt id="arg-month">month<a class="anchor" aria-label="anchor" href="#arg-month"></a></dt>
 <dd><p>Integer. Month(s) to download (1–12). If NULL (default),
-downloads all 12 months.</p></dd>
+downloads all the months the source has for the year.</p></dd>
 
 
 <dt id="arg-uf">uf<a class="anchor" aria-label="anchor" href="#arg-uf"></a></dt>
@@ -134,26 +134,65 @@ faster future access.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with coverage data. Includes columns <code>year</code> and
-<code>type</code> to identify the source when multiple years/types are
-combined. Column names are preserved from the API (camelCase).</p>
+    <p>A tibble with coverage data. Includes columns <code>year</code>,
+<code>month</code> and <code>type</code> to identify the source when multiple
+years/types are combined. The other column names are preserved from the API
+(camelCase).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Data is fetched from the relatorioaps REST API
 (<code>https://relatorioaps.saude.gov.br</code>), the public reporting portal
 for primary care in Brazil.</p>
-<p>Four report types are available:</p><ul><li><p><code>"aps"</code> (default): APS coverage – number of primary care
-teams (eSF, eAP, eSFR, eCR, eAPP) and estimated coverage percentage.
-Available from 2019.</p></li>
-<li><p><code>"sb"</code>: Oral health coverage – dental care teams and
-coverage. Available from 2024.</p></li>
-<li><p><code>"acs"</code>: Community health agents – number of active ACS
-and population coverage. Available from 2007.</p></li>
-<li><p><code>"pns"</code>: PNS coverage – coverage estimates from the
-National Health Survey. Available 2020–2023.</p></li>
-</ul><p>For municipality-level data, it is recommended to filter by UF using the
-<code>uf</code> parameter to avoid large downloads.</p><div class="section">
+<p>Six report types are available:</p><ul><li><p><code>"aps"</code> (default): APS potential coverage – people the primary
+care teams (eSF, eAP, eSFR, eCR, eAPP) can serve, over the population.
+From 2021. It can exceed 100\<!-- %. --></p></li>
+<li><p><code>"sb"</code>: Oral health coverage – dental care teams. From 2023.</p></li>
+<li><p><code>"acs"</code>: Community health agents – 575 people per agent. From
+July 2007.</p></li>
+<li><p><code>"pns"</code>: APS coverage as monitored in the National Health Plan
+(<em>Plano Nacional de Saude</em>; it is not the National Health Survey of
+<code><a href="pns_data.html">pns_data()</a></code>) – people registered with teams paid by the
+Ministry. December 2020 to May 2024.</p></li>
+<li><p><code>"ab"</code>: Primary care and family health coverage by the previous
+method. July 2007 to December 2020.</p></li>
+<li><p><code>"sb_v1"</code>: Oral health coverage by the previous method. July
+2007 to December 2024.</p></li>
+</ul><div class="section">
+<h3 id="comparing-types-and-years">Comparing types and years<a class="anchor" aria-label="anchor" href="#comparing-types-and-years"></a></h3>
+
+
+<p>Each type has its own method, so do not join them in one series. An eSF team
+counts as 3,450 people in <code>"ab"</code>, which stops at 100\<!-- %, and as 3,500 in -->
+<code>"aps"</code>, which does not. In December 2023, oral health coverage was
+61.2\<!-- % in \code{"sb_v1"} and 46.5\\% in \code{"sb"}. Within a type, coverage -->
+also moves when the Ministry adopts a new population: <code>"aps"</code> went from
+87.8\<!-- % in December 2022 to 92.8\\% in January 2023, when the population used -->
+fell from 213.3 to 203.1 million.</p>
+</div>
+
+<div class="section">
+<h3 id="months-that-are-incomplete-at-the-source">Months that are incomplete at the source<a class="anchor" aria-label="anchor" href="#months-that-are-incomplete-at-the-source"></a></h3>
+
+
+<p><code>sisab_data()</code> warns when a month has no teams, agents or registered
+people at the source. In December 2026 that was the case of July 2007
+(<code>"acs"</code>), May 2024 (<code>"pns"</code>), October 2024 (<code>"sb_v1"</code>) and
+several months of 2026 (<code>"aps"</code> and <code>"sb"</code>).</p>
+</div>
+
+<div class="section">
+<h3 id="cache">Cache<a class="anchor" aria-label="anchor" href="#cache"></a></h3>
+
+
+<p>The Ministry recalculates past months without notice. Cached data are read
+from the source again after 30 days, or after one day when a requested month
+had not been published.</p>
+<p>For municipality-level data, it is recommended to filter by UF using the
+<code>uf</code> parameter to avoid large downloads.</p>
+</div>
+
+<div class="section">
 <h3 id="parallel-downloads">Parallel downloads<a class="anchor" aria-label="anchor" href="#parallel-downloads"></a></h3>
 
 
@@ -187,6 +226,9 @@ set a parallel plan to speed up downloads:
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Oral health coverage by UF</span></span></span>
 <span class="r-in"><span><span class="fu">sisab_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, type <span class="op">=</span> <span class="st">"sb"</span>, month <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Primary care coverage before 2021, by the previous method</span></span></span>
+<span class="r-in"><span><span class="fu">sisab_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2019</span>, type <span class="op">=</span> <span class="st">"ab"</span>, month <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Municipality level for Sao Paulo</span></span></span>
 <span class="r-in"><span><span class="fu">sisab_data</span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, level <span class="op">=</span> <span class="st">"municipality"</span>, uf <span class="op">=</span> <span class="st">"SP"</span>, month <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>

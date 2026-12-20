@@ -7,22 +7,34 @@ provides primary care coverage indicators for Brazil, maintained by the
 Ministry of Health (SAPS). Unlike other DATASUS modules that use FTP,
 SISAB data is fetched from a public REST API.
 
-| Feature           | Details                                     |
-|-------------------|---------------------------------------------|
-| Source            | REST API (relatorioaps.saude.gov.br)        |
-| Data type         | Aggregated coverage indicators              |
-| Report types      | 4 (APS, oral health, community agents, PNS) |
-| Geographic levels | 4 (Brazil, region, UF, municipality)        |
-| Frequency         | Monthly (by CNES competencia)               |
+| Feature | Details |
+|----|----|
+| Source | REST API (relatorioaps.saude.gov.br) |
+| Data type | Aggregated coverage indicators |
+| Report types | 6 (APS, oral health, community agents, National Health Plan, and two earlier methods) |
+| Geographic levels | 4 (Brazil, region, UF, municipality) |
+| Frequency | Monthly (by CNES competencia) |
 
 ## Report types
 
-| Code    | Name                                  | Availability |
-|---------|---------------------------------------|--------------|
-| **aps** | APS coverage (primary care teams)     | 2019–present |
-| **sb**  | Oral health coverage (dental teams)   | 2024–present |
-| **acs** | Community health agents (ACS)         | 2007–present |
-| **pns** | PNS coverage (National Health Survey) | 2020–2023    |
+| Code | Name | Availability |
+|----|----|----|
+| **aps** | APS potential coverage (primary care teams) | 2021–present |
+| **sb** | Oral health coverage (dental teams) | 2023–present |
+| **acs** | Community health agents (ACS) | July 2007–present |
+| **pns** | APS coverage in the National Health Plan (*Plano Nacional de Saude*) | December 2020–May 2024 |
+| **ab** | Primary care coverage, previous method | July 2007–December 2020 |
+| **sb_v1** | Oral health coverage, previous method | July 2007–December 2024 |
+
+The `pns` report is not the National Health Survey of
+[`pns_data()`](https://sidneybissoli.github.io/healthbR/reference/pns_data.md):
+it is the indicator the Ministry used to monitor its 2020–2023 health
+plan, and counts people registered with the teams it pays.
+
+Each report has its own method, so they do not form one series. For the
+years before 2021, use `ab`, and do not read the change from `ab` (76.1%
+in December 2020, limited to 100% in each municipality) to `aps` (85.8%
+in January 2021, no limit) as growth.
 
 ## Geographic levels
 
@@ -42,7 +54,10 @@ SISAB data is fetched from a public REST API.
 ### Check available years
 
 \
-[`sisab_years`](https://sidneybissoli.github.io/healthbR/reference/sisab_years.md)`(``)`
+[`sisab_years`](https://sidneybissoli.github.io/healthbR/reference/sisab_years.md)`(``)`\
+\
+`# years of one report type`\
+[`sisab_years`](https://sidneybissoli.github.io/healthbR/reference/sisab_years.md)`(``type ``=`` ``"aps"``)`
 
 ### Module information
 
@@ -79,7 +94,13 @@ SISAB data is fetched from a public REST API.
 `acs`` ``<-`` `[`sisab_data`](https://sidneybissoli.github.io/healthbR/reference/sisab_data.md)`(``year ``=`` ``2023``, type ``=`` ``"acs"``)`\
 `acs`
 
-### PNS coverage
+### Primary care coverage before 2021
+
+\
+`ab`` ``<-`` `[`sisab_data`](https://sidneybissoli.github.io/healthbR/reference/sisab_data.md)`(``year ``=`` ``2010``:``2020``, type ``=`` ``"ab"``, month ``=`` ``12``)`\
+`ab`
+
+### National Health Plan coverage
 
 \
 `pns`` ``<-`` `[`sisab_data`](https://sidneybissoli.github.io/healthbR/reference/sisab_data.md)`(``year ``=`` ``2022``, type ``=`` ``"pns"``)`\
@@ -141,7 +162,7 @@ SISAB data is fetched from a public REST API.
 `# community agents`\
 [`sisab_variables`](https://sidneybissoli.github.io/healthbR/reference/sisab_variables.md)`(``type ``=`` ``"acs"``)`\
 \
-`# PNS variables`\
+`# National Health Plan variables`\
 [`sisab_variables`](https://sidneybissoli.github.io/healthbR/reference/sisab_variables.md)`(``type ``=`` ``"pns"``)`\
 \
 `# search`\
@@ -161,15 +182,19 @@ SISAB data is fetched from a public REST API.
 ## Example: coverage trends over time
 
 \
-`# monthly APS coverage, national level, 2020-2024`\
+`# monthly APS coverage, national level, 2021-2024`\
 `trend`` ``<-`` `[`sisab_data`](https://sidneybissoli.github.io/healthbR/reference/sisab_data.md)`(`\
-`  year ``=`` ``2020``:``2024``,`\
+`  year ``=`` ``2021``:``2024``,`\
 `  level ``=`` ``"brazil"`\
 `)`\
 \
 `trend`` ``|>`\
-`  `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``year``, ``nuComp``, ``qtCobertura``)`` ``|>`\
-`  `[`arrange`](https://dplyr.tidyverse.org/reference/arrange.html)`(``year``, ``nuComp``)`
+`  `[`select`](https://dplyr.tidyverse.org/reference/select.html)`(``year``, ``month``, ``qtCobertura``)`` ``|>`\
+`  `[`arrange`](https://dplyr.tidyverse.org/reference/arrange.html)`(``year``, ``month``)`
+
+Coverage rises from 87.8% in December 2022 to 92.8% in January 2023
+because the population changed, from 213.3 to 203.1 million, when the
+Ministry adopted the 2022 census.
 
 ## Example: municipal-level analysis
 
@@ -211,9 +236,26 @@ Column names are preserved as returned by the API (e.g., `qtCobertura`,
 [`sisab_variables()`](https://sidneybissoli.github.io/healthbR/reference/sisab_variables.md)
 to explore them.
 
+## Months that are incomplete at the source
+
+[`sisab_data()`](https://sidneybissoli.github.io/healthbR/reference/sisab_data.md)
+warns when a month has no teams, agents or registered people at the
+source. In December 2026 that was the case of:
+
+| Type | Months | What is missing |
+|----|----|----|
+| `acs` | July 2007 | agents, so coverage is 0% |
+| `pns` | May 2024 | registered people, so coverage is 0% |
+| `sb_v1` | October 2024 | dental teams: coverage falls to 8.1%, between 56.4% and 56.2% |
+| `aps` | March and May to September 2026 | people registered with eSFR, eCR and eAPP teams (about 0.7 points) |
+| `sb` | February, March and May to September 2026 | the same people (about 0.2 points) |
+
 ## Cache management
 
-Downloaded data is cached locally for faster future access:
+Downloaded data is cached locally for faster future access. The Ministry
+recalculates past months without notice, so cached data are read from
+the source again after 30 days, or after one day when a requested month
+had not been published:
 
 \
 `# check cache status`\

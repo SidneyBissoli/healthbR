@@ -60,7 +60,7 @@ provenance: source URL, MD5, timestamp) and fall back to the FTP.
 
 | Module | Source | Description | Years |
 |----|----|----|----|
-| **SISAB** | Ministry of Health REST API | Primary Care coverage indicators (APS, oral health, community agents, PNS) | 2007–present |
+| **SISAB** | Ministry of Health REST API | Primary Care coverage indicators (APS, oral health, community agents, National Health Plan) | 2007–present |
 | **ANS** | ANS Open Data Portal | Supplementary health beneficiaries, consumer complaints, financial statements | 2007–present |
 | **ANVISA** | ANVISA Open Data Portal | Product registrations, pharmacovigilance, hemovigilance, technovigilance, SNGPC | snapshot + 2014–present |
 
