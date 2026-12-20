@@ -23,7 +23,7 @@ The **SISAB (Sistema de Informacao em Saude para a Atencao Basica)** provides pr
 |---------|---------|
 | Source | REST API (relatorioaps.saude.gov.br) |
 | Data type | Aggregated coverage indicators |
-| Report types | 4 (APS, oral health, community agents, PNS) |
+| Report types | 6 (APS, oral health, community agents, National Health Plan, and two earlier methods) |
 | Geographic levels | 4 (Brazil, region, UF, municipality) |
 | Frequency | Monthly (by CNES competencia) |
 
@@ -31,10 +31,21 @@ The **SISAB (Sistema de Informacao em Saude para a Atencao Basica)** provides pr
 
 | Code | Name | Availability |
 |------|------|-------------|
-| **aps** | APS coverage (primary care teams) | 2019--present |
-| **sb** | Oral health coverage (dental teams) | 2024--present |
-| **acs** | Community health agents (ACS) | 2007--present |
-| **pns** | PNS coverage (National Health Survey) | 2020--2023 |
+| **aps** | APS potential coverage (primary care teams) | 2021--present |
+| **sb** | Oral health coverage (dental teams) | 2023--present |
+| **acs** | Community health agents (ACS) | July 2007--present |
+| **pns** | APS coverage in the National Health Plan (*Plano Nacional de Saude*) | December 2020--May 2024 |
+| **ab** | Primary care coverage, previous method | July 2007--December 2020 |
+| **sb_v1** | Oral health coverage, previous method | July 2007--December 2024 |
+
+The `pns` report is not the National Health Survey of `pns_data()`: it is the
+indicator the Ministry used to monitor its 2020--2023 health plan, and counts
+people registered with the teams it pays.
+
+Each report has its own method, so they do not form one series. For the years
+before 2021, use `ab`, and do not read the change from `ab` (76.1% in December
+2020, limited to 100% in each municipality) to `aps` (85.8% in January 2021, no
+limit) as growth.
 
 ## Geographic levels
 
@@ -56,6 +67,9 @@ library(dplyr)
 
 ```{r}
 sisab_years()
+
+# years of one report type
+sisab_years(type = "aps")
 ```
 
 ### Module information
@@ -98,7 +112,14 @@ acs <- sisab_data(year = 2023, type = "acs")
 acs
 ```
 
-### PNS coverage
+### Primary care coverage before 2021
+
+```{r}
+ab <- sisab_data(year = 2010:2020, type = "ab", month = 12)
+ab
+```
+
+### National Health Plan coverage
 
 ```{r}
 pns <- sisab_data(year = 2022, type = "pns")
@@ -166,7 +187,7 @@ sisab_variables(type = "sb")
 # community agents
 sisab_variables(type = "acs")
 
-# PNS variables
+# National Health Plan variables
 sisab_variables(type = "pns")
 
 # search
@@ -188,16 +209,20 @@ aps |>
 ## Example: coverage trends over time
 
 ```{r}
-# monthly APS coverage, national level, 2020-2024
+# monthly APS coverage, national level, 2021-2024
 trend <- sisab_data(
-  year = 2020:2024,
+  year = 2021:2024,
   level = "brazil"
 )
 
 trend |>
-  select(year, nuComp, qtCobertura) |>
-  arrange(year, nuComp)
+  select(year, month, qtCobertura) |>
+  arrange(year, month)
 ```
+
+Coverage rises from 87.8% in December 2022 to 92.8% in January 2023 because the
+population changed, from 213.3 to 203.1 million, when the Ministry adopted the
+2022 census.
 
 ## Example: municipal-level analysis
 
@@ -237,9 +262,25 @@ SISAB has a few differences from DATASUS FTP modules (SIM, SIH, CNES, etc.):
 Column names are preserved as returned by the API (e.g., `qtCobertura`,
 `sgUf`, `noMunicipioIbge`). Use `sisab_variables()` to explore them.
 
+## Months that are incomplete at the source
+
+`sisab_data()` warns when a month has no teams, agents or registered people at
+the source. In December 2026 that was the case of:
+
+| Type | Months | What is missing |
+|------|--------|-----------------|
+| `acs` | July 2007 | agents, so coverage is 0% |
+| `pns` | May 2024 | registered people, so coverage is 0% |
+| `sb_v1` | October 2024 | dental teams: coverage falls to 8.1%, between 56.4% and 56.2% |
+| `aps` | March and May to September 2026 | people registered with eSFR, eCR and eAPP teams (about 0.7 points) |
+| `sb` | February, March and May to September 2026 | the same people (about 0.2 points) |
+
 ## Cache management
 
-Downloaded data is cached locally for faster future access:
+Downloaded data is cached locally for faster future access. The Ministry
+recalculates past months without notice, so cached data are read from the source
+again after 30 days, or after one day when a requested month had not been
+published:
 
 ```{r}
 # check cache status

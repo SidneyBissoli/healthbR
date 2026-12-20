@@ -15,26 +15,37 @@ sisab_api_url <- "https://relatorioaps-prd.saude.gov.br"
 # ============================================================================
 
 #' SISAB report types with API endpoint paths
+#'
+#' `first` and `last` are the first and last competencias (YYYYMM) the API
+#' returns, measured in 2026-12; `last` is NA for the reports still updated.
 #' @noRd
 sisab_valid_types <- tibble::tibble(
-  code = c("aps", "sb", "acs", "pns"),
+  code = c("aps", "sb", "acs", "pns", "ab", "sb_v1"),
   name = c(
-    "Cobertura da Aten\u00e7\u00e3o Prim\u00e1ria",
+    "Cobertura Potencial da Aten\u00e7\u00e3o Prim\u00e1ria",
     "Cobertura de Sa\u00fade Bucal",
     "Cobertura de Agentes Comunit\u00e1rios de Sa\u00fade",
-    "Cobertura PNS (Pesquisa Nacional de Sa\u00fade)"
+    "Cobertura da APS no Plano Nacional de Sa\u00fade (PNS) 2020-2023",
+    "Cobertura da Aten\u00e7\u00e3o B\u00e1sica (m\u00e9todo anterior)",
+    "Cobertura de Sa\u00fade Bucal (m\u00e9todo anterior)"
   ),
   endpoint = c(
     "/cobertura/aps",
     "/cobertura/sb/v2",
     "/cobertura/acs",
-    "/cobertura/pns"
+    "/cobertura/pns",
+    "/cobertura/ab",
+    "/cobertura/sb/v1"
   ),
+  first = c(202101L, 202301L, 200707L, 202012L, 200707L, 200707L),
+  last = c(NA, NA, NA, 202405L, 202012L, 202412L),
   description = c(
-    "Cobertura potencial da APS por equipes eSF, eAP, eSFR, eCR, eAPP (2019-atual)",
-    "Cobertura de sa\u00fade bucal por equipes eSB e outras (2024-atual)",
+    "Capacidade das equipes eSF, eAP, eSFR, eCR e eAPP (2021-atual)",
+    "Capacidade das equipes de sa\u00fade bucal (2023-atual)",
     "Cobertura de agentes comunit\u00e1rios de sa\u00fade (2007-atual)",
-    "Cobertura da Aten\u00e7\u00e3o Prim\u00e1ria via PNS (2020-2023)"
+    "Pessoas cadastradas em equipes pagas pelo Minist\u00e9rio (12/2020-05/2024)",
+    "Cobertura por eSF e equipes equivalentes (07/2007-12/2020)",
+    "Cobertura por equipes de sa\u00fade bucal (07/2007-12/2024)"
   )
 )
 
@@ -49,6 +60,23 @@ sisab_valid_levels <- c(
   "region" = "REGIAO",
   "uf" = "UF",
   "municipality" = "MUNICIPIO"
+)
+
+#' Month abbreviations of the PNS report, which writes "DEC/2020"
+#' @noRd
+sisab_month_abb <- c(
+  "JAN",
+  "FEB",
+  "MAR",
+  "APR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AUG",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DEC"
 )
 
 # ============================================================================
@@ -91,317 +119,167 @@ sisab_uf_map <- c(
 # variables metadata per report type
 # ============================================================================
 
-#' SISAB APS coverage variables metadata
+#' SISAB APS potential coverage: variables metadata
 #' @noRd
-sisab_variables_aps <- tibble::tibble(
-  variable = c(
-    "nuComp",
-    "coRegiao",
-    "noRegiao",
-    "sgRegiao",
-    "coUfIbge",
-    "noUf",
-    "noUfAcentuado",
-    "sgUf",
-    "coMunicipioIbge",
-    "noMunicipioIbge",
-    "noMunicipioAcentuado",
-    "coClassificacaoTipologia",
-    "nuAnoReferencia",
-    "tpOrigemBasePopulacao",
-    "qtPopulacao",
-    "qtEsf",
-    "qtEap30",
-    "qtEap20",
-    "qtEsfr",
-    "qtCadastroEsfr",
-    "qtEcr",
-    "qtCadastroEcr",
-    "qtEapp20",
-    "qtCadastroEapp20",
-    "qtEapp30",
-    "qtCadastroEapp30",
-    "qtCadastroEquipeEsfrEcrEapp",
-    "qtCapacidadeEquipe",
-    "qtCobertura"
-  ),
-  description = c(
-    "Compet\u00eancia CNES (MM/YYYY)",
-    "C\u00f3digo da regi\u00e3o",
-    "Nome da regi\u00e3o",
-    "Sigla da regi\u00e3o",
-    "C\u00f3digo UF IBGE",
-    "Nome da UF",
-    "Nome da UF (com acentos)",
-    "Sigla da UF",
-    "C\u00f3digo munic\u00edpio IBGE",
-    "Nome do munic\u00edpio",
-    "Nome do munic\u00edpio (com acentos)",
-    "Classifica\u00e7\u00e3o tipologia",
-    "Ano refer\u00eancia popula\u00e7\u00e3o",
-    "Origem base popula\u00e7\u00e3o",
-    "Popula\u00e7\u00e3o",
-    "Quantidade equipes eSF",
-    "Quantidade equipes eAP 30h",
-    "Quantidade equipes eAP 20h",
-    "Quantidade equipes eSFR",
-    "Cadastros equipes eSFR",
-    "Quantidade equipes eCR",
-    "Cadastros equipes eCR",
-    "Quantidade equipes eAPP 20h",
-    "Cadastros equipes eAPP 20h",
-    "Quantidade equipes eAPP 30h",
-    "Cadastros equipes eAPP 30h",
-    "Cadastros equipes eSFR+eCR+eAPP",
-    "Capacidade estimada equipe",
-    "Cobertura (%)"
-  ),
-  type = c(
-    "character",
-    rep("character", 3),
-    rep("character", 4),
-    rep("character", 3),
-    rep("character", 3),
-    "numeric",
-    rep("numeric", 3),
-    rep("numeric", 2),
-    rep("numeric", 2),
-    rep("numeric", 2),
-    rep("numeric", 2),
-    "numeric",
-    "numeric",
-    "numeric"
-  ),
-  section = c(
-    "temporal",
-    rep("geografia", 3),
-    rep("geografia", 4),
-    rep("geografia", 3),
-    rep("classificacao", 3),
-    "populacao",
-    rep("equipes", 3),
-    rep("equipes", 2),
-    rep("equipes", 2),
-    rep("equipes", 2),
-    rep("equipes", 2),
-    "equipes",
-    "cobertura",
-    "cobertura"
-  )
+sisab_variables_aps <- tibble::tribble(
+  ~variable                     , ~description                                                             , ~type       , ~section        ,
+  "nuComp"                      , "Compet\u00eancia CNES (MM/YYYY)"                                        , "character" , "temporal"      ,
+  "coRegiao"                    , "C\u00f3digo da regi\u00e3o"                                             , "character" , "geografia"     ,
+  "noRegiao"                    , "Nome da regi\u00e3o"                                                    , "character" , "geografia"     ,
+  "sgRegiao"                    , "Sigla da regi\u00e3o"                                                   , "character" , "geografia"     ,
+  "coUfIbge"                    , "C\u00f3digo UF IBGE"                                                    , "character" , "geografia"     ,
+  "noUf"                        , "Nome da UF"                                                             , "character" , "geografia"     ,
+  "noUfAcentuado"               , "Nome da UF (com acentos)"                                               , "character" , "geografia"     ,
+  "sgUf"                        , "Sigla da UF"                                                            , "character" , "geografia"     ,
+  "coMunicipioIbge"             , "C\u00f3digo munic\u00edpio IBGE (6 d\u00edgitos)"                       , "character" , "geografia"     ,
+  "noMunicipioIbge"             , "Nome do munic\u00edpio"                                                 , "character" , "geografia"     ,
+  "noMunicipioAcentuado"        , "Nome do munic\u00edpio (com acentos)"                                   , "character" , "geografia"     ,
+  "coClassificacaoTipologia"    , "Tipologia do munic\u00edpio (s\u00f3 munic\u00edpio)"                   , "character" , "classificacao" ,
+  "nuAnoReferencia"             , "Ano de refer\u00eancia da popula\u00e7\u00e3o (s\u00f3 munic\u00edpio)" , "character" , "classificacao" ,
+  "tpOrigemBasePopulacao"       , "Origem da base de popula\u00e7\u00e3o (s\u00f3 munic\u00edpio)"         , "character" , "classificacao" ,
+  "qtPopulacao"                 , "Popula\u00e7\u00e3o"                                                    , "numeric"   , "populacao"     ,
+  "qtEsf"                       , "Equipes eSF"                                                            , "numeric"   , "equipes"       ,
+  "qtEap30"                     , "Equipes eAP 30h"                                                        , "numeric"   , "equipes"       ,
+  "qtEap20"                     , "Equipes eAP 20h"                                                        , "numeric"   , "equipes"       ,
+  "qtEsfr"                      , "Equipes eSFR"                                                           , "numeric"   , "equipes"       ,
+  "qtCadastroEsfr"              , "Pessoas cadastradas em eSFR"                                            , "numeric"   , "equipes"       ,
+  "qtEcr"                       , "Equipes eCR"                                                            , "numeric"   , "equipes"       ,
+  "qtCadastroEcr"               , "Pessoas cadastradas em eCR"                                             , "numeric"   , "equipes"       ,
+  "qtEapp20"                    , "Equipes eAPP 20h"                                                       , "numeric"   , "equipes"       ,
+  "qtCadastroEapp20"            , "Pessoas cadastradas em eAPP 20h"                                        , "numeric"   , "equipes"       ,
+  "qtEapp30"                    , "Equipes eAPP 30h"                                                       , "numeric"   , "equipes"       ,
+  "qtCadastroEapp30"            , "Pessoas cadastradas em eAPP 30h"                                        , "numeric"   , "equipes"       ,
+  "qtCadastroEquipeEsfrEcrEapp" , "Pessoas cadastradas em eSFR, eCR e eAPP"                                , "numeric"   , "equipes"       ,
+  "qtCapacidadeEquipe"          , "Capacidade das equipes (pessoas)"                                       , "numeric"   , "cobertura"     ,
+  "qtCobertura"                 , "Cobertura potencial (%), pode passar de 100"                            , "numeric"   , "cobertura"
 )
 
-#' SISAB SB (Saude Bucal) coverage variables metadata
+#' SISAB SB (Saude Bucal) coverage: variables metadata
 #' @noRd
-sisab_variables_sb <- tibble::tibble(
-  variable = c(
-    "nuCompetencia",
-    "coRegiao",
-    "noRegiao",
-    "sgRegiao",
-    "coUfIbge",
-    "noUf",
-    "noUfAcentuado",
-    "sgUf",
-    "coMunicipioIbge",
-    "noMunicipioIbge",
-    "noMunicipioAcentuado",
-    "qtPopulacao",
-    "nuAnoReferencia",
-    "qtEquipeSb40h",
-    "qtEquipeSb30h",
-    "qtEquipeSb20h",
-    "qtParametroCadastroEquipeSb",
-    "pcCoberturaSbSf",
-    "qtEquipeEsfr",
-    "qtEquipeEcr",
-    "qtEquipeEapp",
-    "qtSisabCadastroEquipeEsfrEcrEapp",
-    "qtParametroCadastroEquipeSbAps",
-    "pcCoberturaSbAps"
-  ),
-  description = c(
-    "Compet\u00eancia CNES (YYYYMM)",
-    "C\u00f3digo da regi\u00e3o",
-    "Nome da regi\u00e3o",
-    "Sigla da regi\u00e3o",
-    "C\u00f3digo UF IBGE",
-    "Nome da UF",
-    "Nome da UF (com acentos)",
-    "Sigla da UF",
-    "C\u00f3digo munic\u00edpio IBGE",
-    "Nome do munic\u00edpio",
-    "Nome do munic\u00edpio (com acentos)",
-    "Popula\u00e7\u00e3o",
-    "Ano refer\u00eancia popula\u00e7\u00e3o",
-    "Equipes Sa\u00fade Bucal 40h",
-    "Equipes Sa\u00fade Bucal 30h",
-    "Equipes Sa\u00fade Bucal 20h",
-    "Par\u00e2metro cadastro equipe SB",
-    "Cobertura Sa\u00fade Bucal SF (%)",
-    "Equipes eSFR",
-    "Equipes eCR",
-    "Equipes eAPP",
-    "Cadastros equipes eSFR+eCR+eAPP (SISAB)",
-    "Par\u00e2metro cadastro equipe SB APS",
-    "Cobertura Sa\u00fade Bucal APS (%)"
-  ),
-  type = c(
-    "character",
-    rep("character", 3),
-    rep("character", 4),
-    rep("character", 3),
-    "numeric",
-    "character",
-    rep("numeric", 3),
-    "numeric",
-    "numeric",
-    rep("numeric", 3),
-    "numeric",
-    "numeric",
-    "numeric"
-  ),
-  section = c(
-    "temporal",
-    rep("geografia", 3),
-    rep("geografia", 4),
-    rep("geografia", 3),
-    "populacao",
-    "classificacao",
-    rep("equipes", 3),
-    "cobertura",
-    "cobertura",
-    rep("equipes", 3),
-    "equipes",
-    "cobertura",
-    "cobertura"
-  )
+sisab_variables_sb <- tibble::tribble(
+  ~variable                          , ~description                                            , ~type       , ~section        ,
+  "nuCompetencia"                    , "Compet\u00eancia CNES (YYYYMM)"                        , "character" , "temporal"      ,
+  "coRegiao"                         , "C\u00f3digo da regi\u00e3o"                            , "character" , "geografia"     ,
+  "noRegiao"                         , "Nome da regi\u00e3o"                                   , "character" , "geografia"     ,
+  "sgRegiao"                         , "Sigla da regi\u00e3o"                                  , "character" , "geografia"     ,
+  "coUfIbge"                         , "C\u00f3digo UF IBGE"                                   , "character" , "geografia"     ,
+  "noUf"                             , "Nome da UF"                                            , "character" , "geografia"     ,
+  "noUfAcentuado"                    , "Nome da UF (com acentos)"                              , "character" , "geografia"     ,
+  "sgUf"                             , "Sigla da UF"                                           , "character" , "geografia"     ,
+  "coMunicipioIbge"                  , "C\u00f3digo munic\u00edpio IBGE (6 d\u00edgitos)"      , "character" , "geografia"     ,
+  "noMunicipio"                      , "Nome do munic\u00edpio"                                , "character" , "geografia"     ,
+  "noMunicipioAcentuado"             , "Nome do munic\u00edpio (com acentos)"                  , "character" , "geografia"     ,
+  "qtPopulacao"                      , "Popula\u00e7\u00e3o"                                   , "numeric"   , "populacao"     ,
+  "nuAnoReferencia"                  , "Ano de refer\u00eancia da popula\u00e7\u00e3o"         , "character" , "classificacao" ,
+  "qtEquipeSb40h"                    , "Equipes de Sa\u00fade Bucal 40h"                       , "numeric"   , "equipes"       ,
+  "qtEquipeSb30h"                    , "Equipes de Sa\u00fade Bucal 30h"                       , "numeric"   , "equipes"       ,
+  "qtEquipeSb20h"                    , "Equipes de Sa\u00fade Bucal 20h"                       , "numeric"   , "equipes"       ,
+  "qtParametroCadastroEquipeSb"      , "Popula\u00e7\u00e3o coberta por eSB"                   , "numeric"   , "cobertura"     ,
+  "pcCoberturaSbSf"                  , "Cobertura por eSB (%)"                                 , "numeric"   , "cobertura"     ,
+  "qtEquipeEsfr"                     , "Equipes eSFR"                                          , "numeric"   , "equipes"       ,
+  "qtEquipeEcr"                      , "Equipes eCR"                                           , "numeric"   , "equipes"       ,
+  "qtEquipeEapp"                     , "Equipes eAPP"                                          , "numeric"   , "equipes"       ,
+  "qtSisabCadastroEquipeEsfrEcrEapp" , "Pessoas cadastradas em eSFR, eCR e eAPP"               , "numeric"   , "equipes"       ,
+  "qtParametroCadastroEquipeSbAps"   , "Popula\u00e7\u00e3o coberta por eSB, eSFR, eCR e eAPP" , "numeric"   , "cobertura"     ,
+  "pcCoberturaSbAps"                 , "Cobertura de sa\u00fade bucal na APS (%)"              , "numeric"   , "cobertura"
 )
 
-#' SISAB ACS coverage variables metadata
+#' SISAB ACS coverage: variables metadata
 #' @noRd
-sisab_variables_acs <- tibble::tibble(
-  variable = c(
-    "nuComp",
-    "coRegiao",
-    "noRegiao",
-    "sgRegiao",
-    "coUfIbge",
-    "noUf",
-    "noUfAcentuado",
-    "sgUf",
-    "coMunicipioIbge",
-    "noMunicipioIbge",
-    "noMunicipioAcentuado",
-    "qtAcsAtivoAb",
-    "qtAcsCoberturaAb",
-    "qtPopulacao",
-    "qtCoberturaAcsAb",
-    "pcCoberturaAcsAb"
-  ),
-  description = c(
-    "Compet\u00eancia CNES (YYYYMM)",
-    "C\u00f3digo da regi\u00e3o",
-    "Nome da regi\u00e3o",
-    "Sigla da regi\u00e3o",
-    "C\u00f3digo UF IBGE",
-    "Nome da UF",
-    "Nome da UF (com acentos)",
-    "Sigla da UF",
-    "C\u00f3digo munic\u00edpio IBGE",
-    "Nome do munic\u00edpio",
-    "Nome do munic\u00edpio (com acentos)",
-    "ACS ativos na Aten\u00e7\u00e3o B\u00e1sica",
-    "ACS com cobertura na AB",
-    "Popula\u00e7\u00e3o",
-    "Popula\u00e7\u00e3o coberta por ACS",
-    "Cobertura ACS AB (%)"
-  ),
-  type = c(
-    "character",
-    rep("character", 3),
-    rep("character", 4),
-    rep("character", 3),
-    "character",
-    "character",
-    "character",
-    "character",
-    "character"
-  ),
-  section = c(
-    "temporal",
-    rep("geografia", 3),
-    rep("geografia", 4),
-    rep("geografia", 3),
-    rep("agentes", 2),
-    "populacao",
-    "cobertura",
-    "cobertura"
-  )
+sisab_variables_acs <- tibble::tribble(
+  ~variable                   , ~description                                                      , ~type       , ~section        ,
+  "nuComp"                    , "Compet\u00eancia CNES (YYYYMM)"                                  , "character" , "temporal"      ,
+  "coRegiao"                  , "C\u00f3digo da regi\u00e3o"                                      , "character" , "geografia"     ,
+  "noRegiao"                  , "Nome da regi\u00e3o"                                             , "character" , "geografia"     ,
+  "sgRegiao"                  , "Sigla da regi\u00e3o"                                            , "character" , "geografia"     ,
+  "coUfIbge"                  , "C\u00f3digo UF IBGE"                                             , "character" , "geografia"     ,
+  "noUfAcentuado"             , "Nome da UF (com acentos)"                                        , "character" , "geografia"     ,
+  "sgUf"                      , "Sigla da UF"                                                     , "character" , "geografia"     ,
+  "coMunicipioIbge"           , "C\u00f3digo munic\u00edpio IBGE (6 d\u00edgitos)"                , "character" , "geografia"     ,
+  "noMunicipioAcentuado"      , "Nome do munic\u00edpio (com acentos)"                            , "character" , "geografia"     ,
+  "qtAcsAtivoAb"              , "ACS ativos"                                                      , "numeric"   , "agentes"       ,
+  "qtAcsCoberturaAb"          , "ACS considerados na cobertura"                                   , "numeric"   , "agentes"       ,
+  "nuAnoPopulacaoConsiderada" , "Ano da popula\u00e7\u00e3o considerada (s\u00f3 munic\u00edpio)" , "character" , "classificacao" ,
+  "tpOrigemBasePopulacao"     , "Origem da base de popula\u00e7\u00e3o (s\u00f3 munic\u00edpio)"  , "character" , "classificacao" ,
+  "qtPopulacao"               , "Popula\u00e7\u00e3o"                                             , "numeric"   , "populacao"     ,
+  "qtCoberturaAcsAb"          , "Popula\u00e7\u00e3o coberta por ACS (575 por agente)"            , "numeric"   , "cobertura"     ,
+  "pcCoberturaAcsAb"          , "Cobertura por ACS (%)"                                           , "numeric"   , "cobertura"
 )
 
-#' SISAB PNS coverage variables metadata
+#' SISAB PNS (Plano Nacional de Saude, not the survey) coverage: variables metadata
 #' @noRd
-sisab_variables_pns <- tibble::tibble(
-  variable = c(
-    "nuComp",
-    "coRegiao",
-    "noRegiao",
-    "sgRegiao",
-    "coUfIbge",
-    "noUf",
-    "noUfAcentuado",
-    "sgUf",
-    "coMunicipioIbge",
-    "noMunicipioIbge",
-    "noMunicipioAcentuado",
-    "qtPopulacao",
-    "qtEapPaga",
-    "qtEsfPaga",
-    "qtCadastroEapPaga",
-    "qtCadastroEsfPaga",
-    "qtTotalCadastroApsPaga",
-    "vlCobertura"
-  ),
-  description = c(
-    "Compet\u00eancia (MMM/YYYY)",
-    "C\u00f3digo da regi\u00e3o",
-    "Nome da regi\u00e3o",
-    "Sigla da regi\u00e3o",
-    "C\u00f3digo UF IBGE",
-    "Nome da UF",
-    "Nome da UF (com acentos)",
-    "Sigla da UF",
-    "C\u00f3digo munic\u00edpio IBGE",
-    "Nome do munic\u00edpio",
-    "Nome do munic\u00edpio (com acentos)",
-    "Popula\u00e7\u00e3o",
-    "Quantidade eAP pagas",
-    "Quantidade eSF pagas",
-    "Cadastros eAP pagas",
-    "Cadastros eSF pagas",
-    "Total cadastros APS pagas",
-    "Cobertura (%)"
-  ),
-  type = c(
-    "character",
-    rep("character", 3),
-    rep("character", 4),
-    rep("character", 3),
-    "numeric",
-    rep("numeric", 2),
-    rep("numeric", 2),
-    "numeric",
-    "numeric"
-  ),
-  section = c(
-    "temporal",
-    rep("geografia", 3),
-    rep("geografia", 4),
-    rep("geografia", 3),
-    "populacao",
-    rep("equipes", 2),
-    rep("equipes", 2),
-    "equipes",
-    "cobertura"
-  )
+sisab_variables_pns <- tibble::tribble(
+  ~variable                , ~description                                                                          , ~type       , ~section    ,
+  "nuComp"                 , "Compet\u00eancia (MMM/YYYY, m\u00eas em ingl\u00eas)"                                , "character" , "temporal"  ,
+  "coRegiao"               , "C\u00f3digo da regi\u00e3o"                                                          , "character" , "geografia" ,
+  "noRegiao"               , "Nome da regi\u00e3o"                                                                 , "character" , "geografia" ,
+  "sgRegiao"               , "Sigla da regi\u00e3o"                                                                , "character" , "geografia" ,
+  "coUfIbge"               , "C\u00f3digo UF IBGE"                                                                 , "character" , "geografia" ,
+  "noUf"                   , "Nome da UF"                                                                          , "character" , "geografia" ,
+  "noUfAcentuado"          , "Nome da UF (com acentos)"                                                            , "character" , "geografia" ,
+  "sgUf"                   , "Sigla da UF"                                                                         , "character" , "geografia" ,
+  "coMunicipioIbge"        , "C\u00f3digo munic\u00edpio IBGE (6 d\u00edgitos)"                                    , "character" , "geografia" ,
+  "noMunicipioIbge"        , "Nome do munic\u00edpio"                                                              , "character" , "geografia" ,
+  "noMunicipioAcentuado"   , "Nome do munic\u00edpio (com acentos)"                                                , "character" , "geografia" ,
+  "qtPopulacao"            , "Popula\u00e7\u00e3o"                                                                 , "numeric"   , "populacao" ,
+  "qtEapPaga"              , "Equipes eAP pagas"                                                                   , "numeric"   , "equipes"   ,
+  "qtEsfPaga"              , "Equipes eSF pagas"                                                                   , "numeric"   , "equipes"   ,
+  "qtCadastroEapPaga"      , "Pessoas cadastradas em eAP pagas"                                                    , "numeric"   , "equipes"   ,
+  "qtCadastroEsfPaga"      , "Pessoas cadastradas em eSF pagas"                                                    , "numeric"   , "equipes"   ,
+  "qtTotalCadastroApsPaga" , "Pessoas cadastradas em equipes pagas"                                                , "numeric"   , "equipes"   ,
+  "vlCobertura"            , "Cobertura (%), com cadastros limitados \u00e0 popula\u00e7\u00e3o do munic\u00edpio" , "numeric"   , "cobertura"
+)
+
+#' SISAB AB (Atencao Basica) coverage, the method used until 2020: variables metadata
+#' @noRd
+sisab_variables_ab <- tibble::tribble(
+  ~variable                   , ~description                                                                          , ~type       , ~section        ,
+  "nuComp"                    , "Compet\u00eancia CNES (YYYYMM)"                                                      , "character" , "temporal"      ,
+  "coRegiao"                  , "C\u00f3digo da regi\u00e3o"                                                          , "character" , "geografia"     ,
+  "noRegiao"                  , "Nome da regi\u00e3o"                                                                 , "character" , "geografia"     ,
+  "sgRegiao"                  , "Sigla da regi\u00e3o"                                                                , "character" , "geografia"     ,
+  "coUfIbge"                  , "C\u00f3digo UF IBGE"                                                                 , "character" , "geografia"     ,
+  "noUfAcentuado"             , "Nome da UF (com acentos)"                                                            , "character" , "geografia"     ,
+  "sgUf"                      , "Sigla da UF"                                                                         , "character" , "geografia"     ,
+  "coMunicipioIbge"           , "C\u00f3digo munic\u00edpio IBGE (6 d\u00edgitos)"                                    , "character" , "geografia"     ,
+  "noMunicipioAcentuado"      , "Nome do munic\u00edpio (com acentos)"                                                , "character" , "geografia"     ,
+  "qtEsf"                     , "Equipes eSF"                                                                         , "numeric"   , "equipes"       ,
+  "qtEAbParametrizada"        , "Equipes de Aten\u00e7\u00e3o B\u00e1sica parametrizadas"                             , "numeric"   , "equipes"       ,
+  "qtChMedico"                , "Carga hor\u00e1ria m\u00e9dica para equipes equivalentes (s\u00f3 munic\u00edpio)"   , "numeric"   , "equipes"       ,
+  "qtChEnfermeiro"            , "Carga hor\u00e1ria de enfermagem para equipes equivalentes (s\u00f3 munic\u00edpio)" , "numeric"   , "equipes"       ,
+  "qtEAbEquivalenteCh"        , "Equipes equivalentes por carga hor\u00e1ria"                                         , "numeric"   , "equipes"       ,
+  "qtEsfAb"                   , "Total de equipes (eSF, parametrizadas e equivalentes)"                               , "numeric"   , "equipes"       ,
+  "nuAnoPopulacaoConsiderada" , "Ano da popula\u00e7\u00e3o considerada (s\u00f3 munic\u00edpio)"                     , "character" , "classificacao" ,
+  "tpOrigemBasePopulacao"     , "Origem da base de popula\u00e7\u00e3o (s\u00f3 munic\u00edpio)"                      , "character" , "classificacao" ,
+  "qtPopulacao"               , "Popula\u00e7\u00e3o"                                                                 , "numeric"   , "populacao"     ,
+  "qtCoberturaSf"             , "Popula\u00e7\u00e3o coberta por eSF"                                                 , "numeric"   , "cobertura"     ,
+  "pcCoberturaSf"             , "Cobertura por eSF (%)"                                                               , "numeric"   , "cobertura"     ,
+  "qtCoberturaAb"             , "Popula\u00e7\u00e3o coberta na Aten\u00e7\u00e3o B\u00e1sica"                        , "numeric"   , "cobertura"     ,
+  "pcCoberturaAb"             , "Cobertura da Aten\u00e7\u00e3o B\u00e1sica (%)"                                      , "numeric"   , "cobertura"
+)
+
+#' SISAB SB (Saude Bucal) coverage, the previous method: variables metadata
+#' @noRd
+sisab_variables_sb_v1 <- tibble::tribble(
+  ~variable                 , ~description                                             , ~type       , ~section    ,
+  "nuCompetencia"           , "Compet\u00eancia CNES (YYYYMM)"                         , "character" , "temporal"  ,
+  "coRegiao"                , "C\u00f3digo da regi\u00e3o"                             , "character" , "geografia" ,
+  "noRegiao"                , "Nome da regi\u00e3o"                                    , "character" , "geografia" ,
+  "sgRegiao"                , "Sigla da regi\u00e3o"                                   , "character" , "geografia" ,
+  "coUfIbge"                , "C\u00f3digo UF IBGE"                                    , "character" , "geografia" ,
+  "noUf"                    , "Nome da UF"                                             , "character" , "geografia" ,
+  "noUfAcentuado"           , "Nome da UF (com acentos)"                               , "character" , "geografia" ,
+  "sgUf"                    , "Sigla da UF"                                            , "character" , "geografia" ,
+  "coMunicipioIbge"         , "C\u00f3digo munic\u00edpio IBGE (6 d\u00edgitos)"       , "character" , "geografia" ,
+  "noMunicipio"             , "Nome do munic\u00edpio"                                 , "character" , "geografia" ,
+  "noMunicipioAcentuado"    , "Nome do munic\u00edpio (com acentos)"                   , "character" , "geografia" ,
+  "qtPopulacao"             , "Popula\u00e7\u00e3o"                                    , "numeric"   , "populacao" ,
+  "qtEquipeSb"              , "Equipes de Sa\u00fade Bucal"                            , "numeric"   , "equipes"   ,
+  "qtEquipeParametrizada"   , "Equipes parametrizadas"                                 , "numeric"   , "equipes"   ,
+  "qtEquipeSbEquivalenteCh" , "Equipes equivalentes por carga hor\u00e1ria"            , "numeric"   , "equipes"   ,
+  "qtEquipeSbAb"            , "Total de equipes (zerado na fonte desde 05/2020)"       , "numeric"   , "equipes"   ,
+  "qtCoberturaSb"           , "Popula\u00e7\u00e3o coberta por eSB"                    , "numeric"   , "cobertura" ,
+  "vlCoberturaSb"           , "Cobertura por eSB (%)"                                  , "numeric"   , "cobertura" ,
+  "qtCoberturaSbAb"         , "Popula\u00e7\u00e3o coberta por sa\u00fade bucal na AB" , "numeric"   , "cobertura" ,
+  "vlCoberturaSbAb"         , "Cobertura de sa\u00fade bucal na AB (%)"                , "numeric"   , "cobertura"
 )

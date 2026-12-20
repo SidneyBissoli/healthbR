@@ -46,7 +46,7 @@ Os módulos do DATASUS baixam arquivos `.dbc` (DBF comprimido) e os descomprimem
 
 | Módulo | Fonte | Descrição | Anos |
 |--------|-------|-----------|------|
-| **SISAB** | API REST do Ministério da Saúde | Indicadores de cobertura da Atenção Primária (APS, saúde bucal, agentes comunitários, PNS) | 2007--hoje |
+| **SISAB** | API REST do Ministério da Saúde | Indicadores de cobertura da Atenção Primária (APS, saúde bucal, agentes comunitários, Plano Nacional de Saúde) | 2007--hoje |
 | **ANS** | Portal de Dados Abertos da ANS | Beneficiários da saúde suplementar, reclamações de consumidores, demonstrações contábeis | 2007--hoje |
 | **ANVISA** | Portal de Dados Abertos da ANVISA | Registros de produtos, farmacovigilância, hemovigilância, tecnovigilância, SNGPC | retrato + 2014--hoje |
 

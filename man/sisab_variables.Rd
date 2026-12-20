@@ -8,7 +8,8 @@ sisab_variables(type = "aps", search = NULL)
 }
 \arguments{
 \item{type}{Character. Report type to show variables for.
-\code{"aps"} (default), \code{"sb"}, \code{"acs"}, or \code{"pns"}.}
+\code{"aps"} (default), \code{"sb"}, \code{"acs"}, \code{"pns"},
+\code{"ab"}, or \code{"sb_v1"}.}
 
 \item{search}{Character. Optional search term to filter variables by
 name or description. Case-insensitive and accent-insensitive.}
