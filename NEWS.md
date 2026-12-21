@@ -1,5 +1,16 @@
 # healthbR 0.4.0.9000
 
+## SINASC: 2025 is final, and the preliminary file of mothers abroad was renamed (important)
+
+* DATASUS moved the 2025 files to the final folder in December 2026 and left
+  only 2026 in the preliminary one. `sinasc_data(year = 2025)` asked for
+  files that no longer exist and failed for every state. 2025 is now read
+  from the final folder; `sinasc_years()` returns 1994 to 2025, and
+  `sinasc_years("preliminary")` returns 2026.
+* `sinasc_data(year = 2026, uf = "EX")` failed for the same reason: DATASUS
+  removed the two-digit file (`DNEX26`) from the preliminary folder. The
+  four-digit file (`DNEX2026`) is read, as in final years.
+
 ## PNS: microdata could not be read, and the SIDRA catalog named the wrong tables (important)
 
 * `pns_data()` returned two columns: `year` and each whole line of the file as
@@ -323,8 +334,7 @@
 * `sinasc_data(uf = "EX")` reads births in Brazil to mothers residing
   abroad (from 2014, about 700 a year), which are in no state file and
   which TabNet leaves out of its totals. `uf = NULL` still reads the 27
-  states only. In preliminary years the up-to-date file is the one DATASUS
-  names with a two-digit year (`DNEX25`), and that is the one read.
+  states only.
 
 ## SINASC: 2023 and 2024 are final; 2025 and 2026 preliminary (important)
 

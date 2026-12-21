@@ -49,9 +49,9 @@
 #' 1994-1995: `1994_1995/Dados/DNRES/DNR{UF}{YYYY}.dbc`; final years from
 #' 1996: `1996_/Dados/DNRES/DN{UF}{YYYY}.dbc`; preliminary years:
 #' `PRELIM/DNRES/DN{UF}{YYYY}.dbc`. Mothers residing abroad (`uf = "EX"`,
-#' from 2014): `DNEX{YYYY}.dbc`, but in `PRELIM/` the file kept up to date
-#' is `DNEX{YY}.dbc` (measured on 2026-12-11: `DNEX25`/`DNEX26` updated with
-#' the state files, `DNEX2025`/`DNEX2026` stale since July 2026).
+#' from 2014): `DNEX{YYYY}.dbc` in both folders. `PRELIM/` also held a
+#' two-digit `DNEX{YY}.dbc` until December 2026, when DATASUS removed it
+#' (measured on 2026-12-21: only `DNEX2026.dbc` is there).
 #' @noRd
 .sinasc_build_ftp_url <- function(year, uf) {
   year <- as.integer(year)
@@ -71,8 +71,6 @@
   }
   file <- if (year <= 1995L) {
     stringr::str_c("1994_1995/Dados/DNRES/DNR", uf, year)
-  } else if (prelim && uf == "EX") {
-    stringr::str_c("PRELIM/DNRES/DNEX", sprintf("%02d", year %% 100L))
   } else if (prelim) {
     stringr::str_c("PRELIM/DNRES/DN", uf, year)
   } else {
