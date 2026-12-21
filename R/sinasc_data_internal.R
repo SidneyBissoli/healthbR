@@ -13,8 +13,8 @@
 #' December of the following year). The monitor probes these folders.
 #' @noRd
 sinasc_available_years <- list(
-  final = 1994L:2024L,
-  preliminary = 2025L:2026L
+  final = 1994L:2025L,
+  preliminary = 2026L
 )
 
 #' First year of the file of mothers residing abroad (`DNEX`)

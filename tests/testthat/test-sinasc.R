@@ -253,15 +253,11 @@ test_that(".sinasc_build_ftp_url builds the files of mothers living abroad", {
     .sinasc_build_ftp_url(final, "EX"),
     stringr::str_c("/1996_/Dados/DNRES/DNEX", final, "\\.dbc$")
   )
-  # PRELIM keeps the two-digit file up to date
+  # PRELIM names the file with the four-digit year, like the state files
   prelim <- sinasc_years("preliminary")[1]
   expect_match(
     .sinasc_build_ftp_url(prelim, "EX"),
-    stringr::str_c(
-      "/PRELIM/DNRES/DNEX",
-      sprintf("%02d", prelim %% 100),
-      "\\.dbc$"
-    )
+    stringr::str_c("/PRELIM/DNRES/DNEX", prelim, "\\.dbc$")
   )
   expect_error(.sinasc_build_ftp_url(2013, "EX"), "2014")
 })
