@@ -7,30 +7,30 @@
 pns_sidra_tables(theme = NULL, year = NULL)
 }
 \arguments{
-\item{theme}{Character. Filter by theme. NULL returns all themes.
-Available themes: "chronic_diseases", "lifestyle", "health_services",
-"health_perception", "womens_health", "accidents_violence",
-"oral_health", "anthropometry", "health_insurance", "disability",
-"elderly", "tobacco", "alcohol", "physical_activity", "nutrition",
-"medications", "mental_health", "work_health", "child_health".}
+\item{theme}{Character. Filter by IBGE subject, e.g.
+"Doencas cronicas" (case and accents ignored). NULL returns all.
+See \code{unique(pns_sidra_tables()$theme)}.}
 
 \item{year}{Numeric. Filter tables that contain data for this year.
 NULL returns tables for all years.}
 }
 \value{
-A tibble with columns: table_code, table_name, theme,
-theme_label, years, territorial_levels.
+A tibble with columns: \code{table_code}, \code{table_name}, \code{theme} (IBGE's
+subject), \code{years} (list of editions) and \code{territorial_levels} (list of
+SIDRA level codes: "1" Brazil, "2" region, "3" state, "6" municipality
+-- in the PNS, the state capitals only -- and "22" the capitals together).
 }
 \description{
-Returns a catalog of available SIDRA tables for the PNS, organized by
-health theme.
+Returns every PNS table published on SIDRA (2,222), with the name, subject,
+editions and territorial levels IBGE gives for it. The catalog is built
+from IBGE's aggregates API by \code{data-raw/pns-sidra-catalog.R}.
 }
 \examples{
 # list all tables
 pns_sidra_tables()
 
 # filter by theme
-pns_sidra_tables(theme = "chronic_diseases")
+pns_sidra_tables(theme = "Doencas cronicas")
 
 # tables with 2013 data
 pns_sidra_tables(year = 2013)

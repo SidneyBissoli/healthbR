@@ -11,10 +11,14 @@ pns_modules(year = NULL)
 NULL returns modules for all years. Default is NULL.}
 }
 \value{
-A tibble with module codes, names, and descriptions.
+A tibble with columns \code{module}, \code{name}, \code{name_en}, \code{year_2013}
+and \code{year_2019} (whether the edition has the module).
 }
 \description{
-Returns information about the questionnaire modules available in the PNS.
+Returns the questionnaire modules of each PNS edition, as headed in
+IBGE's variable dictionaries. Module letters are not stable across
+editions: medical care is X in 2013 and H in 2019; violence, part of O in
+2013, is its own module V in 2019.
 }
 \examples{
 pns_modules()

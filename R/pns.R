@@ -20,318 +20,6 @@ pns_url_patterns <- list(
   )
 )
 
-#' SIDRA theme labels (Portuguese)
-#' @noRd
-sidra_theme_labels <- c(
-  "health_perception" = "Percep\u00e7\u00e3o do estado de sa\u00fade",
-  "chronic_diseases" = "Doen\u00e7as cr\u00f4nicas",
-  "mental_health" = "Sa\u00fade mental",
-  "tobacco" = "Tabagismo",
-  "alcohol" = "Consumo de \u00e1lcool",
-  "physical_activity" = "Atividade f\u00edsica",
-  "nutrition" = "Alimenta\u00e7\u00e3o e nutri\u00e7\u00e3o",
-  "health_services" = "Acesso a servi\u00e7os de sa\u00fade",
-  "health_insurance" = "Plano de sa\u00fade",
-  "medications" = "Medicamentos",
-  "womens_health" = "Sa\u00fade da mulher",
-  "oral_health" = "Sa\u00fade bucal",
-  "accidents_violence" = "Acidentes e viol\u00eancias",
-  "disability" = "Defici\u00eancia",
-  "elderly" = "Sa\u00fade do idoso",
-  "anthropometry" = "Antropometria e medidas",
-  "child_health" = "Sa\u00fade da crian\u00e7a",
-  "work_health" = "Sa\u00fade do trabalhador",
-  "social_capital" = "Capital social",
-  "housing" = "Domic\u00edlio e saneamento"
-)
-
-#' Internal SIDRA catalog with representative tables
-#' @noRd
-pns_sidra_catalog_internal <- tibble::tibble(
-  table_code = c(
-    # health perception
-    "4751",
-    "7666",
-    "7667",
-    # chronic diseases
-    "4416",
-    "4418",
-    "4420",
-    "4487",
-    "4489",
-    "4491",
-    "4450",
-    "4452",
-    "4454",
-    "4432",
-    "4434",
-    "4436",
-    # mental health
-    "4667",
-    "4669",
-    "4671",
-    "7891",
-    "7893",
-    "7895",
-    # tobacco
-    "4162",
-    "4164",
-    "4173",
-    "4175",
-    "7765",
-    "7767",
-    # alcohol
-    "4352",
-    "4354",
-    "4356",
-    "7720",
-    "7722",
-    # physical activity
-    "4250",
-    "4252",
-    "4254",
-    "7735",
-    "7737",
-    # nutrition
-    "4304",
-    "4306",
-    "4308",
-    "7668",
-    "7670",
-    # health services
-    "5031",
-    "5033",
-    "5035",
-    "7585",
-    "7587",
-    # health insurance
-    "4938",
-    "4940",
-    "4942",
-    "7565",
-    "7567",
-    # womens health
-    "5471",
-    "5473",
-    "5475",
-    "8252",
-    "8254",
-    # oral health
-    "5141",
-    "5143",
-    "5145",
-    # accidents/violence
-    "5133",
-    "5135",
-    "5137",
-    # elderly
-    "5549",
-    "5551",
-    "5553",
-    # anthropometry
-    "8167",
-    "8169",
-    "8171"
-  ),
-  table_name = c(
-    # health perception
-    "Autoavalia\u00e7\u00e3o de estado de sa\u00fade das pessoas de 18 anos ou mais - boa ou muito boa",
-    "Autoavalia\u00e7\u00e3o de sa\u00fade por sexo",
-    "Autoavalia\u00e7\u00e3o de sa\u00fade por faixa et\u00e1ria",
-    # chronic diseases - hypertension
-    "Diagn\u00f3stico de hipertens\u00e3o arterial - Total",
-    "Diagn\u00f3stico de hipertens\u00e3o arterial por sexo",
-    "Diagn\u00f3stico de hipertens\u00e3o arterial por faixa et\u00e1ria",
-    # chronic diseases - diabetes
-    "Diagn\u00f3stico de diabetes - Total",
-    "Diagn\u00f3stico de diabetes por sexo",
-    "Diagn\u00f3stico de diabetes por faixa et\u00e1ria",
-    # chronic diseases - cholesterol
-    "Diagn\u00f3stico de colesterol alto - Total",
-    "Diagn\u00f3stico de colesterol alto por sexo",
-    "Diagn\u00f3stico de colesterol alto por faixa et\u00e1ria",
-    # chronic diseases - heart disease
-    "Diagn\u00f3stico de doen\u00e7a do cora\u00e7\u00e3o - Total",
-    "Diagn\u00f3stico de doen\u00e7a do cora\u00e7\u00e3o por sexo",
-    "Diagn\u00f3stico de doen\u00e7a do cora\u00e7\u00e3o por faixa et\u00e1ria",
-    # mental health
-    "Diagn\u00f3stico de depress\u00e3o - Total",
-    "Diagn\u00f3stico de depress\u00e3o por sexo",
-    "Diagn\u00f3stico de depress\u00e3o por faixa et\u00e1ria",
-    "Indicadores de sa\u00fade mental - Total",
-    "Indicadores de sa\u00fade mental por sexo",
-    "Indicadores de sa\u00fade mental por faixa et\u00e1ria",
-    # tobacco
-    "Uso de produtos de tabaco - Total",
-    "Uso de produtos de tabaco por sexo",
-    "Fumantes atuais de tabaco - Total",
-    "Fumantes atuais de tabaco por sexo",
-    "Uso de tabaco - Total 2019",
-    "Uso de tabaco por sexo 2019",
-    # alcohol
-    "Consumo de bebida alco\u00f3lica - Total",
-    "Consumo de bebida alco\u00f3lica por sexo",
-    "Consumo abusivo de \u00e1lcool",
-    "Consumo de \u00e1lcool - Total 2019",
-    "Consumo de \u00e1lcool por sexo 2019",
-    # physical activity
-    "Pr\u00e1tica de atividade f\u00edsica no lazer - Total",
-    "Pr\u00e1tica de atividade f\u00edsica por sexo",
-    "Atividade f\u00edsica suficiente no lazer",
-    "Atividade f\u00edsica - Total 2019",
-    "Atividade f\u00edsica por sexo 2019",
-    # nutrition
-    "Consumo de frutas e hortali\u00e7as - Total",
-    "Consumo de frutas e hortali\u00e7as por sexo",
-    "Consumo regular de frutas",
-    "Consumo de alimentos - Total 2019",
-    "Consumo de alimentos por sexo 2019",
-    # health services
-    "Acesso a servi\u00e7os de sa\u00fade - Total",
-    "Acesso a servi\u00e7os de sa\u00fade por sexo",
-    "Consulta m\u00e9dica nos \u00faltimos 12 meses",
-    "Acesso a servi\u00e7os - Total 2019",
-    "Acesso a servi\u00e7os por sexo 2019",
-    # health insurance
-    "Plano de sa\u00fade - Total",
-    "Plano de sa\u00fade por sexo",
-    "Cobertura de plano de sa\u00fade",
-    "Plano de sa\u00fade - Total 2019",
-    "Plano de sa\u00fade por sexo 2019",
-    # womens health
-    "Exame de mamografia - Total",
-    "Exame de mamografia por faixa et\u00e1ria",
-    "Exame de Papanicolau",
-    "Sa\u00fade da mulher - Total 2019",
-    "Sa\u00fade da mulher por faixa et\u00e1ria 2019",
-    # oral health
-    "Sa\u00fade bucal - Total",
-    "Sa\u00fade bucal por sexo",
-    "Consulta ao dentista",
-    # accidents/violence
-    "Acidentes de tr\u00e2nsito - Total",
-    "Acidentes de tr\u00e2nsito por sexo",
-    "Viol\u00eancia f\u00edsica",
-    # elderly
-    "Sa\u00fade do idoso - Total",
-    "Sa\u00fade do idoso por sexo",
-    "Capacidade funcional do idoso",
-    # anthropometry
-    "Antropometria - Total",
-    "Antropometria por sexo",
-    "Medidas de peso e altura"
-  ),
-  theme = c(
-    rep("health_perception", 3),
-    rep("chronic_diseases", 12),
-    rep("mental_health", 6),
-    rep("tobacco", 6),
-    rep("alcohol", 5),
-    rep("physical_activity", 5),
-    rep("nutrition", 5),
-    rep("health_services", 5),
-    rep("health_insurance", 5),
-    rep("womens_health", 5),
-    rep("oral_health", 3),
-    rep("accidents_violence", 3),
-    rep("elderly", 3),
-    rep("anthropometry", 3)
-  ),
-  years = c(
-    # health perception
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    # chronic diseases
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    # mental health
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2019")),
-    list(c("2019")),
-    list(c("2019")),
-    # tobacco
-    list(c("2013")),
-    list(c("2013")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2019")),
-    list(c("2019")),
-    # alcohol
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2019")),
-    list(c("2019")),
-    # physical activity
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2019")),
-    list(c("2019")),
-    # nutrition
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2019")),
-    list(c("2019")),
-    # health services
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2019")),
-    list(c("2019")),
-    # health insurance
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2019")),
-    list(c("2019")),
-    # womens health
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2019")),
-    list(c("2019")),
-    # oral health
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    # accidents/violence
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    # elderly
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    list(c("2013", "2019")),
-    # anthropometry
-    list(c("2019")),
-    list(c("2019")),
-    list(c("2019"))
-  ),
-  territorial_levels = c(
-    rep(list(c("1", "2", "3")), 69)
-  )
-)
-
-# add theme labels
-pns_sidra_catalog_internal$theme_label <- sidra_theme_labels[
-  pns_sidra_catalog_internal$theme
-]
-
 # ============================================================================
 # internal helper functions
 # ============================================================================
@@ -406,136 +94,139 @@ pns_download_data <- function(year, cache_dir, refresh = FALSE) {
   zip_path
 }
 
-#' Read PNS microdata from ZIP file
+#' Parse IBGE's SAS input program for the PNS microdata
+#'
+#' Each field is a line "@00001 V0001 $2. /*...*/": start position, name and
+#' informat. A "$" marks a character field; the others are numeric, with the
+#' decimal point written in the data (e.g. "00067.97333333").
+#' @param input_path Path to `input_PNS_<year>.txt` (latin1).
+#' @return Tibble with `variable`, `start`, `width` and `character`.
 #' @noRd
-pns_read_microdata <- function(zip_path, year) {
-  cli::cli_inform("Extracting and reading PNS {year} data...")
+.pns_parse_input <- function(input_path) {
+  con <- file(input_path, encoding = "latin1")
+  on.exit(close(con))
+  lines <- enc2utf8(readLines(con, warn = FALSE))
 
-  # create temp directory for extraction
-  temp_dir <- file.path(tempdir(), paste0("pns_", year))
-  if (dir.exists(temp_dir)) {
-    unlink(temp_dir, recursive = TRUE)
+  fields <- stringr::str_match(
+    lines,
+    "^\\s*@0*(\\d+)\\s+(\\w+)\\s+(\\$?)(\\d+)\\.(\\d*)"
+  )
+  fields <- fields[!is.na(fields[, 1]), , drop = FALSE]
+
+  if (nrow(fields) == 0) {
+    cli::cli_abort(
+      "Could not parse the PNS input program {.file {input_path}}."
+    )
   }
-  dir.create(temp_dir)
 
-  # extract ZIP
-  utils::unzip(zip_path, exdir = temp_dir)
+  tibble::tibble(
+    variable = fields[, 3],
+    start = as.integer(fields[, 2]),
+    width = as.integer(fields[, 5]),
+    character = fields[, 4] == "$"
+  )
+}
 
-  # find data files
-  extracted_files <- list.files(temp_dir, recursive = TRUE, full.names = TRUE)
+#' Get the PNS reading layout for a year
+#'
+#' The microdata ZIP holds only the fixed-width text file; the layout comes
+#' in IBGE's documentation ZIP (the same one as the dictionary).
+#' @return Tibble from `.pns_parse_input()`.
+#' @noRd
+.pns_input_spec <- function(year, cache_dir, refresh = FALSE) {
+  spec_file <- file.path(cache_dir, stringr::str_c("pns_input_", year, ".rds"))
+  if (file.exists(spec_file) && !refresh) {
+    return(readRDS(spec_file))
+  }
 
-  # look for txt data file
-  txt_files <- extracted_files[grepl(
-    "\\.txt$",
-    extracted_files,
+  dl <- .pns_download_dictionary(year, cache_dir, refresh)
+  on.exit(unlink(dl$temp_dir, recursive = TRUE), add = TRUE)
+
+  input_path <- dl$extracted_files[grepl(
+    "^input.*\\.txt$",
+    basename(dl$extracted_files),
     ignore.case = TRUE
   )]
-  # exclude input files
-  txt_files <- txt_files[!grepl("input", txt_files, ignore.case = TRUE)]
-
-  # look for csv file
-  csv_files <- extracted_files[grepl(
-    "\\.csv$",
-    extracted_files,
-    ignore.case = TRUE
-  )]
-
-  if (length(csv_files) > 0) {
-    # read CSV format
-    cli::cli_inform("Reading CSV format...")
-    data <- readr::read_csv(csv_files[1], show_col_types = FALSE)
-  } else if (length(txt_files) > 0) {
-    # for fixed-width format, we need the input file
-    # try to find input specification
-    input_files <- extracted_files[grepl(
-      "input",
-      extracted_files,
-      ignore.case = TRUE
-    )]
-
-    if (length(input_files) > 0) {
-      cli::cli_inform("Reading fixed-width format with input file...")
-      data <- pns_read_fwf(txt_files[1], input_files[1])
-    } else {
-      # try reading as delimited
-      cli::cli_inform("Attempting to read as delimited text...")
-      data <- readr::read_delim(
-        txt_files[1],
-        delim = ";",
-        show_col_types = FALSE
-      )
-    }
-  } else {
-    # cleanup and abort
-    unlink(temp_dir, recursive = TRUE)
+  if (length(input_path) == 0) {
     cli::cli_abort(c(
-      "Could not find data files in PNS {year} archive",
-      "i" = "Files found: {.val {basename(extracted_files)}}"
+      "Could not find the input program in the PNS {year} documentation.",
+      "i" = "Files found: {.val {basename(dl$extracted_files)}}"
     ))
   }
 
-  # cleanup temp directory
-  unlink(temp_dir, recursive = TRUE)
-
-  # add year column
-  data <- data |>
-    dplyr::mutate(year = as.integer(year), .before = 1)
-
-  tibble::as_tibble(data)
+  spec <- .pns_parse_input(input_path[1])
+  saveRDS(spec, spec_file)
+  spec
 }
 
-#' Read PNS fixed-width format data
+#' Read PNS microdata from ZIP file
+#'
+#' All columns are read as character (as cached); see `.pns_type_columns()`.
+#' @param zip_path Path to the microdata ZIP.
+#' @param year PNS year.
+#' @param spec Layout from `.pns_input_spec()`.
 #' @noRd
-pns_read_fwf <- function(data_file, input_file) {
-  # parse input file to get column specifications
-  input_lines <- readr::read_lines(input_file)
+pns_read_microdata <- function(zip_path, year, spec) {
+  cli::cli_inform("Reading PNS {year} microdata...")
 
-  # typical IBGE input file format:
-  # @position variable $format.
-  # or @position variable format.
-
-  # extract position and variable info
-  spec_lines <- input_lines[grepl("^@", input_lines)]
-
-  if (length(spec_lines) == 0) {
-    # alternative: try reading as SAS input format
-    cli::cli_warn(
-      "Could not parse input file format, attempting delimited read"
-    )
-    return(readr::read_delim(data_file, delim = ";", show_col_types = FALSE))
+  contents <- utils::unzip(zip_path, list = TRUE)
+  txt <- contents$Name[grepl("\\.txt$", contents$Name, ignore.case = TRUE)]
+  if (length(txt) == 0) {
+    cli::cli_abort(c(
+      "Could not find data files in PNS {year} archive",
+      "i" = "Files found: {.val {contents$Name}}"
+    ))
   }
 
-  # parse specifications
-  col_specs <- purrr::map(spec_lines, function(line) {
-    # extract @position variable format
-    parts <- stringr::str_match(line, "@(\\d+)\\s+(\\S+)\\s+\\$?(\\d+)")
-    if (is.na(parts[1, 1])) {
-      return(NULL)
-    }
-    list(
-      start = as.integer(parts[1, 2]),
-      name = parts[1, 3],
-      width = as.integer(parts[1, 4])
-    )
-  })
+  temp_dir <- tempfile("pns_")
+  dir.create(temp_dir)
+  on.exit(unlink(temp_dir, recursive = TRUE), add = TRUE)
+  utils::unzip(zip_path, files = txt[1], exdir = temp_dir)
 
-  col_specs <- purrr::compact(col_specs)
-
-  if (length(col_specs) == 0) {
-    cli::cli_warn(
-      "Could not parse column specifications, attempting delimited read"
-    )
-    return(readr::read_delim(data_file, delim = ";", show_col_types = FALSE))
-  }
-
-  # create fwf_positions
-  positions <- readr::fwf_positions(
-    start = purrr::map_int(col_specs, "start"),
-    end = purrr::map_int(col_specs, ~ .x$start + .x$width - 1),
-    col_names = purrr::map_chr(col_specs, "name")
+  data <- readr::read_fwf(
+    file.path(temp_dir, txt[1]),
+    col_positions = readr::fwf_positions(
+      start = spec$start,
+      end = spec$start + spec$width - 1L,
+      col_names = spec$variable
+    ),
+    col_types = readr::cols(.default = readr::col_character()),
+    # a lone "." is SAS's missing value
+    na = c("", "."),
+    trim_ws = TRUE,
+    progress = FALSE,
+    locale = readr::locale(encoding = "latin1")
   )
 
-  readr::read_fwf(data_file, col_positions = positions, show_col_types = FALSE)
+  # every line must be as long as the layout (1548 bytes in 2019)
+  if (ncol(data) != nrow(spec)) {
+    cli::cli_abort(
+      "PNS {year}: expected {nrow(spec)} columns, read {ncol(data)}."
+    )
+  }
+
+  data |>
+    dplyr::mutate(year = as.integer(year), .before = 1)
+}
+
+#' Convert the numeric fields of PNS microdata
+#'
+#' Uses IBGE's own informats: fields without "$" are numeric. Coded fields
+#' (UF, stratum, answers) keep their leading zeros as character. A field the
+#' editions read differently (P018: numeric in one, "$" in the other) stays
+#' character, so the years can be bound.
+#' @param data Microdata, all character.
+#' @param specs List of layouts from `.pns_input_spec()`, one per year.
+#' @noRd
+.pns_type_columns <- function(data, specs) {
+  all_specs <- dplyr::bind_rows(specs)
+  is_char <- tapply(all_specs$character, all_specs$variable, any)
+  numeric_vars <- intersect(names(is_char)[!is_char], names(data))
+  data |>
+    dplyr::mutate(dplyr::across(
+      dplyr::all_of(numeric_vars),
+      \(x) as.numeric(x)
+    ))
 }
 
 # ============================================================================
@@ -586,7 +277,7 @@ pns_info <- function(year = NULL) {
     url = "https://www.ibge.gov.br/estatisticas/sociais/saude/9160-pesquisa-nacional-de-saude.html",
     ftp_url = "https://ftp.ibge.gov.br/PNS/",
     sidra_url = "https://sidra.ibge.gov.br/pesquisa/pns",
-    sidra_tables = 2222,
+    sidra_tables = nrow(pns_sidra_catalog_internal),
     citation = paste0(
       "IBGE - Instituto Brasileiro de Geografia e Estat\u00edstica. ",
       "Pesquisa Nacional de Sa\u00fade. Rio de Janeiro: IBGE."
@@ -594,62 +285,19 @@ pns_info <- function(year = NULL) {
   )
 
   # year-specific information
+  # counts measured in the microdata; they match IBGE's publications
   year_info <- list(
     "2013" = list(
-      sample_size = "approximately 80,000 households",
+      sample_size = "64,348 households interviewed; 60,202 selected residents (18+)",
       reference_period = "August 2013 - February 2014",
-      modules = c(
-        "A",
-        "B",
-        "C",
-        "D",
-        "E",
-        "F",
-        "G",
-        "H",
-        "I",
-        "J",
-        "K",
-        "L",
-        "M",
-        "N",
-        "O",
-        "P",
-        "Q",
-        "R",
-        "S",
-        "U",
-        "W",
-        "X"
-      ),
+      modules = pns_modules(2013)$module,
       notes = "First edition of PNS"
     ),
     "2019" = list(
-      sample_size = "approximately 100,000 households",
-      reference_period = "August 2019 - December 2019",
-      modules = c(
-        "A",
-        "C",
-        "E",
-        "F",
-        "G",
-        "J",
-        "K",
-        "L",
-        "M",
-        "N",
-        "O",
-        "P",
-        "Q",
-        "R",
-        "S",
-        "U",
-        "W",
-        "X",
-        "Y",
-        "Z"
-      ),
-      notes = "Second edition with expanded sample"
+      sample_size = "94,114 households interviewed; 90,846 selected residents (15+)",
+      reference_period = "August 2019 - March 2020",
+      modules = pns_modules(2019)$module,
+      notes = "Second edition; selected resident aged 15 or more"
     )
   )
 
@@ -696,12 +344,16 @@ pns_info <- function(year = NULL) {
 
 #' List PNS survey modules
 #'
-#' Returns information about the questionnaire modules available in the PNS.
+#' Returns the questionnaire modules of each PNS edition, as headed in
+#' IBGE's variable dictionaries. Module letters are not stable across
+#' editions: medical care is X in 2013 and H in 2019; violence, part of O in
+#' 2013, is its own module V in 2019.
 #'
 #' @param year Numeric. Year to get modules for (2013 or 2019).
 #'   NULL returns modules for all years. Default is NULL.
 #'
-#' @return A tibble with module codes, names, and descriptions.
+#' @return A tibble with columns `module`, `name`, `name_en`, `year_2013`
+#'   and `year_2019` (whether the edition has the module).
 #'
 #' @export
 #'
@@ -709,152 +361,44 @@ pns_info <- function(year = NULL) {
 #' pns_modules()
 #' pns_modules(year = 2019)
 pns_modules <- function(year = NULL) {
-  # module definitions
-  modules <- tibble::tibble(
-    module = c(
-      "A",
-      "C",
-      "D",
-      "E",
-      "F",
-      "G",
-      "H",
-      "I",
-      "J",
-      "K",
-      "L",
-      "M",
-      "N",
-      "O",
-      "P",
-      "Q",
-      "R",
-      "S",
-      "U",
-      "W",
-      "X",
-      "Y",
-      "Z"
-    ),
-    name = c(
-      "Informa\u00e7\u00f5es do domic\u00edlio",
-      "Caracter\u00edsticas gerais dos moradores",
-      "Educa\u00e7\u00e3o",
-      "Trabalho e rendimento",
-      "Pessoas com defici\u00eancia",
-      "Cobertura de plano de sa\u00fade",
-      "Utiliza\u00e7\u00e3o de servi\u00e7os de sa\u00fade",
-      "Sa\u00fade dos moradores do domic\u00edlio",
-      "Percep\u00e7\u00e3o do estado de sa\u00fade",
-      "Acidentes e viol\u00eancias",
-      "Estilos de vida",
-      "Atendimento m\u00e9dico",
-      "Doen\u00e7as cr\u00f4nicas",
-      "Sa\u00fade da mulher",
-      "Atendimento pr\u00e9-natal",
-      "Interna\u00e7\u00f5es",
-      "Urg\u00eancias",
-      "Sa\u00fade bucal",
-      "Acidentes de trabalho",
-      "Antropometria e press\u00e3o arterial",
-      "Exames laboratoriais",
-      "Atividade f\u00edsica de crian\u00e7as",
-      "Consumo alimentar de crian\u00e7as"
-    ),
-    name_en = c(
-      "Household information",
-      "General characteristics of residents",
-      "Education",
-      "Work and income",
-      "Persons with disabilities",
-      "Health insurance coverage",
-      "Health services utilization",
-      "Health of household residents",
-      "Health status perception",
-      "Accidents and violence",
-      "Lifestyles",
-      "Medical care",
-      "Chronic diseases",
-      "Women's health",
-      "Prenatal care",
-      "Hospitalizations",
-      "Emergencies",
-      "Oral health",
-      "Work accidents",
-      "Anthropometry and blood pressure",
-      "Laboratory tests",
-      "Physical activity of children",
-      "Food consumption of children"
-    ),
-    year_2013 = c(
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      FALSE,
-      FALSE
-    ),
-    year_2019 = c(
-      TRUE,
-      TRUE,
-      FALSE,
-      TRUE,
-      TRUE,
-      TRUE,
-      FALSE,
-      FALSE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE,
-      TRUE
-    )
+  modules <- tibble::tribble(
+    ~module, ~name, ~name_en, ~year_2013, ~year_2019,
+    "A", "Informa\u00e7\u00f5es do domic\u00edlio", "Household information", TRUE, TRUE,
+    "B", "Visitas domiciliares de equipe de Sa\u00fade da Fam\u00edlia e agentes de endemias", "Home visits by Family Health teams and endemic disease agents", TRUE, TRUE,
+    "C", "Caracter\u00edsticas gerais dos moradores", "General characteristics of residents", TRUE, TRUE,
+    "D", "Caracter\u00edsticas de educa\u00e7\u00e3o dos moradores", "Education", TRUE, TRUE,
+    "E", "Trabalho dos moradores", "Work", TRUE, TRUE,
+    "F", "Rendimentos", "Income", TRUE, TRUE,
+    "G", "Pessoas com defici\u00eancias", "Persons with disabilities", TRUE, TRUE,
+    "H", "Atendimento m\u00e9dico", "Medical care", FALSE, TRUE,
+    "I", "Cobertura de plano de sa\u00fade", "Health insurance coverage", TRUE, TRUE,
+    "J", "Utiliza\u00e7\u00e3o de servi\u00e7os de sa\u00fade", "Health services utilization", TRUE, TRUE,
+    "K", "Sa\u00fade dos indiv\u00edduos com 60 anos ou mais", "Health of people aged 60 or more", TRUE, TRUE,
+    "L", "Crian\u00e7as com menos de 2 anos", "Children under 2", TRUE, TRUE,
+    "M", "Caracter\u00edsticas do trabalho e apoio social", "Work characteristics and social support", TRUE, TRUE,
+    "N", "Percep\u00e7\u00e3o do estado de sa\u00fade", "Health status perception", TRUE, TRUE,
+    "O", "Acidentes (e viol\u00eancias, em 2013)", "Accidents (and violence, in 2013)", TRUE, TRUE,
+    "P", "Estilos de vida", "Lifestyles", TRUE, TRUE,
+    "Q", "Doen\u00e7as cr\u00f4nicas", "Chronic diseases", TRUE, TRUE,
+    "R", "Sa\u00fade da mulher", "Women's health", TRUE, TRUE,
+    "S", "Atendimento pr\u00e9-natal", "Prenatal care", TRUE, TRUE,
+    "T", "Doen\u00e7as transmiss\u00edveis", "Communicable diseases", FALSE, TRUE,
+    "U", "Sa\u00fade bucal", "Oral health", TRUE, TRUE,
+    "V", "Viol\u00eancia", "Violence", FALSE, TRUE,
+    "W", "Antropometria (e press\u00e3o arterial, em 2013)", "Anthropometry (and blood pressure, in 2013)", TRUE, TRUE,
+    "X", "Atendimento m\u00e9dico", "Medical care", TRUE, FALSE,
+    "Y", "Atividade sexual", "Sexual activity", FALSE, TRUE,
+    "Z", "Paternidade e pr\u00e9-natal do parceiro", "Paternity and partner's prenatal care", FALSE, TRUE
   )
-
-  # filter by year if specified
 
   if (!is.null(year)) {
     year <- validate_pns_year(year)
-    if (2013 %in% year && 2019 %in% year) {
-      # keep all
-    } else if (2013 %in% year) {
-      modules <- modules |>
-        dplyr::filter(.data$year_2013 == TRUE)
-    } else if (2019 %in% year) {
-      modules <- modules |>
-        dplyr::filter(.data$year_2019 == TRUE)
-    }
+    keep <- (2013L %in% year & modules$year_2013) |
+      (2019L %in% year & modules$year_2019)
+    modules <- modules[keep, ]
   }
 
-  modules |>
-    dplyr::select("module", "name", "name_en")
+  modules
 }
 
 #' Download and extract PNS dictionary ZIP to temp directory
@@ -906,58 +450,101 @@ pns_modules <- function(year = NULL) {
   list(extracted_files = extracted_files, temp_dir = temp_dir)
 }
 
-#' Parse PNS dictionary from extracted files (xlsx or txt)
+#' Parse IBGE's PNS dictionary spreadsheet
+#'
+#' The sheet has one row per variable (start position, width, name, question
+#' number, question text) followed by one row per answer category; headings
+#' such as "Modulo J - ..." sit in the first column and give the module.
 #' @param extracted_files Character vector of extracted file paths.
 #' @param year Integer. PNS year (added as column).
-#' @return A tibble or NULL if parsing fails.
+#' @return A tibble, one row per variable and category.
 #' @noRd
 .pns_parse_dictionary <- function(extracted_files, year) {
-  xlsx_files <- extracted_files[grepl(
-    "\\.xlsx?$",
-    extracted_files,
-    ignore.case = TRUE
-  )]
-  txt_files <- extracted_files[grepl(
-    "dicionario.*\\.txt$|dicion.*\\.txt$",
-    extracted_files,
-    ignore.case = TRUE
-  )]
-
-  dict_df <- NULL
-
-  if (length(xlsx_files) > 0) {
-    rlang::check_installed(
-      "readxl",
-      reason = "to read PNS dictionary Excel files"
-    )
-    cli::cli_inform("Reading Excel dictionary...")
-    dict_df <- tryCatch(
-      readxl::read_excel(xlsx_files[1]),
-      error = function(e) {
-        cli::cli_warn("Could not read Excel file: {e$message}")
-        NULL
-      }
-    )
+  xls <- extracted_files[grepl("\\.xlsx?$", extracted_files, ignore.case = TRUE)]
+  if (length(xls) == 0) {
+    return(NULL)
   }
+  rlang::check_installed("readxl", reason = "to read the PNS dictionary")
 
-  if (is.null(dict_df) && length(txt_files) > 0) {
-    cli::cli_inform("Reading TXT dictionary...")
-    dict_df <- tryCatch(
-      readr::read_delim(txt_files[1], delim = ";", show_col_types = FALSE),
-      error = function(e) {
-        cli::cli_warn("Could not read TXT file: {e$message}")
-        NULL
-      }
-    )
+  sheet <- readxl::read_excel(
+    xls[1],
+    col_names = FALSE,
+    col_types = "text",
+    .name_repair = "minimal"
+  )
+  if (ncol(sheet) < 7) {
+    return(NULL)
   }
+  sheet <- sheet[, 1:7]
+  names(sheet) <- c(
+    "position",
+    "length",
+    "variable",
+    "question",
+    "description",
+    "category",
+    "category_label"
+  )
 
-  dict_df
+  first <- stringr::str_squish(sheet$position)
+  is_var <- grepl("^\\d+$", first) & !is.na(sheet$variable)
+  # headings: "Parte 3 - ...", "Modulo J - ...", "Variaveis derivadas"
+  heading <- .strip_accents(tolower(first))
+  is_heading <- !is_var &
+    grepl("^(modulo|parte|variaveis)\\b", heading)
+
+  section <- ifelse(is_heading, first, NA_character_)
+  section <- .pns_fill_down(section)
+  module <- stringr::str_match(
+    .pns_fill_down(ifelse(is_heading, heading, NA_character_)),
+    "^modulo\\s+([a-z])\\b"
+  )[, 2]
+
+  var_id <- cumsum(is_var)
+  # category rows: below a variable, with a code or a label
+  is_cat <- !is_var &
+    !is_heading &
+    var_id > 0 &
+    (!is.na(sheet$category) | !is.na(sheet$category_label))
+
+  vars <- tibble::tibble(
+    id = var_id[is_var],
+    year = as.integer(year),
+    module = toupper(module[is_var]),
+    section = section[is_var],
+    # the sheet writes "k055" for the K055 of the data
+    variable = toupper(stringr::str_squish(sheet$variable[is_var])),
+    position = as.integer(first[is_var]),
+    length = as.integer(sheet$length[is_var]),
+    question = stringr::str_squish(sheet$question[is_var]),
+    description = stringr::str_squish(sheet$description[is_var])
+  )
+  # a variable row may carry its first category on the same line
+  cats <- tibble::tibble(
+    id = var_id[is_cat | is_var],
+    category = stringr::str_squish(sheet$category[is_cat | is_var]),
+    category_label = stringr::str_squish(
+      sheet$category_label[is_cat | is_var]
+    )
+  )
+  cats <- cats[!is.na(cats$category) | !is.na(cats$category_label), ]
+
+  dict <- dplyr::left_join(vars, cats, by = "id", relationship = "one-to-many")
+  dict$id <- NULL
+  dict
+}
+
+#' Fill NA values with the last non-NA value above
+#' @noRd
+.pns_fill_down <- function(x) {
+  idx <- cumsum(!is.na(x))
+  c(NA, x[!is.na(x)])[idx + 1]
 }
 
 #' Download PNS variable dictionary
 #'
-#' Downloads and returns the variable dictionary for PNS microdata.
-#' The dictionary is cached locally to avoid repeated downloads.
+#' Downloads and returns IBGE's variable dictionary for the PNS microdata,
+#' one row per variable and answer category.
 #'
 #' @param year Numeric. Year to get dictionary for (2013 or 2019).
 #'   Default is 2019.
@@ -966,13 +553,12 @@ pns_modules <- function(year = NULL) {
 #' @param refresh Logical. If TRUE, re-download even if file exists in cache.
 #'   Default is FALSE.
 #'
-#' @return A tibble with variable definitions.
-#'
-#' @details
-#' The dictionary includes variable names, labels, and response categories
-#' for the PNS microdata. This is useful for understanding the structure
-
-#' of the data returned by \code{\link{pns_data}}.
+#' @return A tibble with columns `year`, `module` (questionnaire module
+#'   letter; `NA` for identification, sampling and derived variables),
+#'   `section` (IBGE's heading), `variable`, `position`, `length`,
+#'   `question` (number in the questionnaire), `description`, `category`
+#'   (answer code) and `category_label`. Variables without listed answers
+#'   (ages, weights) have one row with `NA` category.
 #'
 #' @section Data source:
 #' Dictionaries are downloaded from the IBGE FTP server:
@@ -987,7 +573,6 @@ pns_modules <- function(year = NULL) {
 #' # get dictionary for 2013
 #' dict_2013 <- pns_dictionary(year = 2013, cache_dir = tempdir())
 pns_dictionary <- function(year = 2019, cache_dir = NULL, refresh = FALSE) {
-  # validate year
   year <- validate_pns_year(year)
   if (length(year) > 1) {
     year <- year[1]
@@ -996,62 +581,49 @@ pns_dictionary <- function(year = 2019, cache_dir = NULL, refresh = FALSE) {
     )
   }
 
-  # set cache directory
   cache_dir <- pns_cache_dir(cache_dir)
 
-  # check RDS cache
+  # "v2": caches written before 0.4.1 hold the unparsed sheet
   dict_cache_file <- file.path(
     cache_dir,
-    paste0("pns_dictionary_", year, ".rds")
+    stringr::str_c("pns_dictionary_v2_", year, ".rds")
   )
   if (file.exists(dict_cache_file) && !refresh) {
-    cli::cli_inform("Loading PNS {year} dictionary from cache...")
     return(readRDS(dict_cache_file))
   }
 
-  # download and extract
   dl <- .pns_download_dictionary(year, cache_dir, refresh)
   on.exit(unlink(dl$temp_dir, recursive = TRUE), add = TRUE)
 
-  # parse dictionary file
   dict_df <- .pns_parse_dictionary(dl$extracted_files, year)
 
-  if (is.null(dict_df)) {
+  if (is.null(dict_df) || nrow(dict_df) == 0) {
     cli::cli_abort(c(
       "Could not find or read dictionary file for PNS {year}",
       "i" = "Files found: {.val {basename(dl$extracted_files)}}"
     ))
   }
 
-  # clean and standardize
-  names(dict_df) <- .clean_names(names(dict_df))
-  dict_df <- dict_df |>
-    dplyr::mutate(year = as.integer(year), .before = 1)
-  dict_df <- tibble::as_tibble(dict_df)
-
-  # save to cache
   saveRDS(dict_df, dict_cache_file)
-  cli::cli_alert_success("Dictionary cached: {.file {dict_cache_file}}")
-
   dict_df
 }
 
 #' List PNS variables
 #'
-#' Returns a list of available variables in the PNS microdata with their labels.
-#' This is a convenience wrapper around \code{\link{pns_dictionary}} that
-#' returns only unique variable names and labels.
+#' Returns the variables of the PNS microdata, one row each, from
+#' \code{\link{pns_dictionary}}.
 #'
 #' @param year Numeric. Year to get variables for (2013 or 2019).
 #'   Default is 2019.
-#' @param module Character. Filter by module code (e.g., "J", "K", "L").
-#'   NULL returns all modules. Default is NULL.
+#' @param module Character. Filter by questionnaire module (e.g., "J", "K",
+#'   "Q"); see \code{\link{pns_modules}}. NULL returns all. Default is NULL.
 #' @param cache_dir Character. Directory for caching downloaded files.
 #'   Default uses `tools::R_user_dir("healthbR", "cache")`.
 #' @param refresh Logical. If TRUE, re-download even if file exists in cache.
 #'   Default is FALSE.
 #'
-#' @return A tibble with variable names and labels.
+#' @return A tibble with columns `year`, `module`, `variable`, `question`
+#'   and `description`.
 #'
 #' @export
 #'
@@ -1067,78 +639,20 @@ pns_variables <- function(
   cache_dir = NULL,
   refresh = FALSE
 ) {
-  # get dictionary
   dict <- pns_dictionary(
     year = year,
     cache_dir = cache_dir,
     refresh = refresh
   )
 
-  # try to identify variable and label columns
-  # common patterns in IBGE dictionaries
-  possible_var_cols <- c(
-    "variavel",
-    "variable",
-    "var",
-    "codigo",
-    "code",
-    "nome"
-  )
-  possible_label_cols <- c(
-    "descricao",
-    "description",
-    "label",
-    "rotulo",
-    "desc"
-  )
+  result <- dict[
+    !duplicated(dict$variable),
+    c("year", "module", "variable", "question", "description")
+  ]
 
-  var_col <- NULL
-  label_col <- NULL
-
-  for (col in possible_var_cols) {
-    if (col %in% names(dict)) {
-      var_col <- col
-      break
-    }
-  }
-
-  for (col in possible_label_cols) {
-    if (col %in% names(dict)) {
-      label_col <- col
-      break
-    }
-  }
-
-  if (is.null(var_col)) {
-    # return first two columns as fallback
-    cli::cli_inform(
-      "Dictionary structure not recognized, returning raw structure."
-    )
-    return(dict)
-  }
-
-  # extract unique variables
-  result <- dict |>
-    dplyr::select(dplyr::all_of(c(
-      "year",
-      var_col,
-      if (!is.null(label_col)) label_col
-    ))) |>
-    dplyr::distinct()
-
-  # rename columns for consistency
-  if (!is.null(label_col)) {
-    names(result) <- c("year", "variable", "label")
-  } else {
-    names(result) <- c("year", "variable")
-  }
-
-  # filter by module if specified
   if (!is.null(module)) {
-    module <- toupper(module)
-    # variable names typically start with module letter
-    result <- result |>
-      dplyr::filter(stringr::str_detect(.data$variable, paste0("^", module)))
+    wanted <- toupper(module)
+    result <- result[!is.na(result$module) & result$module %in% wanted, ]
   }
 
   result
@@ -1172,7 +686,7 @@ pns_variables <- function(
   select_cols <- if (!is.null(vars)) unique(c("year", vars)) else NULL
   .lazy_return(
     cache_dir_resolved,
-    "pns_data",
+    "pns_microdata",
     backend,
     filters = if (!is.null(year_filter)) list(year = year_filter) else list(),
     select_cols = select_cols,
@@ -1208,9 +722,10 @@ pns_variables <- function(
       }
     }
 
-    # download and read
+    # download and read (all character, as cached)
     zip_path <- pns_download_data(y, cache_dir, refresh)
-    data <- pns_read_microdata(zip_path, y)
+    spec <- .pns_input_spec(target_year, cache_dir, refresh)
+    data <- pns_read_microdata(zip_path, y, spec)
 
     # write to partitioned cache
     .cache_append_partitioned(data, cache_dir, dataset_name, c("year"))
@@ -1272,15 +787,27 @@ pns_variables <- function(
 #' in partnership with the Ministry of Health. It provides comprehensive data on
 #' health conditions, lifestyle, and healthcare access of the Brazilian population.
 #'
+#' ## Reading
+#'
+#' IBGE publishes each edition as one fixed-width file; the layout comes
+#' from IBGE's SAS input program in the documentation ZIP, which is also
+#' downloaded. Fields IBGE reads as numeric (weights, counts, measures) are
+#' returned as numbers; coded fields (UF, stratum, answers) stay character,
+#' with their leading zeros. A lone "." (SAS's missing value) becomes `NA`.
+#' With `lazy = TRUE` every column is character, as cached.
+#'
 #' ## Survey design variables
 #'
-#' For proper statistical analysis with complex survey design, use the following
-#' weight variables with the `srvyr` or `survey` packages:
-#' - `V0028`: household weight
-#' - `V0029`: selected person weight
-#' - `V0030`: person weight with non-response adjustment
-#' - `UPA_PNS`: primary sampling unit
-#' - `V0024`: stratum
+#' The design has strata `V0024` and primary sampling units `UPA_PNS`. The
+#' weights IBGE uses for its own indicators are the calibrated ones:
+#' - `V00281`: households and all residents.
+#' - `V00291`: the selected resident (the individual questionnaire).
+#' - `V00301` (2019 only): the selected resident in the anthropometry
+#'   subsample.
+#'
+#' `V0028`, `V0029` and `V0030` are the same weights before calibration;
+#' `V00282`, `V00292` and `V00302` are the population projections and
+#' `V00283`, `V00293` and `V00303` the projection domains used to calibrate.
 #'
 #' ## Parallel downloads
 #' When downloading multiple years, install \pkg{furrr} and \pkg{future} and
@@ -1327,9 +854,11 @@ pns_data <- function(
   }
 
   # download and load data for each year
-  dataset_name <- "pns_data"
+  dataset_name <- "pns_microdata"
   data_list <- .pns_download_loop(year, cache_dir, refresh, dataset_name)
   combined_data <- dplyr::bind_rows(data_list)
+  specs <- lapply(year, .pns_input_spec, cache_dir = cache_dir)
+  combined_data <- .pns_type_columns(combined_data, specs)
 
   # if lazy was requested, return from cache after download
   ds <- .pns_try_lazy(year, vars, lazy, backend, cache_dir)
@@ -1353,22 +882,104 @@ pns_data <- function(
 # public api functions - SIDRA
 # ============================================================================
 
+#' Shape the internal SIDRA catalog for users
+#' @noRd
+.pns_sidra_catalog <- function() {
+  cat_ <- pns_sidra_catalog_internal
+  editions <- as.integer(pns_years())
+  tibble::tibble(
+    table_code = cat_$table_code,
+    table_name = cat_$table_name,
+    theme = cat_$subject,
+    years = purrr::map2(
+      cat_$first_year,
+      cat_$last_year,
+      \(a, b) as.character(editions[editions >= a & editions <= b])
+    ),
+    territorial_levels = strsplit(cat_$levels, ",", fixed = TRUE)
+  )
+}
+
+#' Theme names of healthbR 0.4.0 and the IBGE subject that replaces each
+#'
+#' Used only to point users of the old names to the new ones; the old
+#' catalog these names belonged to listed tables under wrong names.
+#' @noRd
+pns_old_themes <- c(
+  health_perception = "Percepcao do estado de saude",
+  chronic_diseases = "Doencas cronicas",
+  tobacco = "Tabagismo",
+  alcohol = "Uso de alcool",
+  physical_activity = "Atividade fisica",
+  nutrition = "Alimentacao",
+  health_services = "Uso de servico de saude",
+  health_insurance = "Cobertura de plano de saude",
+  womens_health = "Saude da mulher",
+  oral_health = "Higiene e saude bucal",
+  accidents_violence = "Acidentes\", \"Violencia",
+  disability = "Deficiencia",
+  elderly = "Idosos",
+  anthropometry = "Antropometria",
+  child_health = "Criancas com menos de 2 anos",
+  housing = "Caracteristicas do domicilio e servicos domiciliares de saude",
+  work_health = "Caracteristicas do trabalho e apoio social",
+  social_capital = "Caracteristicas do trabalho e apoio social",
+  mental_health = NA,
+  medications = NA,
+  lifestyle = NA
+)
+
+#' Match theme names against IBGE's subjects
+#'
+#' A theme must name a whole IBGE subject; case, accents and extra spaces
+#' are ignored (the 23 subjects stay distinct that way). Any theme that
+#' names no subject aborts, pointing old English names to the new subject.
+#' @param theme Character vector given by the user.
+#' @param subjects Character vector of IBGE's subjects (`assunto`), e.g.
+#'   "Doen\u00e7as cr\u00f4nicas", "Uso de \u00e1lcool".
+#' @return Character vector: the subjects to keep.
+#' @noRd
+.pns_match_theme <- function(theme, subjects) {
+  norm <- \(x) .strip_accents(tolower(stringr::str_squish(x)))
+  hit <- match(norm(theme), norm(subjects))
+  bad <- theme[is.na(hit)]
+  if (length(bad) > 0) {
+    # cli cuts vectors at 20 items by default; there are 23 subjects
+    all_subjects <- cli::cli_vec(sort(subjects), list("vec-trunc" = Inf))
+    old <- intersect(tolower(bad), names(pns_old_themes))
+    hints <- pns_old_themes[old]
+    hints <- hints[!is.na(hints)]
+    cli::cli_abort(c(
+      "Invalid theme{?s}: {.val {bad}}",
+      "i" = if (length(old) > 0) {
+        "Themes are now IBGE's subjects; the English names of healthbR 0.4.0 were removed."
+      },
+      stats::setNames(
+        stringr::str_c("Use \"", hints, "\" instead of {.val ", names(hints), "}."),
+        rep("i", length(hints))
+      ),
+      "i" = "Available themes: {.val {all_subjects}}"
+    ))
+  }
+  subjects[unique(hit)]
+}
+
 #' List PNS SIDRA tables
 #'
-#' Returns a catalog of available SIDRA tables for the PNS, organized by
-#' health theme.
+#' Returns every PNS table published on SIDRA (2,222), with the name, subject,
+#' editions and territorial levels IBGE gives for it. The catalog is built
+#' from IBGE's aggregates API by `data-raw/pns-sidra-catalog.R`.
 #'
-#' @param theme Character. Filter by theme. NULL returns all themes.
-#'   Available themes: "chronic_diseases", "lifestyle", "health_services",
-#'   "health_perception", "womens_health", "accidents_violence",
-#'   "oral_health", "anthropometry", "health_insurance", "disability",
-#'   "elderly", "tobacco", "alcohol", "physical_activity", "nutrition",
-#'   "medications", "mental_health", "work_health", "child_health".
+#' @param theme Character. Filter by IBGE subject, e.g.
+#'   "Doencas cronicas" (case and accents ignored). NULL returns all.
+#'   See `unique(pns_sidra_tables()$theme)`.
 #' @param year Numeric. Filter tables that contain data for this year.
 #'   NULL returns tables for all years.
 #'
-#' @return A tibble with columns: table_code, table_name, theme,
-#'   theme_label, years, territorial_levels.
+#' @return A tibble with columns: `table_code`, `table_name`, `theme` (IBGE's
+#'   subject), `years` (list of editions) and `territorial_levels` (list of
+#'   SIDRA level codes: "1" Brazil, "2" region, "3" state, "6" municipality
+#'   -- in the PNS, the state capitals only -- and "22" the capitals together).
 #'
 #' @export
 #'
@@ -1377,51 +988,32 @@ pns_data <- function(
 #' pns_sidra_tables()
 #'
 #' # filter by theme
-#' pns_sidra_tables(theme = "chronic_diseases")
+#' pns_sidra_tables(theme = "Doencas cronicas")
 #'
 #' # tables with 2013 data
 #' pns_sidra_tables(year = 2013)
 pns_sidra_tables <- function(theme = NULL, year = NULL) {
-  catalog <- pns_sidra_catalog_internal
+  catalog <- .pns_sidra_catalog()
 
-  # validate and filter by theme
   if (!is.null(theme)) {
-    available_themes <- unique(catalog$theme)
-    theme <- tolower(theme)
-    invalid <- theme[!theme %in% available_themes]
-    if (length(invalid) > 0) {
-      cli::cli_abort(c(
-        "Invalid theme{?s}: {.val {invalid}}",
-        "i" = "Available themes: {.val {sort(available_themes)}}"
-      ))
-    }
-    catalog <- catalog |>
-      dplyr::filter(.data$theme %in% !!theme)
+    keep <- .pns_match_theme(theme, unique(catalog$theme))
+    catalog <- catalog[catalog$theme %in% keep, ]
   }
 
-  # filter by year
   if (!is.null(year)) {
     year_char <- as.character(year)
-    catalog <- catalog |>
-      dplyr::filter(purrr::map_lgl(.data$years, ~ any(year_char %in% .x)))
+    catalog <- catalog[
+      purrr::map_lgl(catalog$years, \(x) any(year_char %in% x)),
+    ]
   }
 
-  catalog |>
-    dplyr::select(
-      "table_code",
-      "table_name",
-      "theme",
-      "theme_label",
-      "years",
-      "territorial_levels"
-    ) |>
-    dplyr::arrange(.data$theme, .data$table_code)
+  catalog
 }
 
 #' Search PNS SIDRA tables
 #'
-#' Searches PNS SIDRA tables by keyword in the table name/description.
-#' Supports partial matching, case-insensitive, and accent-insensitive search.
+#' Searches PNS SIDRA tables by keyword in the table name (case- and
+#' accent-insensitive). Every word of `keyword` must appear in the name.
 #'
 #' @param keyword Character. Search term (minimum 2 characters).
 #' @param year Numeric. Filter tables containing data for this year.
@@ -1433,47 +1025,32 @@ pns_sidra_tables <- function(theme = NULL, year = NULL) {
 #'
 #' @examples
 #' pns_sidra_search("diabetes")
-#' pns_sidra_search("hipertensao")
-#' pns_sidra_search("fumante")
+#' pns_sidra_search("hipertensao sexo")
+#' pns_sidra_search("fumantes")
 pns_sidra_search <- function(keyword, year = NULL) {
-  # validate keyword
   if (missing(keyword) || is.null(keyword) || nchar(keyword) < 2) {
     cli::cli_abort("Please provide a keyword with at least 2 characters.")
   }
 
-  catalog <- pns_sidra_catalog_internal
+  catalog <- pns_sidra_tables(year = year)
 
-  keyword_norm <- .strip_accents(tolower(keyword))
-
-  # search in table names
-  table_names_norm <- .strip_accents(tolower(catalog$table_name))
-  matches <- grepl(keyword_norm, table_names_norm, fixed = TRUE)
+  words <- strsplit(.strip_accents(tolower(stringr::str_squish(keyword))), " ")[[
+    1
+  ]]
+  names_norm <- .strip_accents(tolower(catalog$table_name))
+  matches <- Reduce(
+    `&`,
+    lapply(words, \(w) grepl(w, names_norm, fixed = TRUE))
+  )
   catalog <- catalog[matches, ]
 
-  # filter by year
-  if (!is.null(year)) {
-    year_char <- as.character(year)
-    catalog <- catalog |>
-      dplyr::filter(purrr::map_lgl(.data$years, ~ any(year_char %in% .x)))
-  }
-
-  # inform results
   if (nrow(catalog) == 0) {
     cli::cli_alert_warning("No tables found for keyword: '{keyword}'")
   } else {
     cli::cli_alert_info("Found {nrow(catalog)} table(s) matching '{keyword}'")
   }
 
-  catalog |>
-    dplyr::select(
-      "table_code",
-      "table_name",
-      "theme",
-      "theme_label",
-      "years",
-      "territorial_levels"
-    ) |>
-    dplyr::arrange(.data$table_code)
+  catalog
 }
 
 #' Build SIDRA API URL for PNS query
