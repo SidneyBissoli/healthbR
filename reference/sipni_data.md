@@ -178,7 +178,7 @@ in 1996 (MG).
 vaccination dose). The `type` parameter is ignored for these years. Via
 R2 the data come from the Ministry's JSON exports (no CSV serialization
 artifacts) and only the requested UF/month partitions are transferred.
-Via DATASUS the national monthly CSV ZIP (~1.4 GB) is downloaded and,
+Via DATASUS the national monthly CSV ZIP (\~1.4 GB) is downloaded and,
 with arrow installed, streamed straight into the local cache with one
 partition per state (so other states of that month cost no further
 download); without arrow only the requested state is kept. Either way

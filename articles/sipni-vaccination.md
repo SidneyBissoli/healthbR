@@ -43,7 +43,7 @@ Why the mirror is the default:
 - The Ministry republishes the files of any month, old ones included.
   The mirror follows, and a month in your local cache is read again when
   it changed at the source.
-- Only the requested UF/month partitions are transferred (no ~1.4 GB
+- Only the requested UF/month partitions are transferred (no \~1.4 GB
   national CSV download to extract one UF).
 - Aggregates read in seconds (the DATASUS FTP is slow and unstable for
   large UFs).

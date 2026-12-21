@@ -63,6 +63,12 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0.9000" id="healthbr-0409000">healthbR 0.4.0.9000<a class="anchor" aria-label="anchor" href="#healthbr-0409000"></a></h2>
 <div class="section level3">
+<h3 id="sinasc-is-final-and-the-preliminary-file-of-mothers-abroad-was-renamed-important-0-4-0-9000">SINASC: 2025 is final, and the preliminary file of mothers abroad was renamed (important)<a class="anchor" aria-label="anchor" href="#sinasc-is-final-and-the-preliminary-file-of-mothers-abroad-was-renamed-important-0-4-0-9000"></a></h3>
+<ul><li>DATASUS moved the 2025 files to the final folder in December 2026 and left only 2026 in the preliminary one. <code>sinasc_data(year = 2025)</code> asked for files that no longer exist and failed for every state. 2025 is now read from the final folder; <code><a href="../reference/sinasc_years.html">sinasc_years()</a></code> returns 1994 to 2025, and <code>sinasc_years("preliminary")</code> returns 2026.</li>
+<li>
+<code>sinasc_data(year = 2026, uf = "EX")</code> failed for the same reason: DATASUS removed the two-digit file (<code>DNEX26</code>) from the preliminary folder. The four-digit file (<code>DNEX2026</code>) is read, as in final years.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="pns-microdata-could-not-be-read-and-the-sidra-catalog-named-the-wrong-tables-important-0-4-0-9000">PNS: microdata could not be read, and the SIDRA catalog named the wrong tables (important)<a class="anchor" aria-label="anchor" href="#pns-microdata-could-not-be-read-and-the-sidra-catalog-named-the-wrong-tables-important-0-4-0-9000"></a></h3>
 <ul><li>
 <code><a href="../reference/pns_data.html">pns_data()</a></code> returned two columns: <code>year</code> and each whole line of the file as one text. The microdata ZIP holds only the fixed-width file; its layout comes in IBGE’s documentation ZIP, which the function never downloaded. It now reads IBGE’s SAS input program and returns every variable (1,000 in 2013, 1,088 in 2019). Weights, ages and measures are numbers; coded answers stay text, with their leading zeros. Estimates made with them reproduce IBGE’s SIDRA tables to the first decimal (self-rated health and hypertension, Brazil and the 27 states, both editions). Caches made before are not used.</li>
@@ -212,7 +218,7 @@
 <code><a href="../reference/sinasc_years.html">sinasc_years()</a></code> now starts in 1994. The 1994 and 1995 files, which DATASUS publishes in a folder of their own with an older layout, are returned as published, with their own column names (<code>DATA_NASC</code>, <code>MUNI_MAE</code>, <code>TIPO_PARTO</code>, …), accepted in <code>vars</code> without a warning. National totals equal TabNet: 2,571,571 births in 1994 and 2,824,729 in
 1995.</li>
 <li>
-<code>sinasc_data(uf = "EX")</code> reads births in Brazil to mothers residing abroad (from 2014, about 700 a year), which are in no state file and which TabNet leaves out of its totals. <code>uf = NULL</code> still reads the 27 states only. In preliminary years the up-to-date file is the one DATASUS names with a two-digit year (<code>DNEX25</code>), and that is the one read.</li>
+<code>sinasc_data(uf = "EX")</code> reads births in Brazil to mothers residing abroad (from 2014, about 700 a year), which are in no state file and which TabNet leaves out of its totals. <code>uf = NULL</code> still reads the 27 states only.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="sinasc-and-are-final-and-preliminary-important-0-4-0-9000">SINASC: 2023 and 2024 are final; 2025 and 2026 preliminary (important)<a class="anchor" aria-label="anchor" href="#sinasc-and-are-final-and-preliminary-important-0-4-0-9000"></a></h3>

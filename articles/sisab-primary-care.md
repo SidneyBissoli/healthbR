@@ -38,12 +38,12 @@ in January 2021, no limit) as growth.
 
 ## Geographic levels
 
-| Level            | Description           |
-|------------------|-----------------------|
-| `"brazil"`       | National total        |
-| `"region"`       | 5 macro-regions       |
-| `"uf"`           | 27 states (default)   |
-| `"municipality"` | ~5,570 municipalities |
+| Level            | Description            |
+|------------------|------------------------|
+| `"brazil"`       | National total         |
+| `"region"`       | 5 macro-regions        |
+| `"uf"`           | 27 states (default)    |
+| `"municipality"` | \~5,570 municipalities |
 
 ## Getting started
 

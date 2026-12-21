@@ -102,7 +102,7 @@ Key variables include `pesorake` (survey weight), `diab` (diabetes),
 ## PNS – National Health Survey
 
 The PNS provides comprehensive data on health conditions, lifestyle, and
-healthcare access from ~100,000 households.
+healthcare access from \~100,000 households.
 
 \
 `# microdata`\

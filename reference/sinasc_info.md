@@ -37,9 +37,9 @@ sinasc_info()
 #> ── Dados disponíveis ──
 #> 
 #> • `sinasc_data()`: Microdados de nascidos vivos
-#>   Anos definitivos: 1994–2024 (1994–1995 no layout antigo)
+#>   Anos definitivos: 1994–2025 (1994–1995 no layout antigo)
 #>   Mães residentes no exterior: `uf = "EX"`, desde 2014
-#>   Anos preliminares: 2025–2026
+#>   Anos preliminares: 2026–2026
 #> • `sinasc_variables()`: Lista de variáveis disponíveis
 #> • `sinasc_dictionary()`: Dicionário completo com categorias
 #> 

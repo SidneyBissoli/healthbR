@@ -11,7 +11,7 @@ characteristics.
 | Feature | Details |
 |----|----|
 | Coverage | Per state (UF), all 27 states; mothers residing abroad (`uf = "EX"`) from 2014 |
-| Years | 1994–2024 final (1994–1995 in an older layout), 2025–2026 preliminary |
+| Years | 1994–2025 final (1994–1995 in an older layout), 2026 preliminary |
 | Unit | One row per live birth certificate |
 | Format | .dbc files from DATASUS FTP |
 

@@ -2,6 +2,18 @@
 
 ## healthbR 0.4.0.9000
 
+### SINASC: 2025 is final, and the preliminary file of mothers abroad was renamed (important)
+
+- DATASUS moved the 2025 files to the final folder in December 2026 and
+  left only 2026 in the preliminary one. `sinasc_data(year = 2025)`
+  asked for files that no longer exist and failed for every state. 2025
+  is now read from the final folder;
+  [`sinasc_years()`](https://sidneybissoli.github.io/healthbR/reference/sinasc_years.md)
+  returns 1994 to 2025, and `sinasc_years("preliminary")` returns 2026.
+- `sinasc_data(year = 2026, uf = "EX")` failed for the same reason:
+  DATASUS removed the two-digit file (`DNEX26`) from the preliminary
+  folder. The four-digit file (`DNEX2026`) is read, as in final years.
+
 ### PNS: microdata could not be read, and the SIDRA catalog named the wrong tables (important)
 
 - [`pns_data()`](https://sidneybissoli.github.io/healthbR/reference/pns_data.md)
@@ -414,9 +426,7 @@
 - `sinasc_data(uf = "EX")` reads births in Brazil to mothers residing
   abroad (from 2014, about 700 a year), which are in no state file and
   which TabNet leaves out of its totals. `uf = NULL` still reads the 27
-  states only. In preliminary years the up-to-date file is the one
-  DATASUS names with a two-digit year (`DNEX25`), and that is the one
-  read.
+  states only.
 
 ### SINASC: 2023 and 2024 are final; 2025 and 2026 preliminary (important)
 
@@ -620,8 +630,8 @@ and after, compared with
   instead of listing the whole SIH prefix (11,184 objects, 12.7 s before
   any data was read), and lists the newest of them once instead of
   twice. Deaths per competence for a year of Roraima went from 16.7 s to
-  3.7 s in a new R session; a national two-year query from ~20 s to ~12
-  s.
+  3.7 s in a new R session; a national two-year query from \~20 s to
+  \~12 s.
 
 ### Comparison vignette: read.dbc added
 
@@ -641,14 +651,14 @@ and after, compared with
   ([\#4](https://github.com/SidneyBissoli/healthbR/issues/4), reported
   by [@EnfRodrigoBruno](https://github.com/EnfRodrigoBruno)). With
   `arrow` installed the file is now re-encoded to UTF-8 byte-wise into
-  ~256 MB pieces (arrow’s dataset scanner reads UTF-8 only, and handed
+  \~256 MB pieces (arrow’s dataset scanner reads UTF-8 only, and handed
   the whole file it reads ahead of the writers without bound) and each
   piece is streamed by arrow into the partitioned cache, one partition
   per UF, and the requested state is read back from there: no row of the
   national file is materialized in R, whatever its size. The cache still
   ends up with all 27 UFs of the month (a later request for another
-  state does not download the ~1.4 GB ZIP again), and the partitions are
-  written to a staging directory first, so an interrupted read never
+  state does not download the \~1.4 GB ZIP again), and the partitions
+  are written to a staging directory first, so an interrupted read never
   leaves a partial UF in the cache. Without `arrow` a readr chunked
   reader keeps only the requested state and discards the others (the
   partitioned CSV cache was never readable without `arrow` anyway). Both
@@ -717,15 +727,15 @@ dictionary corrections), which were GitHub-only.*
 - **Warm calls no longer pay for the manifest summary.** Turning the
   mirror’s manifest (11,157 partitions on 2026-09-05) into the
   [`sih_status()`](https://sidneybissoli.github.io/healthbR/reference/sih_status.md)
-  tibble cost ~4.6 s and ran on *every* `sih_data(source = "r2")` call,
-  so a one-file read from a warm cache took ~5.5 s against 0.9 s from
+  tibble cost \~4.6 s and ran on *every* `sih_data(source = "r2")` call,
+  so a one-file read from a warm cache took \~5.5 s against 0.9 s from
   the FTP. The per-partition output-file lookup is now done once and the
   summary is memoised per manifest content
   ([`rlang::hash()`](https://rlang.r-lib.org/reference/hash.html)), the
-  way the parsed manifest already was: the same warm read now takes ~0.8
-  s and
+  way the parsed manifest already was: the same warm read now takes
+  \~0.8 s and
   [`sih_status()`](https://sidneybissoli.github.io/healthbR/reference/sih_status.md)
-  ~0.75 s. Found while measuring the comparison vignette.
+  \~0.75 s. Found while measuring the comparison vignette.
 
 The [healthbr-data](https://github.com/SidneyBissoli/healthbr-data)
 mirror (hive-partitioned Parquet on Cloudflare R2, one partition per
@@ -964,7 +974,7 @@ CRAN release: 2026-02-15
 ### Refactoring
 
 - Extracted shared helpers for validation, search, cache management, and
-  return logic, eliminating ~1100 lines of duplication across modules.
+  return logic, eliminating \~1100 lines of duplication across modules.
 
 - Reduced cyclomatic complexity across 11 high-complexity functions by
   extracting internal subfunctions. All exported and internal functions
