@@ -66,20 +66,31 @@ IBGE in partnership with the Ministry of Health. It provides
 comprehensive data on health conditions, lifestyle, and healthcare
 access of the Brazilian population.
 
+### Reading
+
+IBGE publishes each edition as one fixed-width file; the layout comes
+from IBGE's SAS input program in the documentation ZIP, which is also
+downloaded. Fields IBGE reads as numeric (weights, counts, measures) are
+returned as numbers; coded fields (UF, stratum, answers) stay character,
+with their leading zeros. A lone "." (SAS's missing value) becomes `NA`.
+With `lazy = TRUE` every column is character, as cached.
+
 ### Survey design variables
 
-For proper statistical analysis with complex survey design, use the
-following weight variables with the `srvyr` or `survey` packages:
+The design has strata `V0024` and primary sampling units `UPA_PNS`. The
+weights IBGE uses for its own indicators are the calibrated ones:
 
-- `V0028`: household weight
+- `V00281`: households and all residents.
 
-- `V0029`: selected person weight
+- `V00291`: the selected resident (the individual questionnaire).
 
-- `V0030`: person weight with non-response adjustment
+- `V00301` (2019 only): the selected resident in the anthropometry
+  subsample.
 
-- `UPA_PNS`: primary sampling unit
-
-- `V0024`: stratum
+`V0028`, `V0029` and `V0030` are the same weights before calibration;
+`V00282`, `V00292` and `V00302` are the population projections and
+`V00283`, `V00293` and `V00303` the projection domains used to
+calibrate.
 
 ### Parallel downloads
 

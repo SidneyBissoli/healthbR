@@ -1,7 +1,7 @@
 # Download PNS variable dictionary
 
-Downloads and returns the variable dictionary for PNS microdata. The
-dictionary is cached locally to avoid repeated downloads.
+Downloads and returns IBGE's variable dictionary for the PNS microdata,
+one row per variable and answer category.
 
 ## Usage
 
@@ -27,14 +27,12 @@ pns_dictionary(year = 2019, cache_dir = NULL, refresh = FALSE)
 
 ## Value
 
-A tibble with variable definitions.
-
-## Details
-
-The dictionary includes variable names, labels, and response categories
-for the PNS microdata. This is useful for understanding the structure of
-the data returned by
-[`pns_data`](https://sidneybissoli.github.io/healthbR/reference/pns_data.md).
+A tibble with columns `year`, `module` (questionnaire module letter;
+`NA` for identification, sampling and derived variables), `section`
+(IBGE's heading), `variable`, `position`, `length`, `question` (number
+in the questionnaire), `description`, `category` (answer code) and
+`category_label`. Variables without listed answers (ages, weights) have
+one row with `NA` category.
 
 ## Data source
 

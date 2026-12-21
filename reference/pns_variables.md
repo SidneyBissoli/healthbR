@@ -1,9 +1,7 @@
 # List PNS variables
 
-Returns a list of available variables in the PNS microdata with their
-labels. This is a convenience wrapper around
-[`pns_dictionary`](https://sidneybissoli.github.io/healthbR/reference/pns_dictionary.md)
-that returns only unique variable names and labels.
+Returns the variables of the PNS microdata, one row each, from
+[`pns_dictionary`](https://sidneybissoli.github.io/healthbR/reference/pns_dictionary.md).
 
 ## Usage
 
@@ -19,8 +17,9 @@ pns_variables(year = 2019, module = NULL, cache_dir = NULL, refresh = FALSE)
 
 - module:
 
-  Character. Filter by module code (e.g., "J", "K", "L"). NULL returns
-  all modules. Default is NULL.
+  Character. Filter by questionnaire module (e.g., "J", "K", "Q"); see
+  [`pns_modules`](https://sidneybissoli.github.io/healthbR/reference/pns_modules.md).
+  NULL returns all. Default is NULL.
 
 - cache_dir:
 
@@ -34,7 +33,8 @@ pns_variables(year = 2019, module = NULL, cache_dir = NULL, refresh = FALSE)
 
 ## Value
 
-A tibble with variable names and labels.
+A tibble with columns `year`, `module`, `variable`, `question` and
+`description`.
 
 ## Examples
 

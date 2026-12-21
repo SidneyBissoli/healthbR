@@ -130,16 +130,30 @@ DuckDB backend requires the <span class="pkg">duckdb</span> package.</p></dd>
     <p>The PNS (Pesquisa Nacional de Saude) is a household survey conducted by IBGE
 in partnership with the Ministry of Health. It provides comprehensive data on
 health conditions, lifestyle, and healthcare access of the Brazilian population.</p><div class="section">
+<h3 id="reading">Reading<a class="anchor" aria-label="anchor" href="#reading"></a></h3>
+
+
+<p>IBGE publishes each edition as one fixed-width file; the layout comes
+from IBGE's SAS input program in the documentation ZIP, which is also
+downloaded. Fields IBGE reads as numeric (weights, counts, measures) are
+returned as numbers; coded fields (UF, stratum, answers) stay character,
+with their leading zeros. A lone "." (SAS's missing value) becomes <code>NA</code>.
+With <code>lazy = TRUE</code> every column is character, as cached.</p>
+</div>
+
+<div class="section">
 <h3 id="survey-design-variables">Survey design variables<a class="anchor" aria-label="anchor" href="#survey-design-variables"></a></h3>
 
 
-<p>For proper statistical analysis with complex survey design, use the following
-weight variables with the <code>srvyr</code> or <code>survey</code> packages:</p><ul><li><p><code>V0028</code>: household weight</p></li>
-<li><p><code>V0029</code>: selected person weight</p></li>
-<li><p><code>V0030</code>: person weight with non-response adjustment</p></li>
-<li><p><code>UPA_PNS</code>: primary sampling unit</p></li>
-<li><p><code>V0024</code>: stratum</p></li>
-</ul></div>
+<p>The design has strata <code>V0024</code> and primary sampling units <code>UPA_PNS</code>. The
+weights IBGE uses for its own indicators are the calibrated ones:</p><ul><li><p><code>V00281</code>: households and all residents.</p></li>
+<li><p><code>V00291</code>: the selected resident (the individual questionnaire).</p></li>
+<li><p><code>V00301</code> (2019 only): the selected resident in the anthropometry
+subsample.</p></li>
+</ul><p><code>V0028</code>, <code>V0029</code> and <code>V0030</code> are the same weights before calibration;
+<code>V00282</code>, <code>V00292</code> and <code>V00302</code> are the population projections and
+<code>V00283</code>, <code>V00293</code> and <code>V00303</code> the projection domains used to calibrate.</p>
+</div>
 
 <div class="section">
 <h3 id="parallel-downloads">Parallel downloads<a class="anchor" aria-label="anchor" href="#parallel-downloads"></a></h3>

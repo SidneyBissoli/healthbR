@@ -1,7 +1,9 @@
 # List PNS survey modules
 
-Returns information about the questionnaire modules available in the
-PNS.
+Returns the questionnaire modules of each PNS edition, as headed in
+IBGE's variable dictionaries. Module letters are not stable across
+editions: medical care is X in 2013 and H in 2019; violence, part of O
+in 2013, is its own module V in 2019.
 
 ## Usage
 
@@ -18,48 +20,40 @@ pns_modules(year = NULL)
 
 ## Value
 
-A tibble with module codes, names, and descriptions.
+A tibble with columns `module`, `name`, `name_en`, `year_2013` and
+`year_2019` (whether the edition has the module).
 
 ## Examples
 
 ``` r
 pns_modules()
-#> # A tibble: 23 × 3
-#>    module name                                 name_en                          
-#>    <chr>  <chr>                                <chr>                            
-#>  1 A      Informações do domicílio             Household information            
-#>  2 C      Características gerais dos moradores General characteristics of resid…
-#>  3 D      Educação                             Education                        
-#>  4 E      Trabalho e rendimento                Work and income                  
-#>  5 F      Pessoas com deficiência              Persons with disabilities        
-#>  6 G      Cobertura de plano de saúde          Health insurance coverage        
-#>  7 H      Utilização de serviços de saúde      Health services utilization      
-#>  8 I      Saúde dos moradores do domicílio     Health of household residents    
-#>  9 J      Percepção do estado de saúde         Health status perception         
-#> 10 K      Acidentes e violências               Accidents and violence           
-#> # ℹ 13 more rows
+#> # A tibble: 26 × 5
+#>    module name                                       name_en year_2013 year_2019
+#>    <chr>  <chr>                                      <chr>   <lgl>     <lgl>    
+#>  1 A      Informações do domicílio                   Househ… TRUE      TRUE     
+#>  2 B      Visitas domiciliares de equipe de Saúde d… Home v… TRUE      TRUE     
+#>  3 C      Características gerais dos moradores       Genera… TRUE      TRUE     
+#>  4 D      Características de educação dos moradores  Educat… TRUE      TRUE     
+#>  5 E      Trabalho dos moradores                     Work    TRUE      TRUE     
+#>  6 F      Rendimentos                                Income  TRUE      TRUE     
+#>  7 G      Pessoas com deficiências                   Person… TRUE      TRUE     
+#>  8 H      Atendimento médico                         Medica… FALSE     TRUE     
+#>  9 I      Cobertura de plano de saúde                Health… TRUE      TRUE     
+#> 10 J      Utilização de serviços de saúde            Health… TRUE      TRUE     
+#> # ℹ 16 more rows
 pns_modules(year = 2019)
-#> # A tibble: 20 × 3
-#>    module name                                 name_en                          
-#>    <chr>  <chr>                                <chr>                            
-#>  1 A      Informações do domicílio             Household information            
-#>  2 C      Características gerais dos moradores General characteristics of resid…
-#>  3 E      Trabalho e rendimento                Work and income                  
-#>  4 F      Pessoas com deficiência              Persons with disabilities        
-#>  5 G      Cobertura de plano de saúde          Health insurance coverage        
-#>  6 J      Percepção do estado de saúde         Health status perception         
-#>  7 K      Acidentes e violências               Accidents and violence           
-#>  8 L      Estilos de vida                      Lifestyles                       
-#>  9 M      Atendimento médico                   Medical care                     
-#> 10 N      Doenças crônicas                     Chronic diseases                 
-#> 11 O      Saúde da mulher                      Women's health                   
-#> 12 P      Atendimento pré-natal                Prenatal care                    
-#> 13 Q      Internações                          Hospitalizations                 
-#> 14 R      Urgências                            Emergencies                      
-#> 15 S      Saúde bucal                          Oral health                      
-#> 16 U      Acidentes de trabalho                Work accidents                   
-#> 17 W      Antropometria e pressão arterial     Anthropometry and blood pressure 
-#> 18 X      Exames laboratoriais                 Laboratory tests                 
-#> 19 Y      Atividade física de crianças         Physical activity of children    
-#> 20 Z      Consumo alimentar de crianças        Food consumption of children     
+#> # A tibble: 25 × 5
+#>    module name                                       name_en year_2013 year_2019
+#>    <chr>  <chr>                                      <chr>   <lgl>     <lgl>    
+#>  1 A      Informações do domicílio                   Househ… TRUE      TRUE     
+#>  2 B      Visitas domiciliares de equipe de Saúde d… Home v… TRUE      TRUE     
+#>  3 C      Características gerais dos moradores       Genera… TRUE      TRUE     
+#>  4 D      Características de educação dos moradores  Educat… TRUE      TRUE     
+#>  5 E      Trabalho dos moradores                     Work    TRUE      TRUE     
+#>  6 F      Rendimentos                                Income  TRUE      TRUE     
+#>  7 G      Pessoas com deficiências                   Person… TRUE      TRUE     
+#>  8 H      Atendimento médico                         Medica… FALSE     TRUE     
+#>  9 I      Cobertura de plano de saúde                Health… TRUE      TRUE     
+#> 10 J      Utilização de serviços de saúde            Health… TRUE      TRUE     
+#> # ℹ 15 more rows
 ```

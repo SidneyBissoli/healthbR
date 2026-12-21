@@ -96,8 +96,10 @@ most comprehensive household health survey, conducted by IBGE in
 partnership with the Ministry of Health. It provides nationally
 representative data on health conditions, lifestyle, access to health
 services, and preventive care.</p>
-<p>Two editions are available: <strong>2013</strong> and
-<strong>2019</strong>, each with approximately 100,000+ respondents.</p>
+<p>Two editions are available: <strong>2013</strong> (64,348 households
+interviewed, 60,202 selected residents aged 18+) and
+<strong>2019</strong> (94,114 households, 90,846 selected residents aged
+15+).</p>
 <p>The <code>healthbR</code> package provides two complementary access
 paths:</p>
 <table class="table">
@@ -147,15 +149,15 @@ paths:</p>
 <div class="section level3">
 <h3 id="thematic-modules">Thematic modules<a class="anchor" aria-label="anchor" href="#thematic-modules"></a>
 </h3>
-<p>PNS organizes questions into thematic modules (A through Z). Use
-<code><a href="../reference/pns_modules.html">pns_modules()</a></code> to see what’s available:</p>
+<p>PNS organizes questions into thematic modules, as headed in IBGE’s
+dictionaries. Letters are not stable across editions: medical care is X
+in 2013 and H in 2019, and violence became its own module V in 2019.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pns_modules.html">pns_modules</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2019</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 20 x 3</span></span>
-<span><span class="co">#&gt;    code  name_pt                          name_en</span></span>
-<span><span class="co">#&gt;    &lt;chr&gt; &lt;chr&gt;                            &lt;chr&gt;</span></span>
-<span><span class="co">#&gt;  1 A     Informacoes do domicilio         Household information</span></span>
-<span><span class="co">#&gt;  2 C     Caracteristicas dos moradores    Resident characteristics</span></span>
+<span><span class="co">#&gt; # A tibble: 25 x 5</span></span>
+<span><span class="co">#&gt;    module name                                     name_en  year_2013 year_2019</span></span>
+<span><span class="co">#&gt;  1 A      Informacoes do domicilio                 Household information  TRUE  TRUE</span></span>
+<span><span class="co">#&gt;  2 B      Visitas domiciliares de equipe de ...    Home visits by ...     TRUE  TRUE</span></span>
 <span><span class="co">#&gt;  3 ...</span></span></code></pre></div>
 </div>
 </div>
@@ -195,25 +197,28 @@ full microdata.</p>
 <div class="section level3">
 <h3 id="discover-available-tables">Discover available tables<a class="anchor" aria-label="anchor" href="#discover-available-tables"></a>
 </h3>
-<p>PNS has 69 SIDRA tables organized by 14 health themes:</p>
+<p>The PNS has 2,222 tables on SIDRA. <code><a href="../reference/pns_sidra_tables.html">pns_sidra_tables()</a></code>
+lists them all, with the name, subject (<code>theme</code>), editions
+and territorial levels that IBGE gives for each one:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Browse all tables</span></span>
 <span><span class="fu"><a href="../reference/pns_sidra_tables.html">pns_sidra_tables</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Filter by theme</span></span>
-<span><span class="fu"><a href="../reference/pns_sidra_tables.html">pns_sidra_tables</a></span><span class="op">(</span>theme <span class="op">=</span> <span class="st">"Chronic diseases"</span><span class="op">)</span></span>
+<span><span class="co"># Filter by IBGE's subject (case and accents are ignored)</span></span>
+<span><span class="fu"><a href="../reference/pns_sidra_tables.html">pns_sidra_tables</a></span><span class="op">(</span>theme <span class="op">=</span> <span class="st">"Doencas cronicas"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Search by keyword</span></span>
+<span><span class="co"># Search the table names; every word must appear</span></span>
 <span><span class="fu"><a href="../reference/pns_sidra_search.html">pns_sidra_search</a></span><span class="op">(</span><span class="st">"diabetes"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/pns_sidra_search.html">pns_sidra_search</a></span><span class="op">(</span><span class="st">"tabagismo"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/pns_sidra_search.html">pns_sidra_search</a></span><span class="op">(</span><span class="st">"hipertensao sexo"</span>, year <span class="op">=</span> <span class="fl">2019</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="query-a-sidra-table">Query a SIDRA table<a class="anchor" aria-label="anchor" href="#query-a-sidra-table"></a>
 </h3>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Table 7666: Self-reported diabetes prevalence</span></span>
-<span><span class="va">diabetes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pns_sidra_data.html">pns_sidra_data</a></span><span class="op">(</span></span>
-<span>  table <span class="op">=</span> <span class="fl">7666</span>,</span>
+<code class="sourceCode R"><span><span class="co"># Table 4751: people aged 18+ with good or very good self-rated health,</span></span>
+<span><span class="co"># by sex and urban/rural situation</span></span>
+<span><span class="va">health</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pns_sidra_data.html">pns_sidra_data</a></span><span class="op">(</span></span>
+<span>  table <span class="op">=</span> <span class="fl">4751</span>,</span>
 <span>  territorial_level <span class="op">=</span> <span class="st">"state"</span>,</span>
 <span>  year <span class="op">=</span> <span class="fl">2019</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -221,56 +226,79 @@ full microdata.</p>
 <div class="section level3">
 <h3 id="geographic-levels">Geographic levels<a class="anchor" aria-label="anchor" href="#geographic-levels"></a>
 </h3>
+<p>Each table lists its levels in <code>territorial_levels</code>. In
+the PNS, <code>"municipality"</code> returns the state capitals
+only.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># National level</span></span>
-<span><span class="fu"><a href="../reference/pns_sidra_data.html">pns_sidra_data</a></span><span class="op">(</span>table <span class="op">=</span> <span class="fl">7666</span>, territorial_level <span class="op">=</span> <span class="st">"brazil"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/pns_sidra_data.html">pns_sidra_data</a></span><span class="op">(</span>table <span class="op">=</span> <span class="fl">4751</span>, territorial_level <span class="op">=</span> <span class="st">"brazil"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># By state</span></span>
-<span><span class="fu"><a href="../reference/pns_sidra_data.html">pns_sidra_data</a></span><span class="op">(</span>table <span class="op">=</span> <span class="fl">7666</span>, territorial_level <span class="op">=</span> <span class="st">"state"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/pns_sidra_data.html">pns_sidra_data</a></span><span class="op">(</span>table <span class="op">=</span> <span class="fl">4751</span>, territorial_level <span class="op">=</span> <span class="st">"state"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># By capital city</span></span>
-<span><span class="fu"><a href="../reference/pns_sidra_data.html">pns_sidra_data</a></span><span class="op">(</span>table <span class="op">=</span> <span class="fl">7666</span>, territorial_level <span class="op">=</span> <span class="st">"capital"</span><span class="op">)</span></span>
+<span><span class="co"># State capitals</span></span>
+<span><span class="fu"><a href="../reference/pns_sidra_data.html">pns_sidra_data</a></span><span class="op">(</span>table <span class="op">=</span> <span class="fl">4751</span>, territorial_level <span class="op">=</span> <span class="st">"municipality"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Specific state (e.g., Sao Paulo = 35)</span></span>
-<span><span class="fu"><a href="../reference/pns_sidra_data.html">pns_sidra_data</a></span><span class="op">(</span>table <span class="op">=</span> <span class="fl">7666</span>, territorial_level <span class="op">=</span> <span class="st">"state"</span>, geo_code <span class="op">=</span> <span class="st">"35"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/pns_sidra_data.html">pns_sidra_data</a></span><span class="op">(</span>table <span class="op">=</span> <span class="fl">4751</span>, territorial_level <span class="op">=</span> <span class="st">"state"</span>, geo_code <span class="op">=</span> <span class="st">"35"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
-<h2 id="example-chronic-disease-prevalence-by-state">Example: Chronic disease prevalence by state<a class="anchor" aria-label="anchor" href="#example-chronic-disease-prevalence-by-state"></a>
+<h2 id="example-hypertension-from-sidra-and-from-the-microdata">Example: Hypertension, from SIDRA and from the microdata<a class="anchor" aria-label="anchor" href="#example-hypertension-from-sidra-and-from-the-microdata"></a>
 </h2>
-<p>Using SIDRA for quick tabulated results:</p>
+<p>SIDRA table 4418 gives the percentage of people aged 18+ who report a
+medical diagnosis of hypertension (variable 4399), by sex and
+situation:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Self-reported hypertension by state</span></span>
-<span><span class="va">hypertension</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pns_sidra_data.html">pns_sidra_data</a></span><span class="op">(</span></span>
-<span>  table <span class="op">=</span> <span class="fl">7659</span>,</span>
+<code class="sourceCode R"><span><span class="va">hypertension</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pns_sidra_data.html">pns_sidra_data</a></span><span class="op">(</span></span>
+<span>  table <span class="op">=</span> <span class="fl">4418</span>,</span>
 <span>  territorial_level <span class="op">=</span> <span class="st">"state"</span>,</span>
-<span>  year <span class="op">=</span> <span class="fl">2019</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="example-health-service-access-from-microdata">Example: Health service access from microdata<a class="anchor" aria-label="anchor" href="#example-health-service-access-from-microdata"></a>
-</h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pns_data.html">pns_data</a></span><span class="op">(</span></span>
 <span>  year <span class="op">=</span> <span class="fl">2019</span>,</span>
-<span>  vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C006"</span>, <span class="st">"C008"</span>, <span class="st">"C009"</span>, <span class="st">"J001"</span>, <span class="st">"J007"</span>, <span class="st">"J009"</span>, <span class="st">"V0024"</span>, <span class="st">"UPA_PNS"</span><span class="op">)</span></span>
+<span>  variable <span class="op">=</span> <span class="fl">4399</span>,</span>
+<span>  classifications <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"2"</span> <span class="op">=</span> <span class="st">"6794"</span>, <span class="st">"1"</span> <span class="op">=</span> <span class="st">"6795"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>The same indicator from the microdata uses the selected resident’s
+calibrated weight <code>V00291</code> and IBGE’s definition: in 2019,
+<code>Q00201 == "1"</code> except when the hypertension occurred only
+during pregnancy (<code>Q00202 == "1"</code>); everyone aged 18+ is in
+the denominator, including people who skipped the question. This
+reproduces SIDRA to the first decimal, for Brazil and every state:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pns_data.html">pns_data</a></span><span class="op">(</span></span>
+<span>  year <span class="op">=</span> <span class="fl">2019</span>,</span>
+<span>  vars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"V0001"</span>, <span class="st">"V0024"</span>, <span class="st">"UPA_PNS"</span>, <span class="st">"V00291"</span>, <span class="st">"C008"</span>, <span class="st">"Q00201"</span>, <span class="st">"Q00202"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># J001: Had a medical visit in the last 12 months?</span></span>
-<span><span class="co"># C006: Sex, C008: Age, C009: Race</span></span>
-<span><span class="va">access</span> <span class="op">&lt;-</span> <span class="va">df</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">J001</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1"</span>, <span class="st">"2"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">C006</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
-<span>    visited <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">J001</span> <span class="op">==</span> <span class="st">"1"</span><span class="op">)</span>,</span>
-<span>    total <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    pct <span class="op">=</span> <span class="va">visited</span> <span class="op">/</span> <span class="va">total</span> <span class="op">*</span> <span class="fl">100</span></span>
-<span>  <span class="op">)</span></span></code></pre></div>
+<span><span class="va">df</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">V00291</span><span class="op">)</span>, <span class="va">C008</span> <span class="op">&gt;=</span> <span class="fl">18</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>hyp <span class="op">=</span> <span class="va">Q00201</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"1"</span> <span class="op">&amp;</span> <span class="op">!</span><span class="op">(</span><span class="va">Q00202</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"1"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">V0001</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>pct <span class="op">=</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/weighted.mean.html" class="external-link">weighted.mean</a></span><span class="op">(</span><span class="va">hyp</span>, <span class="va">V00291</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>For standard errors, declare the design with the <code>survey</code>
+package:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://r-survey.r-forge.r-project.org/survey/" class="external-link">survey</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>survey.lonely.psu <span class="op">=</span> <span class="st">"adjust"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">adults</span> <span class="op">&lt;-</span> <span class="va">df</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">V00291</span><span class="op">)</span>, <span class="va">C008</span> <span class="op">&gt;=</span> <span class="fl">18</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>hyp <span class="op">=</span> <span class="va">Q00201</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"1"</span> <span class="op">&amp;</span> <span class="op">!</span><span class="op">(</span><span class="va">Q00202</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"1"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">design</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">svydesign</a></span><span class="op">(</span></span>
+<span>  ids <span class="op">=</span> <span class="op">~</span><span class="va">UPA_PNS</span>,</span>
+<span>  strata <span class="op">=</span> <span class="op">~</span><span class="va">V0024</span>,</span>
+<span>  weights <span class="op">=</span> <span class="op">~</span><span class="va">V00291</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">adults</span>,</span>
+<span>  nest <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">svymean</a></span><span class="op">(</span><span class="op">~</span><span class="va">hyp</span>, <span class="va">design</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="cache-and-performance">Cache and performance<a class="anchor" aria-label="anchor" href="#cache-and-performance"></a>
 </h2>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Check cache</span></span>
 <span><span class="fu"><a href="../reference/pns_cache_status.html">pns_cache_status</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>

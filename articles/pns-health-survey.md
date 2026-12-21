@@ -7,8 +7,9 @@ household health survey, conducted by IBGE in partnership with the
 Ministry of Health. It provides nationally representative data on health
 conditions, lifestyle, access to health services, and preventive care.
 
-Two editions are available: **2013** and **2019**, each with
-approximately 100,000+ respondents.
+Two editions are available: **2013** (64,348 households interviewed,
+60,202 selected residents aged 18+) and **2019** (94,114 households,
+90,846 selected residents aged 15+).
 
 The `healthbR` package provides two complementary access paths:
 
@@ -36,17 +37,16 @@ The `healthbR` package provides two complementary access paths:
 
 ### Thematic modules
 
-PNS organizes questions into thematic modules (A through Z). Use
-[`pns_modules()`](https://sidneybissoli.github.io/healthbR/reference/pns_modules.md)
-to see what’s available:
+PNS organizes questions into thematic modules, as headed in IBGE’s
+dictionaries. Letters are not stable across editions: medical care is X
+in 2013 and H in 2019, and violence became its own module V in 2019.
 
 \
 [`pns_modules`](https://sidneybissoli.github.io/healthbR/reference/pns_modules.md)`(``year ``=`` ``2019``)`\
-`#> # A tibble: 20 x 3`\
-`#>    code  name_pt                          name_en`\
-`#>    <chr> <chr>                            <chr>`\
-`#>  1 A     Informacoes do domicilio         Household information`\
-`#>  2 C     Caracteristicas dos moradores    Resident characteristics`\
+`#> # A tibble: 25 x 5`\
+`#>    module name                                     name_en  year_2013 year_2019`\
+`#>  1 A      Informacoes do domicilio                 Household information  TRUE  TRUE`\
+`#>  2 B      Visitas domiciliares de equipe de ...    Home visits by ...     TRUE  TRUE`\
 `#>  3 ...`
 
 ## Microdata access
@@ -80,74 +80,104 @@ microdata.
 
 ### Discover available tables
 
-PNS has 69 SIDRA tables organized by 14 health themes:
+The PNS has 2,222 tables on SIDRA.
+[`pns_sidra_tables()`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_tables.md)
+lists them all, with the name, subject (`theme`), editions and
+territorial levels that IBGE gives for each one:
 
 \
 `# Browse all tables`\
 [`pns_sidra_tables`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_tables.md)`(``)`\
 \
-`# Filter by theme`\
-[`pns_sidra_tables`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_tables.md)`(``theme ``=`` ``"Chronic diseases"``)`\
+`# Filter by IBGE's subject (case and accents are ignored)`\
+[`pns_sidra_tables`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_tables.md)`(``theme ``=`` ``"Doencas cronicas"``)`\
 \
-`# Search by keyword`\
+`# Search the table names; every word must appear`\
 [`pns_sidra_search`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_search.md)`(``"diabetes"``)`\
-[`pns_sidra_search`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_search.md)`(``"tabagismo"``)`
+[`pns_sidra_search`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_search.md)`(``"hipertensao sexo"``, year ``=`` ``2019``)`
 
 ### Query a SIDRA table
 
 \
-`# Table 7666: Self-reported diabetes prevalence`\
-`diabetes`` ``<-`` `[`pns_sidra_data`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_data.md)`(`\
-`  table ``=`` ``7666``,`\
+`# Table 4751: people aged 18+ with good or very good self-rated health,`\
+`# by sex and urban/rural situation`\
+`health`` ``<-`` `[`pns_sidra_data`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_data.md)`(`\
+`  table ``=`` ``4751``,`\
 `  territorial_level ``=`` ``"state"``,`\
 `  year ``=`` ``2019`\
 `)`
 
 ### Geographic levels
 
+Each table lists its levels in `territorial_levels`. In the PNS,
+`"municipality"` returns the state capitals only.
+
 \
 `# National level`\
-[`pns_sidra_data`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_data.md)`(``table ``=`` ``7666``, territorial_level ``=`` ``"brazil"``)`\
+[`pns_sidra_data`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_data.md)`(``table ``=`` ``4751``, territorial_level ``=`` ``"brazil"``)`\
 \
 `# By state`\
-[`pns_sidra_data`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_data.md)`(``table ``=`` ``7666``, territorial_level ``=`` ``"state"``)`\
+[`pns_sidra_data`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_data.md)`(``table ``=`` ``4751``, territorial_level ``=`` ``"state"``)`\
 \
-`# By capital city`\
-[`pns_sidra_data`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_data.md)`(``table ``=`` ``7666``, territorial_level ``=`` ``"capital"``)`\
+`# State capitals`\
+[`pns_sidra_data`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_data.md)`(``table ``=`` ``4751``, territorial_level ``=`` ``"municipality"``)`\
 \
 `# Specific state (e.g., Sao Paulo = 35)`\
-[`pns_sidra_data`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_data.md)`(``table ``=`` ``7666``, territorial_level ``=`` ``"state"``, geo_code ``=`` ``"35"``)`
+[`pns_sidra_data`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_data.md)`(``table ``=`` ``4751``, territorial_level ``=`` ``"state"``, geo_code ``=`` ``"35"``)`
 
-## Example: Chronic disease prevalence by state
+## Example: Hypertension, from SIDRA and from the microdata
 
-Using SIDRA for quick tabulated results:
+SIDRA table 4418 gives the percentage of people aged 18+ who report a
+medical diagnosis of hypertension (variable 4399), by sex and situation:
 
 \
-`# Self-reported hypertension by state`\
 `hypertension`` ``<-`` `[`pns_sidra_data`](https://sidneybissoli.github.io/healthbR/reference/pns_sidra_data.md)`(`\
-`  table ``=`` ``7659``,`\
+`  table ``=`` ``4418``,`\
 `  territorial_level ``=`` ``"state"``,`\
-`  year ``=`` ``2019`\
+`  year ``=`` ``2019``,`\
+`  variable ``=`` ``4399``,`\
+`  classifications ``=`` `[`list`](https://rdrr.io/r/base/list.html)`(``"2"`` ``=`` ``"6794"``, ``"1"`` ``=`` ``"6795"``)`\
 `)`
 
-## Example: Health service access from microdata
+The same indicator from the microdata uses the selected resident’s
+calibrated weight `V00291` and IBGE’s definition: in 2019,
+`Q00201 == "1"` except when the hypertension occurred only during
+pregnancy (`Q00202 == "1"`); everyone aged 18+ is in the denominator,
+including people who skipped the question. This reproduces SIDRA to the
+first decimal, for Brazil and every state:
 
+\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`dplyr`](https://dplyr.tidyverse.org)`)`\
 \
 `df`` ``<-`` `[`pns_data`](https://sidneybissoli.github.io/healthbR/reference/pns_data.md)`(`\
 `  year ``=`` ``2019``,`\
-`  vars ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"C006"``, ``"C008"``, ``"C009"``, ``"J001"``, ``"J007"``, ``"J009"``, ``"V0024"``, ``"UPA_PNS"``)`\
+`  vars ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"V0001"``, ``"V0024"``, ``"UPA_PNS"``, ``"V00291"``, ``"C008"``, ``"Q00201"``, ``"Q00202"``)`\
 `)`\
 \
-`# J001: Had a medical visit in the last 12 months?`\
-`# C006: Sex, C008: Age, C009: Race`\
-`access`` ``<-`` ``df`` ``|>`\
-`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``J001`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``"1"``, ``"2"``)``)`` ``|>`\
-`  `[`group_by`](https://dplyr.tidyverse.org/reference/group_by.html)`(``C006``)`` ``|>`\
-`  `[`summarise`](https://dplyr.tidyverse.org/reference/summarise.html)`(`\
-`    visited ``=`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``J001`` ``==`` ``"1"``)``,`\
-`    total ``=`` `[`n`](https://dplyr.tidyverse.org/reference/context.html)`(``)``,`\
-`    pct ``=`` ``visited`` ``/`` ``total`` ``*`` ``100`\
-`  ``)`
+`df`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``!`[`is.na`](https://rdrr.io/r/base/NA.html)`(``V00291``)``, ``C008`` ``>=`` ``18``)`` ``|>`\
+`  `[`mutate`](https://dplyr.tidyverse.org/reference/mutate.html)`(``hyp ``=`` ``Q00201`` `[`%in%`](https://rdrr.io/r/base/match.html)` ``"1"`` ``&`` ``!``(``Q00202`` `[`%in%`](https://rdrr.io/r/base/match.html)` ``"1"``)``)`` ``|>`\
+`  `[`group_by`](https://dplyr.tidyverse.org/reference/group_by.html)`(``V0001``)`` ``|>`\
+`  `[`summarise`](https://dplyr.tidyverse.org/reference/summarise.html)`(``pct ``=`` ``100`` ``*`` `[`weighted.mean`](https://rdrr.io/r/stats/weighted.mean.html)`(``hyp``, ``V00291``)``)`
+
+For standard errors, declare the design with the `survey` package:
+
+\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`survey`](http://r-survey.r-forge.r-project.org/survey/)`)`\
+[`options`](https://rdrr.io/r/base/options.html)`(``survey.lonely.psu ``=`` ``"adjust"``)`\
+\
+`adults`` ``<-`` ``df`` ``|>`\
+`  `[`filter`](https://dplyr.tidyverse.org/reference/filter.html)`(``!`[`is.na`](https://rdrr.io/r/base/NA.html)`(``V00291``)``, ``C008`` ``>=`` ``18``)`` ``|>`\
+`  `[`mutate`](https://dplyr.tidyverse.org/reference/mutate.html)`(``hyp ``=`` ``Q00201`` `[`%in%`](https://rdrr.io/r/base/match.html)` ``"1"`` ``&`` ``!``(``Q00202`` `[`%in%`](https://rdrr.io/r/base/match.html)` ``"1"``)``)`\
+\
+`design`` ``<-`` `[`svydesign`](https://rdrr.io/pkg/survey/man/svydesign.html)`(`\
+`  ids ``=`` ``~``UPA_PNS``,`\
+`  strata ``=`` ``~``V0024``,`\
+`  weights ``=`` ``~``V00291``,`\
+`  data ``=`` ``adults``,`\
+`  nest ``=`` ``TRUE`\
+`)`\
+[`svymean`](https://rdrr.io/pkg/survey/man/surveysummary.html)`(``~``hyp``, ``design``)`
 
 ## Cache and performance
 

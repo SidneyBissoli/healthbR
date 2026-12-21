@@ -72,8 +72,8 @@ pns_info(2019)
 #> 
 #> ── PNS 2019 ──
 #> 
-#> ℹ Sample size: approximately 100,000 households
-#> ℹ Reference period: August 2019 - December 2019
-#> ℹ Modules: A, C, E, F, G, J, K, L, M, N, O, P, Q, R, S, U, W, X, Y, Z
-#> ℹ Notes: Second edition with expanded sample
+#> ℹ Sample size: 94,114 households interviewed; 90,846 selected residents (15+)
+#> ℹ Reference period: August 2019 - March 2020
+#> ℹ Modules: A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, Y, Z
+#> ℹ Notes: Second edition; selected resident aged 15 or more
 ```
