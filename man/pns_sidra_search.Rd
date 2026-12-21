@@ -16,11 +16,11 @@ NULL returns all.}
 A tibble with matching tables (same structure as pns_sidra_tables()).
 }
 \description{
-Searches PNS SIDRA tables by keyword in the table name/description.
-Supports partial matching, case-insensitive, and accent-insensitive search.
+Searches PNS SIDRA tables by keyword in the table name (case- and
+accent-insensitive). Every word of \code{keyword} must appear in the name.
 }
 \examples{
 pns_sidra_search("diabetes")
-pns_sidra_search("hipertensao")
-pns_sidra_search("fumante")
+pns_sidra_search("hipertensao sexo")
+pns_sidra_search("fumantes")
 }

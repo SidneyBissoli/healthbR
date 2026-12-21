@@ -96,7 +96,7 @@ test_that("pns_dictionary uses cache on second call", {
   dict1 <- pns_dictionary(year = 2019, cache_dir = test_cache)
 
   # verify cache exists
-  cache_files <- list.files(test_cache, pattern = "pns_dictionary_2019")
+  cache_files <- list.files(test_cache, pattern = "pns_dictionary_v2_2019")
   expect_true(length(cache_files) > 0)
 
   # second call should use cache
@@ -189,17 +189,57 @@ test_that("pns_sidra_tables returns tibble with expected columns", {
   result <- pns_sidra_tables()
 
   expect_s3_class(result, "tbl_df")
-  expect_true(all(
-    c("table_code", "table_name", "theme", "theme_label") %in% names(result)
-  ))
-  expect_true(nrow(result) > 0)
+  expect_equal(
+    names(result),
+    c("table_code", "table_name", "theme", "years", "territorial_levels")
+  )
+  expect_equal(nrow(result), 2222)
+  expect_type(result$years, "list")
+  expect_type(result$territorial_levels, "list")
 })
 
-test_that("pns_sidra_tables filters by theme", {
-  result <- pns_sidra_tables(theme = "chronic_diseases")
+test_that("pns_sidra_tables filters by IBGE subject", {
+  result <- pns_sidra_tables(theme = "Doen\u00e7as cr\u00f4nicas")
 
-  expect_true(all(result$theme == "chronic_diseases"))
-  expect_true(nrow(result) > 0)
+  expect_true(all(result$theme == "Doen\u00e7as cr\u00f4nicas"))
+  expect_equal(nrow(result), 487)
+})
+
+test_that("pns_sidra_tables theme ignores case and accents", {
+  expect_equal(nrow(pns_sidra_tables(theme = "doencas cronicas")), 487)
+  expect_equal(nrow(pns_sidra_tables(theme = "TABAGISMO")), 123)
+})
+
+test_that("pns_sidra_tables theme ignores extra spaces but not partial names", {
+  expect_equal(nrow(pns_sidra_tables(theme = "  doencas   cronicas ")), 487)
+  expect_error(pns_sidra_tables(theme = "cronicas"), "Invalid theme")
+})
+
+test_that("pns_sidra_tables points old English themes to IBGE's subjects", {
+  expect_error(
+    pns_sidra_tables(theme = "chronic_diseases"),
+    "Doencas cronicas"
+  )
+  expect_error(
+    pns_sidra_tables(theme = "tobacco"),
+    "English names of healthbR 0.4.0 were removed"
+  )
+  # no IBGE subject for it: the error lists the subjects
+  expect_error(pns_sidra_tables(theme = "mental_health"), "Tabagismo")
+})
+
+test_that("pns_sidra_tables aborts when any theme is invalid", {
+  expect_error(
+    pns_sidra_tables(theme = c("Tabagismo", "nonexistent")),
+    "nonexistent"
+  )
+})
+
+test_that("every old theme hint names an IBGE subject", {
+  subjects <- .strip_accents(tolower(pns_sidra_catalog_internal$subject))
+  hints <- healthbR:::pns_old_themes
+  hints <- unlist(strsplit(hints[!is.na(hints)], "\", \"", fixed = TRUE))
+  expect_true(all(tolower(hints) %in% subjects))
 })
 
 test_that("pns_sidra_tables handles invalid theme", {
@@ -407,7 +447,7 @@ test_that("pns_data uses cache on second call", {
 
   # verify partitioned cache exists
   cache_files <- list.files(
-    file.path(test_cache, "pns_data"),
+    file.path(test_cache, "pns_microdata"),
     recursive = TRUE,
     pattern = "\\.parquet$"
   )
@@ -448,8 +488,9 @@ test_that("pns_info with year=2019 includes year_details", {
   info <- pns_info(2019)
 
   expect_true("year_details" %in% names(info))
-  expect_equal(info$year_details$notes, "Second edition with expanded sample")
-  expect_match(info$year_details$sample_size, "100,000")
+  expect_match(info$year_details$sample_size, "94,114 households")
+  expect_match(info$year_details$sample_size, "90,846 selected")
+  expect_equal(info$year_details$modules, pns_modules(2019)$module)
 })
 
 test_that("pns_info with invalid year has no year_details", {
@@ -490,30 +531,30 @@ test_that("pns_years returns character vector of length 2", {
 test_that("pns_modules returns all modules when year is NULL", {
   modules <- pns_modules()
   expect_s3_class(modules, "tbl_df")
-  expect_true(nrow(modules) == 23)
-  expect_equal(names(modules), c("module", "name", "name_en"))
+  expect_equal(nrow(modules), 26)
+  expect_equal(modules$module, LETTERS)
+  expect_equal(
+    names(modules),
+    c("module", "name", "name_en", "year_2013", "year_2019")
+  )
 })
 
 test_that("pns_modules with both years returns all modules", {
   modules <- pns_modules(year = c(2013, 2019))
-  expect_equal(nrow(modules), 23)
+  expect_equal(nrow(modules), 26)
 })
 
-test_that("pns_modules 2013 excludes Y and Z modules", {
+test_that("pns_modules 2013 matches IBGE's dictionary headings", {
   modules_2013 <- pns_modules(year = 2013)
-  expect_false("Y" %in% modules_2013$module)
-  expect_false("Z" %in% modules_2013$module)
-  # 2013 has D, H, I modules
-  expect_true("D" %in% modules_2013$module)
+  expect_equal(
+    modules_2013$module,
+    setdiff(LETTERS, c("H", "T", "V", "Y", "Z"))
+  )
 })
 
-test_that("pns_modules 2019 excludes D, H, I modules", {
+test_that("pns_modules 2019 matches IBGE's dictionary headings", {
   modules_2019 <- pns_modules(year = 2019)
-  expect_false("D" %in% modules_2019$module)
-  expect_false("H" %in% modules_2019$module)
-  expect_false("I" %in% modules_2019$module)
-  expect_true("Y" %in% modules_2019$module)
-  expect_true("Z" %in% modules_2019$module)
+  expect_equal(modules_2019$module, setdiff(LETTERS, "X"))
 })
 
 # ----------------------------------------------------------------------------
@@ -575,43 +616,46 @@ test_that("pns_url_patterns URLs are valid IBGE FTP URLs", {
 })
 
 # ----------------------------------------------------------------------------
-# sidra_theme_labels constant
-# ----------------------------------------------------------------------------
-
-test_that("sidra_theme_labels has expected themes", {
-  labels <- healthbR:::sidra_theme_labels
-  expect_type(labels, "character")
-  expect_true(length(labels) >= 14)
-  expect_true("chronic_diseases" %in% names(labels))
-  expect_true("mental_health" %in% names(labels))
-  expect_true("tobacco" %in% names(labels))
-  expect_true("health_perception" %in% names(labels))
-})
-
-# ----------------------------------------------------------------------------
-# pns_sidra_catalog_internal constant
+# pns_sidra_catalog_internal constant (generated from IBGE's API)
 # ----------------------------------------------------------------------------
 
 test_that("pns_sidra_catalog_internal has expected structure", {
   catalog <- healthbR:::pns_sidra_catalog_internal
   expect_s3_class(catalog, "tbl_df")
-  expect_true(all(
+  expect_equal(
+    names(catalog),
     c(
       "table_code",
       "table_name",
-      "theme",
-      "theme_label",
-      "years",
-      "territorial_levels"
-    ) %in%
-      names(catalog)
-  ))
-  expect_true(nrow(catalog) == 69)
+      "subject",
+      "first_year",
+      "last_year",
+      "levels"
+    )
+  )
+  expect_equal(nrow(catalog), 2222)
 })
 
-test_that("all catalog themes have labels", {
+test_that("pns_sidra_catalog_internal is consistent", {
   catalog <- healthbR:::pns_sidra_catalog_internal
-  expect_false(any(is.na(catalog$theme_label)))
+  expect_false(anyDuplicated(catalog$table_code) > 0)
+  expect_false(any(is.na(catalog$table_name)))
+  expect_false(any(is.na(catalog$subject)))
+  expect_true(all(catalog$first_year <= catalog$last_year))
+  expect_true(all(catalog$first_year %in% c(2013L, 2019L)))
+  expect_true(all(catalog$last_year %in% c(2013L, 2019L)))
+  expect_true(all(grepl("^[0-9]+(,[0-9]+)*$", catalog$levels)))
+})
+
+test_that("pns_sidra_catalog_internal names describe the right tables", {
+  catalog <- healthbR:::pns_sidra_catalog_internal
+  name_of <- function(code) {
+    healthbR:::.strip_accents(tolower(catalog$table_name[
+      catalog$table_code == code
+    ]))
+  }
+  expect_match(name_of("4751"), "autoavaliacao")
+  expect_match(name_of("4418"), "hipertensao")
 })
 
 # ----------------------------------------------------------------------------
@@ -684,25 +728,23 @@ test_that("pns_clear_cache removes files and recreates directory", {
 # pns_sidra_tables() — additional branches
 # ----------------------------------------------------------------------------
 
-test_that("pns_sidra_tables returns expected columns", {
+test_that("pns_sidra_tables years follow the catalog period", {
   result <- pns_sidra_tables()
-  expect_true(all(
-    c(
-      "table_code",
-      "table_name",
-      "theme",
-      "theme_label",
-      "years",
-      "territorial_levels"
-    ) %in%
-      names(result)
-  ))
+  catalog <- healthbR:::pns_sidra_catalog_internal
+  i <- match("4751", result$table_code)
+  expect_equal(result$years[[i]], c("2013", "2019"))
+  only_2019 <- catalog$table_code[catalog$first_year == 2019L][1]
+  expect_equal(result$years[[match(only_2019, result$table_code)]], "2019")
 })
 
 test_that("pns_sidra_tables with multiple themes", {
-  result <- pns_sidra_tables(theme = c("chronic_diseases", "tobacco"))
-  expect_true(all(result$theme %in% c("chronic_diseases", "tobacco")))
-  expect_true(nrow(result) > 0)
+  result <- pns_sidra_tables(
+    theme = c("Doen\u00e7as cr\u00f4nicas", "Tabagismo")
+  )
+  expect_true(all(
+    result$theme %in% c("Doen\u00e7as cr\u00f4nicas", "Tabagismo")
+  ))
+  expect_equal(nrow(result), 487 + 123)
 })
 
 test_that("pns_sidra_tables filters by year 2019 only", {
@@ -730,8 +772,9 @@ test_that("pns_sidra_tables invalid theme errors", {
 })
 
 test_that("pns_sidra_tables combined theme and year filter", {
-  result <- pns_sidra_tables(theme = "chronic_diseases", year = 2019)
-  expect_true(all(result$theme == "chronic_diseases"))
+  result <- pns_sidra_tables(theme = "Tabagismo", year = 2019)
+  expect_true(nrow(result) > 0)
+  expect_true(all(result$theme == "Tabagismo"))
   has_2019 <- purrr::map_lgl(result$years, ~ "2019" %in% .x)
   expect_true(all(has_2019))
 })
@@ -759,11 +802,13 @@ test_that("pns_sidra_search filters by year", {
   expect_true(nrow(result_all) >= nrow(result_2013))
 })
 
-test_that("pns_sidra_search returns sorted by table_code", {
-  result <- pns_sidra_search("diabetes")
-  if (nrow(result) > 1) {
-    expect_true(all(diff(as.numeric(result$table_code)) >= 0))
-  }
+test_that("pns_sidra_search requires every word", {
+  result <- pns_sidra_search("hipertensao sexo")
+  names_norm <- healthbR:::.strip_accents(tolower(result$table_name))
+  expect_true(nrow(result) > 0)
+  expect_true(all(grepl("hipertensao", names_norm, fixed = TRUE)))
+  expect_true(all(grepl("sexo", names_norm, fixed = TRUE)))
+  expect_lt(nrow(result), nrow(pns_sidra_search("hipertensao")))
 })
 
 # ----------------------------------------------------------------------------
@@ -1042,14 +1087,24 @@ test_that(".pns_download_loop calls download and returns list", {
   temp <- withr::local_tempdir()
   cache <- healthbR:::pns_cache_dir(temp)
 
+  fake_spec <- tibble::tibble(
+    variable = "V0001",
+    start = 1L,
+    width = 2L,
+    character = TRUE
+  )
   local_mocked_bindings(
     .has_arrow = function() FALSE,
+    .pns_input_spec = function(year, cache_dir, refresh = FALSE) fake_spec,
     pns_download_data = function(y, cache_dir, refresh) "fake_path.zip",
-    pns_read_microdata = function(zip_path, year) mock_data,
+    pns_read_microdata = function(zip_path, year, spec) {
+      expect_equal(spec, fake_spec)
+      mock_data
+    },
     .cache_append_partitioned = function(...) invisible(NULL)
   )
 
-  result <- healthbR:::.pns_download_loop(2019L, cache, FALSE, "pns_data")
+  result <- healthbR:::.pns_download_loop(2019L, cache, FALSE, "pns_microdata")
   expect_type(result, "list")
   expect_length(result, 1)
   expect_s3_class(result[[1]], "tbl_df")
@@ -1064,10 +1119,11 @@ test_that(".pns_download_loop handles multiple years", {
 
   local_mocked_bindings(
     .has_arrow = function() FALSE,
+    .pns_input_spec = function(year, cache_dir, refresh = FALSE) NULL,
     pns_download_data = function(y, cache_dir, refresh) {
-      paste0("fake_", y, ".zip")
+      stringr::str_c("fake_", y, ".zip")
     },
-    pns_read_microdata = function(zip_path, year) {
+    pns_read_microdata = function(zip_path, year, spec) {
       if (year == 2013L || year == "2013") mock_2013 else mock_2019
     },
     .cache_append_partitioned = function(...) invisible(NULL)
@@ -1077,7 +1133,7 @@ test_that(".pns_download_loop handles multiple years", {
     c(2013L, 2019L),
     cache,
     FALSE,
-    "pns_data"
+    "pns_microdata"
   )
   expect_length(result, 2)
   expect_equal(result[[1]]$year, 2013L)
@@ -1166,34 +1222,98 @@ test_that(".pns_parse_dictionary returns NULL for no matching files", {
   expect_null(result)
 })
 
-test_that(".pns_parse_dictionary reads txt dictionary file", {
-  temp <- withr::local_tempdir()
-  dict_file <- file.path(temp, "dicionario_pns.txt")
-  writeLines("col1;col2;col3\nA;B;C\nD;E;F", dict_file)
+# a small sheet laid out like IBGE's dictionary_PNS_microdados_<year>.xls
+write_mock_pns_dictionary <- function(path) {
+  na <- NA_character_
+  sheet <- tibble::tibble(
+    position = c(
+      "Dicion\u00e1rio das vari\u00e1veis da PNS 2019",
+      "Posi\u00e7\u00e3o inicial",
+      na,
+      "Parte 1 - Identifica\u00e7\u00e3o e Controle",
+      "1",
+      na,
+      "M\u00f3dulo Q - Doen\u00e7as cr\u00f4nicas",
+      "807",
+      na
+    ),
+    length = c(na, "Tamanho", na, na, "2", na, na, "1", na),
+    variable = c(
+      na,
+      "C\u00f3digo da vari\u00e1vel",
+      na,
+      na,
+      "V0001",
+      na,
+      na,
+      "q00201",
+      na
+    ),
+    question = c(na, "Quesito", "n\u00ba", na, na, na, na, "Q2a", na),
+    description = c(
+      na,
+      na,
+      "descri\u00e7\u00e3o",
+      na,
+      "Unidade da Federa\u00e7\u00e3o",
+      na,
+      na,
+      "Algum m\u00e9dico j\u00e1 lhe deu o diagn\u00f3stico?",
+      na
+    ),
+    category = c(na, "Categorias", "Tipo", na, "11", "12", na, "1", "2"),
+    category_label = c(
+      na,
+      na,
+      "Descri\u00e7\u00e3o",
+      na,
+      "Rond\u00f4nia",
+      "Acre",
+      na,
+      "Sim",
+      "N\u00e3o"
+    )
+  )
+  writexl::write_xlsx(sheet, path, col_names = FALSE)
+  path
+}
 
-  result <- healthbR:::.pns_parse_dictionary(dict_file, 2019)
-  expect_s3_class(result, "tbl_df")
-  expect_equal(nrow(result), 2)
-})
-
-test_that(".pns_parse_dictionary prefers xlsx over txt", {
+test_that(".pns_parse_dictionary reads IBGE's sheet layout", {
   skip_if_not_installed("readxl")
+  skip_if_not_installed("writexl")
   temp <- withr::local_tempdir()
+  xlsx <- write_mock_pns_dictionary(file.path(temp, "dicionario.xlsx"))
 
-  # create a txt file
-
-  txt_file <- file.path(temp, "dicionario.txt")
-  writeLines("a;b\n1;2", txt_file)
-
-  # create a mock xlsx (this won't be real xlsx, so it should fail but try xlsx first)
-  xlsx_file <- file.path(temp, "dicionario.xlsx")
-  writeLines("fake", xlsx_file)
-
-  files <- c(xlsx_file, txt_file)
-  # xlsx will fail (not real xlsx), should fall back to txt
-  result <- suppressWarnings(healthbR:::.pns_parse_dictionary(files, 2019))
-  # should get the txt result since xlsx fails
+  result <- healthbR:::.pns_parse_dictionary(xlsx, 2019)
   expect_s3_class(result, "tbl_df")
+  expect_equal(
+    names(result),
+    c(
+      "year",
+      "module",
+      "section",
+      "variable",
+      "position",
+      "length",
+      "question",
+      "description",
+      "category",
+      "category_label"
+    )
+  )
+  expect_equal(nrow(result), 4)
+  # the sheet's lowercase name is uppercased, as in the data
+  expect_equal(result$variable, c("V0001", "V0001", "Q00201", "Q00201"))
+  expect_equal(result$module, c(NA, NA, "Q", "Q"))
+  expect_equal(result$position, c(1L, 1L, 807L, 807L))
+  expect_equal(result$length, c(2L, 2L, 1L, 1L))
+  expect_equal(result$category, c("11", "12", "1", "2"))
+  expect_equal(result$category_label[2], "Acre")
+  expect_equal(
+    result$section[1],
+    "Parte 1 - Identifica\u00e7\u00e3o e Controle"
+  )
+  expect_equal(result$year, rep(2019L, 4))
 })
 
 # ----------------------------------------------------------------------------
@@ -1214,13 +1334,12 @@ test_that("pns_dictionary validates year parameter", {
 test_that("pns_dictionary uses first year when multiple are given", {
   temp <- withr::local_tempdir()
   # mock the download to avoid HTTP
+  skip_if_not_installed("writexl")
   local_mocked_bindings(
     .pns_download_dictionary = function(year, cache_dir, refresh) {
-      # create a mock txt file
-      tdir <- file.path(tempdir(), paste0("pns_dict_mock_", year))
-      dir.create(tdir, showWarnings = FALSE)
-      dict_file <- file.path(tdir, "dicionario.txt")
-      writeLines("variavel;descricao\nV0001;UF\nC006;Sexo", dict_file)
+      tdir <- tempfile("pns_dict_mock_")
+      dir.create(tdir)
+      dict_file <- write_mock_pns_dictionary(file.path(tdir, "dicionario.xlsx"))
       list(extracted_files = dict_file, temp_dir = tdir)
     }
   )
@@ -1238,24 +1357,49 @@ test_that("pns_dictionary caches result as RDS", {
   temp <- withr::local_tempdir()
   cache <- healthbR:::pns_cache_dir(temp)
 
+  skip_if_not_installed("writexl")
+  downloads <- 0L
   local_mocked_bindings(
     .pns_download_dictionary = function(year, cache_dir, refresh) {
-      tdir <- file.path(tempdir(), paste0("pns_dict_cache_test_", year))
-      dir.create(tdir, showWarnings = FALSE)
-      dict_file <- file.path(tdir, "dicionario.txt")
-      writeLines("variavel;descricao\nV0001;UF", dict_file)
+      downloads <<- downloads + 1L
+      tdir <- tempfile("pns_dict_cache_test_")
+      dir.create(tdir)
+      dict_file <- write_mock_pns_dictionary(file.path(tdir, "dicionario.xlsx"))
       list(extracted_files = dict_file, temp_dir = tdir)
     }
   )
 
   dict <- pns_dictionary(year = 2019, cache_dir = temp)
-  # check that RDS file was created
-  rds_file <- file.path(cache, "pns_dictionary_2019.rds")
+  # "v2": caches of the unparsed sheet are not read back
+  rds_file <- file.path(cache, "pns_dictionary_v2_2019.rds")
   expect_true(file.exists(rds_file))
 
   # second call should use RDS cache (no download)
   dict2 <- pns_dictionary(year = 2019, cache_dir = temp)
-  expect_equal(nrow(dict), nrow(dict2))
+  expect_equal(dict, dict2)
+  expect_equal(downloads, 1L)
+})
+
+test_that("pns_dictionary ignores the pre-v2 cache file", {
+  skip_if_not_installed("writexl")
+  temp <- withr::local_tempdir()
+  cache <- healthbR:::pns_cache_dir(temp)
+  saveRDS(
+    tibble::tibble(year = 2019L, junk = "x"),
+    file.path(cache, "pns_dictionary_2019.rds")
+  )
+
+  local_mocked_bindings(
+    .pns_download_dictionary = function(year, cache_dir, refresh) {
+      tdir <- tempfile("pns_dict_v1_test_")
+      dir.create(tdir)
+      dict_file <- write_mock_pns_dictionary(file.path(tdir, "dicionario.xlsx"))
+      list(extracted_files = dict_file, temp_dir = tdir)
+    }
+  )
+
+  dict <- pns_dictionary(year = 2019, cache_dir = temp)
+  expect_true("variable" %in% names(dict))
 })
 
 test_that("pns_dictionary errors when parse fails", {
@@ -1282,100 +1426,51 @@ test_that("pns_dictionary errors when parse fails", {
 # pns_variables() — offline tests with mock dictionary
 # ----------------------------------------------------------------------------
 
-test_that("pns_variables returns dictionary when columns not recognized", {
-  temp <- withr::local_tempdir()
+mock_pns_dict <- function() {
+  tibble::tibble(
+    year = 2019L,
+    module = c(NA, NA, "J", "J", "Q", NA),
+    section = "s",
+    variable = c("V0001", "V0001", "J001", "J00101", "Q00201", "VDF002"),
+    position = 1L,
+    length = 1L,
+    question = c(NA, NA, "J1", "J1a", "Q2a", NA),
+    description = c("UF", "UF", "Estado", "Plano", "Hipertens\u00e3o", "Renda"),
+    category = c("11", "12", "1", NA, "1", NA),
+    category_label = c("RO", "AC", "Sim", NA, "Sim", NA)
+  )
+}
 
+test_that("pns_variables returns one row per variable", {
   local_mocked_bindings(
-    pns_dictionary = function(year, cache_dir, refresh) {
-      tibble::tibble(
-        year = 2019L,
-        weird_col1 = c("A", "B"),
-        weird_col2 = c("D1", "D2")
-      )
-    }
+    pns_dictionary = function(year, cache_dir, refresh) mock_pns_dict()
   )
 
-  result <- pns_variables(year = 2019, cache_dir = temp)
-  # should return raw structure since columns don't match
+  result <- pns_variables(year = 2019, cache_dir = tempdir())
   expect_s3_class(result, "tbl_df")
-  expect_equal(nrow(result), 2)
+  expect_equal(
+    names(result),
+    c("year", "module", "variable", "question", "description")
+  )
+  expect_equal(
+    result$variable,
+    c("V0001", "J001", "J00101", "Q00201", "VDF002")
+  )
 })
 
-test_that("pns_variables identifies variable column", {
-  temp <- withr::local_tempdir()
-
+test_that("pns_variables filters on the module column", {
   local_mocked_bindings(
-    pns_dictionary = function(year, cache_dir, refresh) {
-      tibble::tibble(
-        year = 2019L,
-        variavel = c("V0001", "V0001", "C006"),
-        descricao = c("UF", "UF", "Sexo")
-      )
-    }
+    pns_dictionary = function(year, cache_dir, refresh) mock_pns_dict()
   )
 
-  result <- pns_variables(year = 2019, cache_dir = temp)
-  expect_s3_class(result, "tbl_df")
-  expect_true("variable" %in% names(result))
-  expect_true("label" %in% names(result))
-  # should return distinct values
-  expect_equal(nrow(result), 2)
-})
-
-test_that("pns_variables filters by module", {
-  temp <- withr::local_tempdir()
-
-  local_mocked_bindings(
-    pns_dictionary = function(year, cache_dir, refresh) {
-      tibble::tibble(
-        year = 2019L,
-        variavel = c("J001", "J002", "K001", "L001"),
-        descricao = c("Perc saude", "Estado saude", "Acidentes", "Estilo vida")
-      )
-    }
-  )
-
-  result <- pns_variables(year = 2019, module = "J", cache_dir = temp)
-  expect_equal(nrow(result), 2)
-  expect_true(all(grepl("^J", result$variable)))
-})
-
-test_that("pns_variables module filter is case-insensitive", {
-  temp <- withr::local_tempdir()
-
-  local_mocked_bindings(
-    pns_dictionary = function(year, cache_dir, refresh) {
-      tibble::tibble(
-        year = 2019L,
-        variavel = c("J001", "K001"),
-        descricao = c("Perc", "Acidentes")
-      )
-    }
-  )
-
-  result_lower <- pns_variables(year = 2019, module = "j", cache_dir = temp)
-  result_upper <- pns_variables(year = 2019, module = "J", cache_dir = temp)
-  expect_equal(nrow(result_lower), nrow(result_upper))
-})
-
-test_that("pns_variables with var_col but no label_col", {
-  temp <- withr::local_tempdir()
-
-  local_mocked_bindings(
-    pns_dictionary = function(year, cache_dir, refresh) {
-      tibble::tibble(
-        year = 2019L,
-        variavel = c("V0001", "C006"),
-        some_other_col = c("X", "Y")
-      )
-    }
-  )
-
-  result <- pns_variables(year = 2019, cache_dir = temp)
-  expect_s3_class(result, "tbl_df")
-  expect_true("variable" %in% names(result))
-  # no label column
-  expect_false("label" %in% names(result))
+  j <- pns_variables(year = 2019, module = "J", cache_dir = tempdir())
+  expect_equal(j$variable, c("J001", "J00101"))
+  # case-insensitive, several modules, no derived variables leaking in
+  jq <- pns_variables(year = 2019, module = c("j", "q"), cache_dir = tempdir())
+  expect_equal(jq$variable, c("J001", "J00101", "Q00201"))
+  # "V" is a module letter (2019 violence), not the V0001 prefix
+  v <- pns_variables(year = 2019, module = "V", cache_dir = tempdir())
+  expect_equal(nrow(v), 0)
 })
 
 # ----------------------------------------------------------------------------
@@ -1402,6 +1497,14 @@ test_that("pns_data with lazy=TRUE returns NULL when no cache", {
 
   local_mocked_bindings(
     .pns_try_lazy = function(...) NULL,
+    .pns_input_spec = function(year, cache_dir, refresh = FALSE) {
+      tibble::tibble(
+        variable = "V0001",
+        start = 1L,
+        width = 2L,
+        character = TRUE
+      )
+    },
     .pns_download_loop = function(year, cache_dir, refresh, dataset_name) {
       list(mock_data)
     }
@@ -1422,6 +1525,14 @@ test_that("pns_data with vars selects columns", {
 
   local_mocked_bindings(
     .pns_try_lazy = function(...) NULL,
+    .pns_input_spec = function(year, cache_dir, refresh = FALSE) {
+      tibble::tibble(
+        variable = "V0001",
+        start = 1L,
+        width = 2L,
+        character = TRUE
+      )
+    },
     .pns_download_loop = function(year, cache_dir, refresh, dataset_name) {
       list(mock_data)
     }
@@ -1448,108 +1559,146 @@ test_that("pns_data returns lazy query when .pns_try_lazy succeeds", {
 })
 
 # ----------------------------------------------------------------------------
-# pns_read_microdata() — mock extraction
+# .pns_parse_input() — IBGE's SAS input program
 # ----------------------------------------------------------------------------
+
+test_that(".pns_parse_input reads start, width and character flag", {
+  temp <- withr::local_tempdir()
+  input_file <- file.path(temp, "input_PNS_2019.txt")
+  lines <- c(
+    "/* PROGRAMA DE LEITURA EM SAS DO ARQUIVO DE MICRODADOS DA PNS 2019 */",
+    "/* Obs.1: As duas primeiras posi\u00e7\u00f5es da UPA_PNS */",
+    "data PNS_2019;",
+    "INFILE '...\\dados\\PNS_2019.txt' LRECL=1548 missover; ",
+    "INPUT   ",
+    "@00001\tV0001\t$2.\t \t/*Unidade da Federa\u00e7\u00e3o*/",
+    "@000003     V0024      \t\t$7.   /*Estrato*/",
+    "@00029\tV0022\t2.\t \t/*Total de moradores*/",
+    "@01367\tV0028\t14.8\t/*Peso do domic\u00edlio*/",
+    ";",
+    "run;"
+  )
+  con <- file(input_file, open = "w", encoding = "latin1")
+  writeLines(lines, con)
+  close(con)
+
+  spec <- healthbR:::.pns_parse_input(input_file)
+  expect_equal(spec$variable, c("V0001", "V0024", "V0022", "V0028"))
+  expect_equal(spec$start, c(1L, 3L, 29L, 1367L))
+  expect_equal(spec$width, c(2L, 7L, 2L, 14L))
+  expect_equal(spec$character, c(TRUE, TRUE, FALSE, FALSE))
+})
+
+test_that(".pns_parse_input aborts when no field is found", {
+  temp <- withr::local_tempdir()
+  input_file <- file.path(temp, "input.txt")
+  writeLines(c("/* nothing here */", "run;"), input_file)
+  expect_error(
+    healthbR:::.pns_parse_input(input_file),
+    "Could not parse"
+  )
+})
+
+# ----------------------------------------------------------------------------
+# pns_read_microdata() — fixed-width file in a ZIP
+# ----------------------------------------------------------------------------
+
+mock_pns_spec <- function() {
+  tibble::tibble(
+    variable = c("V0001", "V0015", "V0028"),
+    start = c(1L, 3L, 5L),
+    width = c(2L, 2L, 14L),
+    character = c(TRUE, TRUE, FALSE)
+  )
+}
 
 test_that("pns_read_microdata errors when no data files found", {
   temp <- withr::local_tempdir()
-  # create a zip with only a pdf
   zip_dir <- file.path(temp, "zip_content")
   dir.create(zip_dir)
   writeLines("readme", file.path(zip_dir, "readme.pdf"))
   zip_path <- file.path(temp, "test.zip")
-  withr::with_dir(zip_dir, utils::zip(zip_path, files = "readme.pdf"))
+  withr::with_dir(
+    zip_dir,
+    utils::zip(zip_path, files = "readme.pdf", flags = "-q")
+  )
 
   expect_error(
-    healthbR:::pns_read_microdata(zip_path, 2019),
+    healthbR:::pns_read_microdata(zip_path, 2019, mock_pns_spec()),
     "Could not find data files"
   )
 })
 
-test_that("pns_read_microdata reads CSV data from zip", {
+test_that("pns_read_microdata reads the layout as character", {
   temp <- withr::local_tempdir()
-  # create a zip with CSV data
-  zip_dir <- file.path(temp, "zip_content")
+  zip_dir <- file.path(temp, "zip_fwf")
   dir.create(zip_dir)
-  csv_content <- "V0001,C006,C008\n11,1,25\n33,2,30"
-  writeLines(csv_content, file.path(zip_dir, "PNS_2019.csv"))
+  writeLines(
+    c(
+      "110100067.97333333",
+      "5302             ."
+    ),
+    file.path(zip_dir, "PNS_2019.txt")
+  )
   zip_path <- file.path(temp, "PNS_2019.zip")
-  withr::with_dir(zip_dir, utils::zip(zip_path, files = "PNS_2019.csv"))
+  withr::with_dir(
+    zip_dir,
+    utils::zip(zip_path, files = "PNS_2019.txt", flags = "-q")
+  )
 
-  result <- healthbR:::pns_read_microdata(zip_path, 2019)
+  result <- healthbR:::pns_read_microdata(zip_path, 2019, mock_pns_spec())
   expect_s3_class(result, "tbl_df")
-  expect_equal(nrow(result), 2)
-  expect_true("year" %in% names(result))
-  expect_equal(result$year[1], 2019L)
+  expect_equal(names(result), c("year", "V0001", "V0015", "V0028"))
+  expect_equal(result$year, c(2019L, 2019L))
+  # coded fields keep leading zeros; all columns character
+  expect_equal(result$V0001, c("11", "53"))
+  expect_equal(result$V0015, c("01", "02"))
+  expect_true(all(vapply(result[-1], is.character, logical(1))))
+  # a lone "." is SAS's missing value
+  expect_equal(result$V0028, c("00067.97333333", NA))
 })
 
 # ----------------------------------------------------------------------------
-# pns_read_fwf() — mock input file parsing
+# .pns_type_columns() — IBGE's informats
 # ----------------------------------------------------------------------------
 
-test_that("pns_read_fwf parses input file correctly", {
-  temp <- withr::local_tempdir()
-
-  # create input file with IBGE format
-  input_content <- c(
-    "@1 V0001 $2.",
-    "@3 V0002 $5.",
-    "@8 V0003 $3."
+test_that(".pns_type_columns converts only the numeric informats", {
+  data <- tibble::tibble(
+    year = 2019L,
+    V0001 = c("11", "53"),
+    V0028 = c("00067.97333333", NA)
   )
-  input_file <- file.path(temp, "input_PNS.txt")
-  writeLines(input_content, input_file)
-
-  # create fixed-width data file
-  # V0001=2 chars, V0002=5 chars, V0003=3 chars
-  data_content <- c(
-    "SP12345ABC",
-    "RJ67890DEF"
-  )
-  data_file <- file.path(temp, "PNS_2019.txt")
-  writeLines(data_content, data_file)
-
-  result <- healthbR:::pns_read_fwf(data_file, input_file)
-  expect_s3_class(result, "tbl_df")
-  expect_equal(ncol(result), 3)
-  expect_equal(names(result), c("V0001", "V0002", "V0003"))
+  result <- healthbR:::.pns_type_columns(data, list(mock_pns_spec()))
+  expect_equal(result$V0001, c("11", "53"))
+  expect_equal(result$V0028, c(67.97333333, NA))
 })
 
-test_that("pns_read_fwf falls back to delimited when no @ lines", {
-  temp <- withr::local_tempdir()
-
-  input_content <- c("some format", "not ibge style")
-  input_file <- file.path(temp, "input.txt")
-  writeLines(input_content, input_file)
-
-  data_content <- "col1;col2\nA;B\nC;D"
-  data_file <- file.path(temp, "data.txt")
-  writeLines(data_content, data_file)
-
-  expect_warning(
-    result <- healthbR:::pns_read_fwf(data_file, input_file),
-    "Could not parse input file format"
+test_that(".pns_type_columns keeps character what one edition reads as $", {
+  spec_2013 <- tibble::tibble(
+    variable = c("P018", "C008"),
+    start = 1L,
+    width = 1L,
+    character = c(FALSE, FALSE)
   )
-  expect_s3_class(result, "tbl_df")
+  spec_2019 <- tibble::tibble(
+    variable = c("P018", "C008", "Y008"),
+    start = 1L,
+    width = 1L,
+    character = c(TRUE, FALSE, FALSE)
+  )
+  data <- tibble::tibble(
+    year = c(2013L, 2019L),
+    P018 = c("1", "2"),
+    C008 = c("25", "40"),
+    Y008 = c(NA, "3")
+  )
+  result <- healthbR:::.pns_type_columns(data, list(spec_2013, spec_2019))
+  expect_type(result$P018, "character")
+  expect_equal(result$C008, c(25, 40))
+  # a variable of one edition only follows that edition
+  expect_equal(result$Y008, c(NA, 3))
 })
 
-test_that("pns_read_fwf falls back when @ lines don't match pattern", {
-  temp <- withr::local_tempdir()
-
-  # @ lines exist but don't match the expected pattern
-  input_content <- c("@weird format", "@another weird line")
-  input_file <- file.path(temp, "input2.txt")
-  writeLines(input_content, input_file)
-
-  data_content <- "col1;col2\nA;B"
-  data_file <- file.path(temp, "data2.txt")
-  writeLines(data_content, data_file)
-
-  expect_warning(
-    result <- healthbR:::pns_read_fwf(data_file, input_file),
-    "Could not parse column specifications"
-  )
-  expect_s3_class(result, "tbl_df")
-})
 
 # ----------------------------------------------------------------------------
 # pns_sidra_data() — mock API response
@@ -1621,49 +1770,4 @@ test_that("pns_sidra_data raw parameter returns unprocessed data", {
   expect_s3_class(result, "tbl_df")
   # raw should include the header row
   expect_equal(nrow(result), 2)
-})
-
-# ----------------------------------------------------------------------------
-# pns_read_microdata() — txt (delimited) path
-# ----------------------------------------------------------------------------
-
-test_that("pns_read_microdata reads delimited txt when no csv and no input file", {
-  temp <- withr::local_tempdir()
-  zip_dir <- file.path(temp, "zip_txt")
-  dir.create(zip_dir)
-  # create txt file (not csv, not input)
-  txt_content <- "V0001;C006;C008\n11;1;25\n33;2;30"
-  writeLines(txt_content, file.path(zip_dir, "PNS_2019_dados.txt"))
-  zip_path <- file.path(temp, "PNS_2019_txt.zip")
-  withr::with_dir(zip_dir, utils::zip(zip_path, files = "PNS_2019_dados.txt"))
-
-  result <- healthbR:::pns_read_microdata(zip_path, 2019)
-  expect_s3_class(result, "tbl_df")
-  expect_equal(nrow(result), 2)
-  expect_true("year" %in% names(result))
-})
-
-test_that("pns_read_microdata reads fwf when input file present", {
-  temp <- withr::local_tempdir()
-  zip_dir <- file.path(temp, "zip_fwf")
-  dir.create(zip_dir)
-
-  # create input file
-  input_content <- c("@1 V0001 $2.", "@3 V0002 $3.")
-  writeLines(input_content, file.path(zip_dir, "input_PNS2019.txt"))
-
-  # create fixed-width data file
-  data_content <- c("SP123", "RJ456")
-  writeLines(data_content, file.path(zip_dir, "PNS_2019_dados.txt"))
-
-  zip_path <- file.path(temp, "PNS_fwf.zip")
-  withr::with_dir(
-    zip_dir,
-    utils::zip(zip_path, files = c("input_PNS2019.txt", "PNS_2019_dados.txt"))
-  )
-
-  result <- healthbR:::pns_read_microdata(zip_path, 2019)
-  expect_s3_class(result, "tbl_df")
-  expect_true("year" %in% names(result))
-  expect_equal(result$year[1], 2019L)
 })

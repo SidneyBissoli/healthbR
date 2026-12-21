@@ -19,7 +19,7 @@ knitr::opts_chunk$set(
 
 The **PNS (Pesquisa Nacional de Saude)** is Brazil's most comprehensive household health survey, conducted by IBGE in partnership with the Ministry of Health. It provides nationally representative data on health conditions, lifestyle, access to health services, and preventive care.
 
-Two editions are available: **2013** and **2019**, each with approximately 100,000+ respondents.
+Two editions are available: **2013** (64,348 households interviewed, 60,202 selected residents aged 18+) and **2019** (94,114 households, 90,846 selected residents aged 15+).
 
 The `healthbR` package provides two complementary access paths:
 
@@ -50,15 +50,16 @@ pns_info(2019)
 
 ### Thematic modules
 
-PNS organizes questions into thematic modules (A through Z). Use `pns_modules()` to see what's available:
+PNS organizes questions into thematic modules, as headed in IBGE's
+dictionaries. Letters are not stable across editions: medical care is X in
+2013 and H in 2019, and violence became its own module V in 2019.
 
 ```{r}
 pns_modules(year = 2019)
-#> # A tibble: 20 x 3
-#>    code  name_pt                          name_en
-#>    <chr> <chr>                            <chr>
-#>  1 A     Informacoes do domicilio         Household information
-#>  2 C     Caracteristicas dos moradores    Resident characteristics
+#> # A tibble: 25 x 5
+#>    module name                                     name_en  year_2013 year_2019
+#>  1 A      Informacoes do domicilio                 Household information  TRUE  TRUE
+#>  2 B      Visitas domiciliares de equipe de ...    Home visits by ...     TRUE  TRUE
 #>  3 ...
 ```
 
@@ -93,26 +94,29 @@ For pre-calculated indicators with confidence intervals, use the SIDRA API path.
 
 ### Discover available tables
 
-PNS has 69 SIDRA tables organized by 14 health themes:
+The PNS has 2,222 tables on SIDRA. `pns_sidra_tables()` lists them all, with
+the name, subject (`theme`), editions and territorial levels that IBGE gives
+for each one:
 
 ```{r}
 # Browse all tables
 pns_sidra_tables()
 
-# Filter by theme
-pns_sidra_tables(theme = "Chronic diseases")
+# Filter by IBGE's subject (case and accents are ignored)
+pns_sidra_tables(theme = "Doencas cronicas")
 
-# Search by keyword
+# Search the table names; every word must appear
 pns_sidra_search("diabetes")
-pns_sidra_search("tabagismo")
+pns_sidra_search("hipertensao sexo", year = 2019)
 ```
 
 ### Query a SIDRA table
 
 ```{r}
-# Table 7666: Self-reported diabetes prevalence
-diabetes <- pns_sidra_data(
-  table = 7666,
+# Table 4751: people aged 18+ with good or very good self-rated health,
+# by sex and urban/rural situation
+health <- pns_sidra_data(
+  table = 4751,
   territorial_level = "state",
   year = 2019
 )
@@ -120,51 +124,78 @@ diabetes <- pns_sidra_data(
 
 ### Geographic levels
 
+Each table lists its levels in `territorial_levels`. In the PNS,
+`"municipality"` returns the state capitals only.
+
 ```{r}
 # National level
-pns_sidra_data(table = 7666, territorial_level = "brazil")
+pns_sidra_data(table = 4751, territorial_level = "brazil")
 
 # By state
-pns_sidra_data(table = 7666, territorial_level = "state")
+pns_sidra_data(table = 4751, territorial_level = "state")
 
-# By capital city
-pns_sidra_data(table = 7666, territorial_level = "capital")
+# State capitals
+pns_sidra_data(table = 4751, territorial_level = "municipality")
 
 # Specific state (e.g., Sao Paulo = 35)
-pns_sidra_data(table = 7666, territorial_level = "state", geo_code = "35")
+pns_sidra_data(table = 4751, territorial_level = "state", geo_code = "35")
 ```
 
-## Example: Chronic disease prevalence by state
+## Example: Hypertension, from SIDRA and from the microdata
 
-Using SIDRA for quick tabulated results:
+SIDRA table 4418 gives the percentage of people aged 18+ who report a
+medical diagnosis of hypertension (variable 4399), by sex and situation:
 
 ```{r}
-# Self-reported hypertension by state
 hypertension <- pns_sidra_data(
-  table = 7659,
+  table = 4418,
   territorial_level = "state",
-  year = 2019
+  year = 2019,
+  variable = 4399,
+  classifications = list("2" = "6794", "1" = "6795")
 )
 ```
 
-## Example: Health service access from microdata
+The same indicator from the microdata uses the selected resident's
+calibrated weight `V00291` and IBGE's definition: in 2019, `Q00201 == "1"`
+except when the hypertension occurred only during pregnancy
+(`Q00202 == "1"`); everyone aged 18+ is in the denominator, including people
+who skipped the question. This reproduces SIDRA to the first decimal, for
+Brazil and every state:
 
 ```{r}
+library(dplyr)
+
 df <- pns_data(
   year = 2019,
-  vars = c("C006", "C008", "C009", "J001", "J007", "J009", "V0024", "UPA_PNS")
+  vars = c("V0001", "V0024", "UPA_PNS", "V00291", "C008", "Q00201", "Q00202")
 )
 
-# J001: Had a medical visit in the last 12 months?
-# C006: Sex, C008: Age, C009: Race
-access <- df |>
-  filter(J001 %in% c("1", "2")) |>
-  group_by(C006) |>
-  summarise(
-    visited = sum(J001 == "1"),
-    total = n(),
-    pct = visited / total * 100
-  )
+df |>
+  filter(!is.na(V00291), C008 >= 18) |>
+  mutate(hyp = Q00201 %in% "1" & !(Q00202 %in% "1")) |>
+  group_by(V0001) |>
+  summarise(pct = 100 * weighted.mean(hyp, V00291))
+```
+
+For standard errors, declare the design with the `survey` package:
+
+```{r}
+library(survey)
+options(survey.lonely.psu = "adjust")
+
+adults <- df |>
+  filter(!is.na(V00291), C008 >= 18) |>
+  mutate(hyp = Q00201 %in% "1" & !(Q00202 %in% "1"))
+
+design <- svydesign(
+  ids = ~UPA_PNS,
+  strata = ~V0024,
+  weights = ~V00291,
+  data = adults,
+  nest = TRUE
+)
+svymean(~hyp, design)
 ```
 
 ## Cache and performance

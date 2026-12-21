@@ -17,16 +17,16 @@ Default uses \code{tools::R_user_dir("healthbR", "cache")}.}
 Default is FALSE.}
 }
 \value{
-A tibble with variable definitions.
+A tibble with columns \code{year}, \code{module} (questionnaire module
+letter; \code{NA} for identification, sampling and derived variables),
+\code{section} (IBGE's heading), \code{variable}, \code{position}, \code{length},
+\code{question} (number in the questionnaire), \code{description}, \code{category}
+(answer code) and \code{category_label}. Variables without listed answers
+(ages, weights) have one row with \code{NA} category.
 }
 \description{
-Downloads and returns the variable dictionary for PNS microdata.
-The dictionary is cached locally to avoid repeated downloads.
-}
-\details{
-The dictionary includes variable names, labels, and response categories
-for the PNS microdata. This is useful for understanding the structure
-of the data returned by \code{\link{pns_data}}.
+Downloads and returns IBGE's variable dictionary for the PNS microdata,
+one row per variable and answer category.
 }
 \section{Data source}{
 

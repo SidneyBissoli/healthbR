@@ -48,17 +48,30 @@ is installed, data is cached in parquet format for faster subsequent reads.
 The PNS (Pesquisa Nacional de Saude) is a household survey conducted by IBGE
 in partnership with the Ministry of Health. It provides comprehensive data on
 health conditions, lifestyle, and healthcare access of the Brazilian population.
+\subsection{Reading}{
+
+IBGE publishes each edition as one fixed-width file; the layout comes
+from IBGE's SAS input program in the documentation ZIP, which is also
+downloaded. Fields IBGE reads as numeric (weights, counts, measures) are
+returned as numbers; coded fields (UF, stratum, answers) stay character,
+with their leading zeros. A lone "." (SAS's missing value) becomes \code{NA}.
+With \code{lazy = TRUE} every column is character, as cached.
+}
+
 \subsection{Survey design variables}{
 
-For proper statistical analysis with complex survey design, use the following
-weight variables with the \code{srvyr} or \code{survey} packages:
+The design has strata \code{V0024} and primary sampling units \code{UPA_PNS}. The
+weights IBGE uses for its own indicators are the calibrated ones:
 \itemize{
-\item \code{V0028}: household weight
-\item \code{V0029}: selected person weight
-\item \code{V0030}: person weight with non-response adjustment
-\item \code{UPA_PNS}: primary sampling unit
-\item \code{V0024}: stratum
+\item \code{V00281}: households and all residents.
+\item \code{V00291}: the selected resident (the individual questionnaire).
+\item \code{V00301} (2019 only): the selected resident in the anthropometry
+subsample.
 }
+
+\code{V0028}, \code{V0029} and \code{V0030} are the same weights before calibration;
+\code{V00282}, \code{V00292} and \code{V00302} are the population projections and
+\code{V00283}, \code{V00293} and \code{V00303} the projection domains used to calibrate.
 }
 
 \subsection{Parallel downloads}{
