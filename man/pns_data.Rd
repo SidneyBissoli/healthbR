@@ -54,7 +54,7 @@ IBGE publishes each edition as one fixed-width file; the layout comes
 from IBGE's SAS input program in the documentation ZIP, which is also
 downloaded. Fields IBGE reads as numeric (weights, counts, measures) are
 returned as numbers; coded fields (UF, stratum, answers) stay character,
-with their leading zeros. A lone "." (SAS's missing value) becomes \code{NA}.
+with their leading zeros. A lone "." (the SAS missing value) becomes \code{NA}.
 With \code{lazy = TRUE} every column is character, as cached.
 }
 

@@ -191,7 +191,7 @@ pns_read_microdata <- function(zip_path, year, spec) {
       col_names = spec$variable
     ),
     col_types = readr::cols(.default = readr::col_character()),
-    # a lone "." is SAS's missing value
+    # a lone "." is the SAS missing value
     na = c("", "."),
     trim_ws = TRUE,
     progress = FALSE,
@@ -797,7 +797,7 @@ pns_variables <- function(
 #' from IBGE's SAS input program in the documentation ZIP, which is also
 #' downloaded. Fields IBGE reads as numeric (weights, counts, measures) are
 #' returned as numbers; coded fields (UF, stratum, answers) stay character,
-#' with their leading zeros. A lone "." (SAS's missing value) becomes `NA`.
+#' with their leading zeros. A lone "." (the SAS missing value) becomes `NA`.
 #' With `lazy = TRUE` every column is character, as cached.
 #'
 #' ## Survey design variables
