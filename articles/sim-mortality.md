@@ -10,7 +10,7 @@ de Obito*) with cause of death coded by ICD-10.
 | Feature | Details |
 |----|----|
 | Coverage | Per state (UF), all 27 states |
-| Years | 1979–2024 final (CID-9 to 1995, CID-10 from 1996), 2025–2026 preliminary |
+| Years | 1979–2025 final (CID-9 to 1995, CID-10 from 1996), 2026 preliminary |
 | Unit | One row per death certificate |
 | Format | .dbc files from DATASUS FTP |
 
@@ -34,7 +34,7 @@ takes `preliminary = TRUE`, and they are always downloaded again instead
 of read from the cache:
 
 \
-[`sim_data`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md)`(``year ``=`` ``2025``, uf ``=`` ``"AC"``, preliminary ``=`` ``TRUE``)`
+[`sim_data`](https://sidneybissoli.github.io/healthbR/reference/sim_data.md)`(``year ``=`` ``2026``, uf ``=`` ``"AC"``, preliminary ``=`` ``TRUE``)`
 
 ### Module information
 

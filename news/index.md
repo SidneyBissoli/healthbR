@@ -14,6 +14,16 @@
   DATASUS removed the two-digit file (`DNEX26`) from the preliminary
   folder. The four-digit file (`DNEX2026`) is read, as in final years.
 
+### SIM: 2025 is final (important)
+
+- DATASUS moved the 2025 files of deaths and fetal deaths to the final
+  folder in December 2026 and left only 2026 in the preliminary one.
+  `sim_data(year = 2025, preliminary = TRUE)` asked for files that no
+  longer exist and failed, for every state and for `type = "DOFET"`.
+  2025 is now read from the final folder, without `preliminary = TRUE`;
+  [`sim_years()`](https://sidneybissoli.github.io/healthbR/reference/sim_years.md)
+  returns 1979 to 2025, and `sim_years("preliminary")` returns 2026.
+
 ### PNS: microdata could not be read, and the SIDRA catalog named the wrong tables (important)
 
 - [`pns_data()`](https://sidneybissoli.github.io/healthbR/reference/pns_data.md)

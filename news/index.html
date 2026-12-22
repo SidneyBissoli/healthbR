@@ -69,6 +69,10 @@
 <code>sinasc_data(year = 2026, uf = "EX")</code> failed for the same reason: DATASUS removed the two-digit file (<code>DNEX26</code>) from the preliminary folder. The four-digit file (<code>DNEX2026</code>) is read, as in final years.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="sim-is-final-important-0-4-0-9000">SIM: 2025 is final (important)<a class="anchor" aria-label="anchor" href="#sim-is-final-important-0-4-0-9000"></a></h3>
+<ul><li>DATASUS moved the 2025 files of deaths and fetal deaths to the final folder in December 2026 and left only 2026 in the preliminary one. <code>sim_data(year = 2025, preliminary = TRUE)</code> asked for files that no longer exist and failed, for every state and for <code>type = "DOFET"</code>. 2025 is now read from the final folder, without <code>preliminary = TRUE</code>; <code><a href="../reference/sim_years.html">sim_years()</a></code> returns 1979 to 2025, and <code>sim_years("preliminary")</code> returns 2026.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="pns-microdata-could-not-be-read-and-the-sidra-catalog-named-the-wrong-tables-important-0-4-0-9000">PNS: microdata could not be read, and the SIDRA catalog named the wrong tables (important)<a class="anchor" aria-label="anchor" href="#pns-microdata-could-not-be-read-and-the-sidra-catalog-named-the-wrong-tables-important-0-4-0-9000"></a></h3>
 <ul><li>
 <code><a href="../reference/pns_data.html">pns_data()</a></code> returned two columns: <code>year</code> and each whole line of the file as one text. The microdata ZIP holds only the fixed-width file; its layout comes in IBGE’s documentation ZIP, which the function never downloaded. It now reads IBGE’s SAS input program and returns every variable (1,000 in 2013, 1,088 in 2019). Weights, ages and measures are numbers; coded answers stay text, with their leading zeros. Estimates made with them reproduce IBGE’s SIDRA tables to the first decimal (self-rated health and hypertension, Brazil and the 27 states, both editions). Caches made before are not used.</li>

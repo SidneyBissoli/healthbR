@@ -39,8 +39,8 @@ sim_info()
 #> • `sim_data()`: Microdados de mortalidade (não fetais; fetais com `type =
 #>   "DOFET"`)
 #>   CID-9 de 1979 a 1995, CID-10 desde 1996
-#>   Anos definitivos: 1979–2024
-#>   Anos preliminares: 2025–2026
+#>   Anos definitivos: 1979–2025
+#>   Anos preliminares: 2026–2026
 #> • `sim_variables()`: Lista de variáveis disponíveis
 #> • `sim_dictionary()`: Dicionário completo com categorias
 #> 
