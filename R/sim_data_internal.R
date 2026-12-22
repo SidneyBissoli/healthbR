@@ -15,8 +15,8 @@
 #' CID-9 era is closed.
 #' @noRd
 sim_available_years <- list(
-  final = 1979L:2024L,
-  preliminary = 2025L:2026L
+  final = 1979L:2025L,
+  preliminary = 2026L
 )
 
 # ============================================================================
