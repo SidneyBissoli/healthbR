@@ -191,7 +191,7 @@ pns_read_microdata <- function(zip_path, year, spec) {
       col_names = spec$variable
     ),
     col_types = readr::cols(.default = readr::col_character()),
-    # a lone "." is SAS's missing value
+    # a lone "." is the SAS missing value
     na = c("", "."),
     trim_ws = TRUE,
     progress = FALSE,
@@ -362,33 +362,33 @@ pns_info <- function(year = NULL) {
 #' pns_modules(year = 2019)
 pns_modules <- function(year = NULL) {
   modules <- tibble::tribble(
-    ~module, ~name, ~name_en, ~year_2013, ~year_2019,
-    "A", "Informa\u00e7\u00f5es do domic\u00edlio", "Household information", TRUE, TRUE,
-    "B", "Visitas domiciliares de equipe de Sa\u00fade da Fam\u00edlia e agentes de endemias", "Home visits by Family Health teams and endemic disease agents", TRUE, TRUE,
-    "C", "Caracter\u00edsticas gerais dos moradores", "General characteristics of residents", TRUE, TRUE,
-    "D", "Caracter\u00edsticas de educa\u00e7\u00e3o dos moradores", "Education", TRUE, TRUE,
-    "E", "Trabalho dos moradores", "Work", TRUE, TRUE,
-    "F", "Rendimentos", "Income", TRUE, TRUE,
-    "G", "Pessoas com defici\u00eancias", "Persons with disabilities", TRUE, TRUE,
-    "H", "Atendimento m\u00e9dico", "Medical care", FALSE, TRUE,
-    "I", "Cobertura de plano de sa\u00fade", "Health insurance coverage", TRUE, TRUE,
-    "J", "Utiliza\u00e7\u00e3o de servi\u00e7os de sa\u00fade", "Health services utilization", TRUE, TRUE,
-    "K", "Sa\u00fade dos indiv\u00edduos com 60 anos ou mais", "Health of people aged 60 or more", TRUE, TRUE,
-    "L", "Crian\u00e7as com menos de 2 anos", "Children under 2", TRUE, TRUE,
-    "M", "Caracter\u00edsticas do trabalho e apoio social", "Work characteristics and social support", TRUE, TRUE,
-    "N", "Percep\u00e7\u00e3o do estado de sa\u00fade", "Health status perception", TRUE, TRUE,
-    "O", "Acidentes (e viol\u00eancias, em 2013)", "Accidents (and violence, in 2013)", TRUE, TRUE,
-    "P", "Estilos de vida", "Lifestyles", TRUE, TRUE,
-    "Q", "Doen\u00e7as cr\u00f4nicas", "Chronic diseases", TRUE, TRUE,
-    "R", "Sa\u00fade da mulher", "Women's health", TRUE, TRUE,
-    "S", "Atendimento pr\u00e9-natal", "Prenatal care", TRUE, TRUE,
-    "T", "Doen\u00e7as transmiss\u00edveis", "Communicable diseases", FALSE, TRUE,
-    "U", "Sa\u00fade bucal", "Oral health", TRUE, TRUE,
-    "V", "Viol\u00eancia", "Violence", FALSE, TRUE,
-    "W", "Antropometria (e press\u00e3o arterial, em 2013)", "Anthropometry (and blood pressure, in 2013)", TRUE, TRUE,
-    "X", "Atendimento m\u00e9dico", "Medical care", TRUE, FALSE,
-    "Y", "Atividade sexual", "Sexual activity", FALSE, TRUE,
-    "Z", "Paternidade e pr\u00e9-natal do parceiro", "Paternity and partner's prenatal care", FALSE, TRUE
+    ~module , ~name                                                                                , ~name_en                                                        , ~year_2013 , ~year_2019 ,
+    "A"     , "Informa\u00e7\u00f5es do domic\u00edlio"                                            , "Household information"                                         , TRUE       , TRUE       ,
+    "B"     , "Visitas domiciliares de equipe de Sa\u00fade da Fam\u00edlia e agentes de endemias" , "Home visits by Family Health teams and endemic disease agents" , TRUE       , TRUE       ,
+    "C"     , "Caracter\u00edsticas gerais dos moradores"                                          , "General characteristics of residents"                          , TRUE       , TRUE       ,
+    "D"     , "Caracter\u00edsticas de educa\u00e7\u00e3o dos moradores"                           , "Education"                                                     , TRUE       , TRUE       ,
+    "E"     , "Trabalho dos moradores"                                                             , "Work"                                                          , TRUE       , TRUE       ,
+    "F"     , "Rendimentos"                                                                        , "Income"                                                        , TRUE       , TRUE       ,
+    "G"     , "Pessoas com defici\u00eancias"                                                      , "Persons with disabilities"                                     , TRUE       , TRUE       ,
+    "H"     , "Atendimento m\u00e9dico"                                                            , "Medical care"                                                  , FALSE      , TRUE       ,
+    "I"     , "Cobertura de plano de sa\u00fade"                                                   , "Health insurance coverage"                                     , TRUE       , TRUE       ,
+    "J"     , "Utiliza\u00e7\u00e3o de servi\u00e7os de sa\u00fade"                                , "Health services utilization"                                   , TRUE       , TRUE       ,
+    "K"     , "Sa\u00fade dos indiv\u00edduos com 60 anos ou mais"                                 , "Health of people aged 60 or more"                              , TRUE       , TRUE       ,
+    "L"     , "Crian\u00e7as com menos de 2 anos"                                                  , "Children under 2"                                              , TRUE       , TRUE       ,
+    "M"     , "Caracter\u00edsticas do trabalho e apoio social"                                    , "Work characteristics and social support"                       , TRUE       , TRUE       ,
+    "N"     , "Percep\u00e7\u00e3o do estado de sa\u00fade"                                        , "Health status perception"                                      , TRUE       , TRUE       ,
+    "O"     , "Acidentes (e viol\u00eancias, em 2013)"                                             , "Accidents (and violence, in 2013)"                             , TRUE       , TRUE       ,
+    "P"     , "Estilos de vida"                                                                    , "Lifestyles"                                                    , TRUE       , TRUE       ,
+    "Q"     , "Doen\u00e7as cr\u00f4nicas"                                                         , "Chronic diseases"                                              , TRUE       , TRUE       ,
+    "R"     , "Sa\u00fade da mulher"                                                               , "Women's health"                                                , TRUE       , TRUE       ,
+    "S"     , "Atendimento pr\u00e9-natal"                                                         , "Prenatal care"                                                 , TRUE       , TRUE       ,
+    "T"     , "Doen\u00e7as transmiss\u00edveis"                                                   , "Communicable diseases"                                         , FALSE      , TRUE       ,
+    "U"     , "Sa\u00fade bucal"                                                                   , "Oral health"                                                   , TRUE       , TRUE       ,
+    "V"     , "Viol\u00eancia"                                                                     , "Violence"                                                      , FALSE      , TRUE       ,
+    "W"     , "Antropometria (e press\u00e3o arterial, em 2013)"                                   , "Anthropometry (and blood pressure, in 2013)"                   , TRUE       , TRUE       ,
+    "X"     , "Atendimento m\u00e9dico"                                                            , "Medical care"                                                  , TRUE       , FALSE      ,
+    "Y"     , "Atividade sexual"                                                                   , "Sexual activity"                                               , FALSE      , TRUE       ,
+    "Z"     , "Paternidade e pr\u00e9-natal do parceiro"                                           , "Paternity and partner's prenatal care"                         , FALSE      , TRUE
   )
 
   if (!is.null(year)) {
@@ -460,7 +460,11 @@ pns_modules <- function(year = NULL) {
 #' @return A tibble, one row per variable and category.
 #' @noRd
 .pns_parse_dictionary <- function(extracted_files, year) {
-  xls <- extracted_files[grepl("\\.xlsx?$", extracted_files, ignore.case = TRUE)]
+  xls <- extracted_files[grepl(
+    "\\.xlsx?$",
+    extracted_files,
+    ignore.case = TRUE
+  )]
   if (length(xls) == 0) {
     return(NULL)
   }
@@ -793,7 +797,7 @@ pns_variables <- function(
 #' from IBGE's SAS input program in the documentation ZIP, which is also
 #' downloaded. Fields IBGE reads as numeric (weights, counts, measures) are
 #' returned as numbers; coded fields (UF, stratum, answers) stay character,
-#' with their leading zeros. A lone "." (SAS's missing value) becomes `NA`.
+#' with their leading zeros. A lone "." (the SAS missing value) becomes `NA`.
 #' With `lazy = TRUE` every column is character, as cached.
 #'
 #' ## Survey design variables
@@ -955,7 +959,13 @@ pns_old_themes <- c(
         "Themes are now IBGE's subjects; the English names of healthbR 0.4.0 were removed."
       },
       stats::setNames(
-        stringr::str_c("Use \"", hints, "\" instead of {.val ", names(hints), "}."),
+        stringr::str_c(
+          "Use \"",
+          hints,
+          "\" instead of {.val ",
+          names(hints),
+          "}."
+        ),
         rep("i", length(hints))
       ),
       "i" = "Available themes: {.val {all_subjects}}"
@@ -1034,7 +1044,10 @@ pns_sidra_search <- function(keyword, year = NULL) {
 
   catalog <- pns_sidra_tables(year = year)
 
-  words <- strsplit(.strip_accents(tolower(stringr::str_squish(keyword))), " ")[[
+  words <- strsplit(
+    .strip_accents(tolower(stringr::str_squish(keyword))),
+    " "
+  )[[
     1
   ]]
   names_norm <- .strip_accents(tolower(catalog$table_name))
