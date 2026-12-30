@@ -1,5 +1,15 @@
 # healthbR 0.4.0.9000
 
+## SINAN: cholera 2023 and 2024 are final (important)
+
+* DATASUS published the cholera (`COLE`) files of 2023 and 2024 in the final
+  folder in December 2026, and those of 2025 and 2026 in the preliminary one.
+  `sinan_data(year = 2023, disease = "COLE")` was refused as an unknown year,
+  2024 was read from the preliminary folder and needed `preliminary = TRUE`,
+  and 2026 was refused. `sinan_years(disease = "COLE")` now returns 2007 to
+  2024, and `sinan_years("preliminary", disease = "COLE")` returns 2025 and
+  2026.
+
 ## SINASC: 2025 is final, and the preliminary file of mothers abroad was renamed (important)
 
 * DATASUS moved the 2025 files to the final folder in December 2026 and left
