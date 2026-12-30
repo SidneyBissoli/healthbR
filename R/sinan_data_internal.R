@@ -9,7 +9,7 @@
 #' SINAN disease (agravo) codes, with the years published for each
 #'
 #' Codes and years are those of the files on the DATASUS FTP (FINAIS and
-#' PRELIM, listed on 2026-12-18). Each disease closes its years on its own
+#' PRELIM, listed on 2026-12-29). Each disease closes its years on its own
 #' schedule, and several were never moved out of PRELIM.
 #' @noRd
 # fmt: skip
@@ -25,7 +25,7 @@ sinan_valid_diseases <- tibble::tribble(
   "CANC", "Cancer Trabalho", "C\u00e2ncer relacionado ao trabalho", "2007-2022", "2023-2026",
   "CHAG", "Chagas", "Doen\u00e7a de Chagas aguda", "2000-2022", "2023-2025",
   "CHIK", "Chikungunya", "Febre de chikungunya", "2014-2025", "2026",
-  "COLE", "Colera", "C\u00f3lera", "2007-2022", "2024-2025",
+  "COLE", "Colera", "C\u00f3lera", "2007-2024", "2025-2026",
   "COQU", "Coqueluche", "Coqueluche (pertussis)", "2007-2022", "2023-2026",
   "DCRJ", "Creutzfeldt-Jakob", "Doen\u00e7a de Creutzfeldt-Jakob", "2007-2022", "2023-2024",
   "DENG", "Dengue", "Dengue", "2000-2025", "2026",
