@@ -63,6 +63,11 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0.9000" id="healthbr-0409000">healthbR 0.4.0.9000<a class="anchor" aria-label="anchor" href="#healthbr-0409000"></a></h2>
 <div class="section level3">
+<h3 id="sinan-cholera-and-are-final-important-0-4-0-9000">SINAN: cholera 2023 and 2024 are final (important)<a class="anchor" aria-label="anchor" href="#sinan-cholera-and-are-final-important-0-4-0-9000"></a></h3>
+<ul><li>DATASUS published the cholera (<code>COLE</code>) files of 2023 and 2024 in the final folder in December 2026, and those of 2025 and 2026 in the preliminary one. <code>sinan_data(year = 2023, disease = "COLE")</code> was refused as an unknown year, 2024 was read from the preliminary folder and needed <code>preliminary = TRUE</code>, and 2026 was refused. <code>sinan_years(disease = "COLE")</code> now returns 2007 to 2024, and <code>sinan_years("preliminary", disease = "COLE")</code> returns 2025 and
+2026.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="sinasc-is-final-and-the-preliminary-file-of-mothers-abroad-was-renamed-important-0-4-0-9000">SINASC: 2025 is final, and the preliminary file of mothers abroad was renamed (important)<a class="anchor" aria-label="anchor" href="#sinasc-is-final-and-the-preliminary-file-of-mothers-abroad-was-renamed-important-0-4-0-9000"></a></h3>
 <ul><li>DATASUS moved the 2025 files to the final folder in December 2026 and left only 2026 in the preliminary one. <code>sinasc_data(year = 2025)</code> asked for files that no longer exist and failed for every state. 2025 is now read from the final folder; <code><a href="../reference/sinasc_years.html">sinasc_years()</a></code> returns 1994 to 2025, and <code>sinasc_years("preliminary")</code> returns 2026.</li>
 <li>
